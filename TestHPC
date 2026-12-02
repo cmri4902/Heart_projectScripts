@@ -295,5 +295,29 @@ ls -lh "$ROOT/checkpoint_evaluation/full_10k_batch8"
 
 ls -lh "$ROOT/validation_10k_seed17"
 
+##
+
+cat "$ROOT/checkpoint_evaluation/full_10k_batch8/evaluation_summary.json"
+
+cat "$ROOT/validation_10k_seed17/sampling_summary.json"
+
+head -n 3 "$ROOT/checkpoint_evaluation/full_10k_batch8/molecule_diagnostics.csv"
+
+head -n 3 "$ROOT/validation_10k_seed17/sample_metadata.csv"
+
+
+python - <<'PY'
+import json
+
+p = "validation/notebooks/figures/CMRI_Model_Figure1_PI_revision.ipynb"
+
+for i, c in enumerate(json.load(open(p))["cells"]):
+    if c["cell_type"] == "code":
+        s = "".join(c["source"])
+        if "VALID_10K" in s:
+            print(f"\n===== CELL {i} =====")
+            print(s)
+PY
+
 
 

@@ -97,3 +97,6 @@ cd /home/ypan/heart_liver/model_train
 
 
 ## 
+
+ls -lh "$HOME/validation_inventory.txt"
+

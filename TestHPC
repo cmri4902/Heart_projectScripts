@@ -221,6 +221,55 @@ grep -nE 'cls_view|projected_view|sample_metadata|PCA' \
 validation/notebooks/figures/CMRI_Model_Figure1_PI_revision.ipynb \
 | cut -c1-250
 
+### from here 
+
+python - <<'PY'
+import json
+from pathlib import Path
+
+p = Path("validation/notebooks/figures/CMRI_Model_Figure1_PI_revision.ipynb")
+
+nb = json.loads(p.read_text())
+
+for i, cell in enumerate(nb["cells"]):
+    if cell["cell_type"] == "code":
+        print(f"\n===== CODE CELL {i} =====")
+        print("".join(cell["source"]))
+PY
+
+##
+
+grep -nE 'cls_view|projected_view|sample_metadata|def |add_argument' \
+validation/scripts/figure1_revision.py
+
+##
+
+python - <<'PY'
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+root = Path(
+    "/project/yli4/ypan/heart_evaluation/general_audit_10k_v2"
+)
+
+for name in ["train_10k_batch8", "full_10k_batch8"]:
+    folder = root / "checkpoint_evaluation" / name
+
+    print(f"\n===== {name} =====")
+
+    for p in sorted(folder.glob("*.npy")):
+        a = np.load(p, mmap_mode="r")
+        print(p.name, a.shape, a.dtype)
+
+for p in sorted(root.glob("*/sample_metadata.csv")):
+    df = pd.read_csv(p)
+    print(f"\n===== {p.parent.name} =====")
+    print("Rows:", len(df))
+    print("Columns:", df.columns.tolist())
+PY
+
+
 
 
 

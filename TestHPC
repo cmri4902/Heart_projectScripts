@@ -821,3 +821,13 @@ print("PNG size:", png.stat().st_size, "bytes")
 
 display(SVG(filename=str(svg)))
 
+###
+
+print("Figure directory:", FIG_OUT_NEW)
+print("Evidence directory:", EVID_OUT_NEW)
+
+for p in FIG_OUT_NEW.iterdir():
+    print(p.name, p.stat().st_size, "bytes")
+
+
+

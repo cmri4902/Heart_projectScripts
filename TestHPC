@@ -100,3 +100,71 @@ cd /home/ypan/heart_liver/model_train
 
 ls -lh "$HOME/validation_inventory.txt"
 
+## validation merge 
+
+cd /home/ypan/heart_liver/model_train
+
+OLD="$PWD/validation"
+NEW="$PWD/CMRI_model/validation"
+HIST="$PWD/CMRI_model/local_history/validation"
+
+## Preview merge
+
+rsync -avhn --ignore-existing \
+"$OLD/evidence/" "$NEW/evidence/"
+
+## 合併 historical evidence
+
+rsync -avh --ignore-existing \
+"$OLD/evidence/" "$NEW/evidence/"
+
+rsync -avh --ignore-existing \
+"$OLD/figures_for_slides/" "$NEW/figures_for_slides/"
+
+## Step D — 保存原始 notebooks 和 legacy scripts
+
+mkdir -p "$HIST"
+
+rsync -avh --ignore-existing \
+--exclude='__pycache__/' \
+--exclude='.ipynb_checkpoints/' \
+"$OLD/notebooks/" "$HIST/notebooks/"
+
+rsync -avh --ignore-existing \
+"$OLD/slurm/" "$HIST/slurm/"
+
+rsync -avh --ignore-existing \
+"$OLD/maintenance/" "$HIST/maintenance/"
+
+cp -n "$OLD/figures_for_slides/FIGURE_INDEX.csv" \
+"$HIST/FIGURE_INDEX_legacy.csv"
+
+## Step E — 確認是否有內容衝突
+
+{
+    echo "===== EVIDENCE DIFFERENCES ====="
+
+    rsync -rcni --existing \
+    "$OLD/evidence/" "$NEW/evidence/"
+
+    echo "===== FIGURE DIFFERENCES ====="
+
+    rsync -rcni --existing \
+    "$OLD/figures_for_slides/" \
+    "$NEW/figures_for_slides/"
+
+} > "$HOME/validation_merge_conflicts.txt"
+
+## chck result 
+
+du -sh "$NEW" "$HIST"
+
+cat "$HOME/validation_merge_conflicts.txt"
+
+cd /home/ypan/heart_liver/model_train/CMRI_model
+
+git diff --stat
+git status --short
+
+
+

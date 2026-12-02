@@ -269,7 +269,31 @@ for p in sorted(root.glob("*/sample_metadata.csv")):
     print("Columns:", df.columns.tolist())
 PY
 
+## from here 
 
+sed -n '310,390p' validation/scripts/figure1_revision.py
+
+python - <<'PY'
+import json
+
+p = "validation/notebooks/figures/CMRI_Model_Figure1_PI_revision.ipynb"
+
+with open(p) as f:
+    nb = json.load(f)
+
+for i, c in enumerate(nb["cells"]):
+    if c["cell_type"] == "code":
+        src = "".join(c["source"])
+        if "VALID_10K =" in src:
+            print(f"===== CELL {i} =====")
+            print(src)
+PY
+
+ROOT=/project/yli4/ypan/heart_evaluation/general_audit_10k_v2
+
+ls -lh "$ROOT/checkpoint_evaluation/full_10k_batch8"
+
+ls -lh "$ROOT/validation_10k_seed17"
 
 
 

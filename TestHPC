@@ -32,3 +32,37 @@ which python
 
 python tools/cmri_model_paths.py --check
 
+## 
+
+cd /home/ypan/heart_liver/model_train/CMRI_model
+
+python tools/cmri_model_paths.py --check
+
+
+##
+
+which unicore-train
+
+python -c "import unicore; print(unicore.__file__)"
+
+##
+
+ls -lh /project/yli4/ypan/lipid_library/lmdb/
+
+## 
+
+ls -lh /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/
+
+##
+
+python -c "import torch, rdkit, unicore, lmdb; print('PyTorch:', torch.__version__); print('CUDA build:', torch.version.cuda); print('RDKit:', rdkit.__version__); print('Uni-Core:', unicore.__file__)"
+python tools/verify_checkpoint_compatibility.py
+
+## check exixtance library 
+
+ls -lh /project/yli4/ypan/lipid_library/lmdb/
+
+## 
+
+ls -lh /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/
+

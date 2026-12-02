@@ -320,4 +320,88 @@ for i, c in enumerate(json.load(open(p))["cells"]):
 PY
 
 
+##
+
+from pathlib import Path
+
+FIGURE_EVAL_DIR = Path.home() / (
+    "heart_liver/model_train/CMRI_model/"
+    "local_history/general_evaluation/validation_10k"
+)
+
+assert FIGURE_EVAL_DIR.is_dir()
+
+'--eval-dir', str(FIGURE_EVAL_DIR),
+
+
+### replace node 4 
+
+from pathlib import Path
+
+FIGURE_EVAL_DIR = Path.home() / (
+    "heart_liver/model_train/CMRI_model/"
+    "local_history/general_evaluation/validation_10k"
+)
+
+for name in [
+    "cls_view0.npy",
+    "projected_view0.npy",
+    "sample_metadata.csv"
+]:
+    assert (FIGURE_EVAL_DIR / name).is_file(), name
+
+from datetime import datetime
+
+stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+FIG_OUT_NEW = FIG_OUT / f"complete_revision_{stamp}"
+EVID_OUT_NEW = EVID_OUT / f"complete_revision_{stamp}"
+
+FIG_OUT_NEW.mkdir(parents=True, exist_ok=False)
+EVID_OUT_NEW.mkdir(parents=True, exist_ok=False)
+
+cmd = [
+    sys.executable,
+    str(VALIDATION / "scripts" / "figure1_revision.py"),
+    "--atom-json",
+    str(ATOM_OUT / "atom_reconstruction_averages.json"),
+    "--per-element-csv",
+    str(ATOM_OUT / "per_element_accuracy.csv"),
+    "--contrastive",
+    str(CONTRA_OUT / "CMRI_model-General" / "completion_report.json"),
+    "--eval-dir",
+    str(FIGURE_EVAL_DIR),
+    "--out-figures",
+    str(FIG_OUT_NEW),
+    "--out-evidence",
+    str(EVID_OUT_NEW)
+]
+
+proc = subprocess.run(
+    cmd, capture_output=True, text=True
+)
+
+print(proc.stdout)
+print(proc.stderr)
+proc.check_returncode()
+
+prov = json.loads(
+    (EVID_OUT_NEW / "figure1_revision_provenance.json").read_text()
+)
+
+print("font:", prov["typography"]["font_in_use"])
+print("SVG text check:", prov["svg_text_check"])
+print("Output:", FIG_OUT_NEW)
+
+### replace 5 
+
+from IPython.display import SVG, display
+
+svg = FIG_OUT_NEW / (
+    "CMRI_Model_Figure1_general_pretraining_pi_revision.svg"
+)
+
+print(svg, svg.stat().st_size, "bytes")
+display(SVG(filename=str(svg)))
+
 

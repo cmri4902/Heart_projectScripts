@@ -206,6 +206,21 @@ print("New cells:", len(new["cells"]))
 print("Cell sources identical:", sources(old) == sources(new))
 PY
 
+##
+
+find /project/yli4/ypan/heart_evaluation/general_audit_10k_v2 \
+-type f \( \
+-name 'cls_view*.npy' -o \
+-name 'projected_view*.npy' -o \
+-name 'sample_metadata.csv' \
+\) -print
+
+cd /home/ypan/heart_liver/model_train/CMRI_model
+
+grep -nE 'cls_view|projected_view|sample_metadata|PCA' \
+validation/notebooks/figures/CMRI_Model_Figure1_PI_revision.ipynb \
+| cut -c1-250
+
 
 
 

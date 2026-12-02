@@ -65,4 +65,35 @@ python scripts/evaluate_contrastive_batch448.py \
 --group-size 448 \
 --expect-records 10000
 
+##
+
+cd /home/ypan/heart_liver/model_train
+
+ls -lah
+
+du -sh validation CMRI_model/validation
+
+##
+
+cd /home/ypan/heart_liver/model_train
+
+{
+    echo "===== OLD VALIDATION ====="
+    realpath validation
+    du -h --max-depth=2 validation
+    find validation -type f | sort
+
+    echo "===== NEW VALIDATION ====="
+    realpath CMRI_model/validation
+    du -h --max-depth=2 CMRI_model/validation
+    find CMRI_model/validation -type f | sort
+
+    echo "===== ARCHIVED NOTEBOOKS ====="
+    find CMRI_model/publication/notebooks_source \
+        -name "*.ipynb" | sort
+
+} > "$HOME/validation_inventory.txt"
+
+
+
 ## 

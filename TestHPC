@@ -157,6 +157,20 @@ python -m pytest \
 
 ##
 
+sed -i 's/lipid\["products"\]/lipid["products_dir"]/g' \
+tests/integration/test_cmri_arm_batch_composition.py
+
+sed -i 's/arm_data\["ugi"\]\["lmdb"\]/arm_data["ugi"]["lmdb_dir"]/g' \
+tests/integration/test_cmri_arm_batch_composition.py
+
+git diff -- tests/integration/test_cmri_arm_batch_composition.py
+
+python -m pytest \
+  tests/integration/test_cmri_arm_batch_composition.py \
+  -x -vv --tb=long
+
+##
+
 cd "$NEW"
 
 python tools/verify_checkpoint_compatibility.py \

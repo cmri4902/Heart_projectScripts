@@ -28,3 +28,7 @@ tests/integration/test_cmri_arm_batch_composition.py \
 -vv --tb=short \
 2>&1 | tee "$HOME/rc2_batch_iterator_tests.log"
 
+##
+
+bash scripts/cmri_rc2_hpc_verify.sh --login
+

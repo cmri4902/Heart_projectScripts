@@ -253,6 +253,45 @@ tests/integration/test_cmri_arm_batch_composition.py \
 git diff > /tmp/cmri_hpc_changes.patch
 
 
+## test error 
+
+sed -i 's/mask_prob=0.0,/mask_prob=0.15,/' tests/integration/test_cmri_arm_batch_composition.py
+
+##
+
+AUDIT="$HOME/cmri_debug_audit"
+
+mkdir -p "$AUDIT"
+
+git diff > "$AUDIT/current_changes.patch"
+
+git status --short > "$AUDIT/git_status.txt"
+
+python -m pytest \
+tests/integration/test_cmri_arm_batch_composition.py \
+-vv --tb=short \
+2>&1 | tee "$AUDIT/batch_iterator_tests.log"
+
+##
+
+cp tests/integration/test_cmri_arm_batch_composition.py "$AUDIT/"
+
+##
+
+python - <<'PY' > "$AUDIT/unicore_interfaces.txt"
+import inspect
+from unicore.tasks import UnicoreTask
+from unicore.data import BaseWrapperDataset
+
+print(inspect.getsource(UnicoreTask.get_batch_iterator))
+print(inspect.getsource(BaseWrapperDataset))
+PY
+
+##
+
+tar -czf "$HOME/cmri_debug_audit.tar.gz" \
+-C "$HOME" cmri_debug_audit
+
 
 
 

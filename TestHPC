@@ -546,3 +546,278 @@ print(svg.stat().st_size, "bytes")
 
 display(SVG(filename=str(svg)))
 
+#### chunk 3 
+
+from pathlib import Path
+from datetime import datetime
+
+import pandas as pd
+import numpy as np
+import rdkit
+from rdkit import Chem
+from rdkit.Chem import Crippen
+
+# Existing verified evaluation directory
+src = Path.home() / (
+    "heart_liver/model_train/CMRI_model/"
+    "local_history/general_evaluation/validation_10k"
+)
+
+assert src.is_dir(), f"Missing directory: {src}"
+
+# Load original sample metadata
+df = pd.read_csv(src / "sample_metadata.csv")
+
+assert len(df) == 10000
+assert df["sample_order"].tolist() == list(range(10000))
+assert df["lmdb_index"].is_unique
+
+print("Original metadata:", df.shape)
+print("RDKit version:", rdkit.__version__)
+
+# Verify alignment with evaluation records
+diag = pd.read_csv(src / "molecule_diagnostics.csv")
+keys = ["sample_order", "lmdb_index"]
+
+for view in [0, 1]:
+    v = diag[diag["view"] == view]
+
+    assert len(v) == len(df)
+    assert v[keys].reset_index(drop=True).equals(
+        df[keys].reset_index(drop=True)
+    ), f"Alignment mismatch: view {view}"
+
+    print("PASS: Alignment view", view)
+
+# Calculate molecular descriptors
+mols = [Chem.MolFromSmiles(s) for s in df["smiles"]]
+
+invalid = sum(m is None for m in mols)
+
+print("Invalid SMILES:", invalid)
+
+assert invalid == 0, "Invalid molecules require review"
+
+df["heavy_atoms"] = [
+    m.GetNumHeavyAtoms() for m in mols
+]
+
+df["cLogP"] = [
+    Crippen.MolLogP(m) for m in mols
+]
+
+assert np.isfinite(df["cLogP"]).all()
+
+# Create a separate enriched evaluation directory
+stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+
+dest = src.parent / f"validation_10k_enriched_{stamp}"
+
+dest.mkdir(parents=True, exist_ok=False)
+
+# Reuse existing evaluation files
+# Do not copy or regenerate embeddings
+for p in src.iterdir():
+
+    if p.name == "sample_metadata.csv":
+        continue
+
+    if p.is_file():
+        (dest / p.name).symlink_to(p.resolve())
+
+# Save enriched metadata separately
+df.to_csv(
+    dest / "sample_metadata.csv",
+    index=False
+)
+
+# Verify required inputs
+for name in [
+    "cls_view0.npy",
+    "cls_view1.npy",
+    "projected_view0.npy",
+    "projected_view1.npy",
+    "sample_metadata.csv",
+    "evaluation_summary.json",
+    "molecule_diagnostics.csv"
+]:
+    assert (dest / name).is_file(), name
+    print("READY:", name)
+
+print("\nDescriptor summary:")
+print(df[["heavy_atoms", "cLogP"]].describe())
+
+print("\nCOMPLETE")
+print("Enriched evaluation directory:")
+print(dest)
+
+#### chunk 4 
+from pathlib import Path
+from datetime import datetime
+import sys
+import subprocess
+import json
+import pandas as pd
+
+# Use enriched evaluation directory from Chunk 1
+FIGURE_EVAL_DIR = dest
+
+assert FIGURE_EVAL_DIR.is_dir()
+
+# Verify required input files
+for name in [
+    "cls_view0.npy",
+    "projected_view0.npy",
+    "sample_metadata.csv",
+    "evaluation_summary.json",
+    "molecule_diagnostics.csv"
+]:
+    assert (FIGURE_EVAL_DIR / name).is_file(), name
+
+# Verify molecular descriptors
+metadata = pd.read_csv(
+    FIGURE_EVAL_DIR / "sample_metadata.csv"
+)
+
+assert len(metadata) == 10000
+assert "heavy_atoms" in metadata.columns
+assert "cLogP" in metadata.columns
+
+print("Evaluation directory:", FIGURE_EVAL_DIR)
+print("Metadata records:", len(metadata))
+print("Required descriptors: PASS")
+
+# Create separate output directories
+stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+
+FIG_OUT_NEW = FIG_OUT / f"complete_revision_{stamp}"
+
+EVID_OUT_NEW = EVID_OUT / f"complete_revision_{stamp}"
+
+FIG_OUT_NEW.mkdir(
+    parents=True,
+    exist_ok=False
+)
+
+EVID_OUT_NEW.mkdir(
+    parents=True,
+    exist_ok=False
+)
+
+# Reuse existing CMRI_model Figure 1 script
+cmd = [
+    sys.executable,
+
+    str(
+        VALIDATION / "scripts" / "figure1_revision.py"
+    ),
+
+    "--atom-json",
+    str(
+        ATOM_OUT / "atom_reconstruction_averages.json"
+    ),
+
+    "--per-element-csv",
+    str(
+        ATOM_OUT / "per_element_accuracy.csv"
+    ),
+
+    "--contrastive",
+    str(
+        CONTRA_OUT /
+        "CMRI_model-General" /
+        "completion_report.json"
+    ),
+
+    "--eval-dir",
+    str(FIGURE_EVAL_DIR),
+
+    "--out-figures",
+    str(FIG_OUT_NEW),
+
+    "--out-evidence",
+    str(EVID_OUT_NEW)
+]
+
+print("\nRunning Figure 1 generation:")
+print(" ".join(cmd))
+
+# Generate figure
+proc = subprocess.run(
+    cmd,
+    capture_output=True,
+    text=True
+)
+
+print(proc.stdout)
+print(proc.stderr)
+
+proc.check_returncode()
+
+# Read provenance
+prov = json.loads(
+    (
+        EVID_OUT_NEW /
+        "figure1_revision_provenance.json"
+    ).read_text()
+)
+
+print("\n===== FIGURE PROVENANCE =====")
+
+print(
+    "Font:",
+    prov["typography"]["font_in_use"]
+)
+
+print(
+    "SVG text check:",
+    prov["svg_text_check"]
+)
+
+# Verify generated SVG
+svg = FIG_OUT_NEW / (
+    "CMRI_Model_Figure1_general_pretraining_pi_revision.svg"
+)
+
+assert svg.is_file()
+
+svg_text = svg.read_text()
+
+for message in [
+    "not provided",
+    "manifest has no heavy_atoms"
+]:
+    assert message not in svg_text, (
+        f"Figure contains missing-input message: {message}"
+    )
+
+print("\nFIGURE GENERATION COMPLETE")
+print("Figure directory:", FIG_OUT_NEW)
+print("Evidence directory:", EVID_OUT_NEW)
+print("Known missing-input messages: None")
+
+## chunk 5
+
+from IPython.display import SVG, display
+
+svg = FIG_OUT_NEW / (
+    "CMRI_Model_Figure1_general_pretraining_pi_revision.svg"
+)
+
+png = FIG_OUT_NEW / (
+    "CMRI_Model_Figure1_general_pretraining_pi_revision.png"
+)
+
+assert svg.is_file()
+assert png.is_file()
+
+print("===== FINAL FIGURE 1 =====")
+
+print("SVG:", svg)
+print("SVG size:", svg.stat().st_size, "bytes")
+
+print("PNG:", png)
+print("PNG size:", png.stat().st_size, "bytes")
+
+display(SVG(filename=str(svg)))
+

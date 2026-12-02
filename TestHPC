@@ -404,4 +404,74 @@ svg = FIG_OUT_NEW / (
 print(svg, svg.stat().st_size, "bytes")
 display(SVG(filename=str(svg)))
 
+###
+
+cd /home/ypan/heart_liver/model_train/CMRI_model
+
+ls -lh local_history/general_evaluation/validation_10k/
+
+##
+
+python - <<'PY'
+from pathlib import Path
+import pandas as pd
+import numpy as np
+
+root = Path("/project/yli4/ypan/heart_evaluation/general_audit_10k_v2")
+
+ev = root / "checkpoint_evaluation/full_10k_batch8"
+meta = root / "validation_10k_seed17"
+
+dest = Path.cwd() / "local_history/general_evaluation/validation_10k"
+
+m = pd.read_csv(meta / "sample_metadata.csv")
+d = pd.read_csv(ev / "molecule_diagnostics.csv")
+
+keys = ["sample_order", "lmdb_index"]
+
+assert len(m) == 10000
+assert m["sample_order"].tolist() == list(range(10000))
+assert m["lmdb_index"].is_unique
+
+for view in [0, 1]:
+    v = d[d["view"] == view]
+    assert v[keys].reset_index(drop=True).equals(
+        m[keys].reset_index(drop=True)
+    )
+    print("PASS: alignment view", view)
+
+for name in [
+    "cls_view0.npy",
+    "cls_view1.npy",
+    "projected_view0.npy",
+    "projected_view1.npy"
+]:
+    a = np.load(ev / name, mmap_mode="r")
+    assert a.shape == (10000, 512)
+    assert np.isfinite(a).all()
+    print("PASS:", name, a.shape)
+
+dest.mkdir(parents=True, exist_ok=True)
+
+files = (
+    list(ev.glob("*.npy"))
+    + list(ev.glob("*.csv"))
+    + list(ev.glob("*.json"))
+    + list(meta.glob("*.csv"))
+    + list(meta.glob("*.json"))
+)
+
+for src in files:
+    target = dest / src.name
+
+    if target.exists() or target.is_symlink():
+        assert target.resolve() == src.resolve(), target
+    else:
+        target.symlink_to(src.resolve())
+
+    print("READY:", target.name)
+
+print("COMPLETE:", dest)
+PY
+
 

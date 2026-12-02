@@ -533,3 +533,16 @@ for folder in [ev, meta]:
 print("COMPLETE:", dest)
 PY
 
+### reolpace node 5 
+
+from IPython.display import SVG, display
+
+svg = FIG_OUT_NEW / (
+    "CMRI_Model_Figure1_general_pretraining_pi_revision.svg"
+)
+
+print(svg)
+print(svg.stat().st_size, "bytes")
+
+display(SVG(filename=str(svg)))
+

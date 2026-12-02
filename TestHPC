@@ -236,6 +236,14 @@ git diff -- ../unimol/data/source_weighted_dataset.py
 
 python -m pytest tests/integration/test_cmri_arm_batch_composition.py -x -vv --tb=short
 
+##
+
+sed -i '/^        epoch = max(1, int(epoch))$/i\        if epoch is None:\n            return' ../unimol/data/source_weighted_dataset.py
+
+git diff -- ../unimol/data/source_weighted_dataset.py
+
+python -m pytest tests/integration/test_cmri_arm_batch_composition.py -x -vv --tb=short
+
 
 
 

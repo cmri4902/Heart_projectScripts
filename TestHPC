@@ -58,11 +58,94 @@ ls -lh /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/
 python -c "import torch, rdkit, unicore, lmdb; print('PyTorch:', torch.__version__); print('CUDA build:', torch.version.cuda); print('RDKit:', rdkit.__version__); print('Uni-Core:', unicore.__file__)"
 python tools/verify_checkpoint_compatibility.py
 
-## check exixtance library 
+##
 
-ls -lh /project/yli4/ypan/lipid_library/lmdb/
+BASE=/home/ypan/heart_liver/model_train
 
-## 
+NEW=$BASE/CMRI_model
 
-ls -lh /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/
+OLD=$BASE/heart-molecular-pretraining
+
+RUN=/project/yli4/ypan/runs/h200/full/heart-h200-b448-v1
+
+EVAL=/project/yli4/ypan/heart_evaluation
+
+##
+
+ls -lh "$RUN"
+
+##
+
+ls -lh /project/yli4/ypan/runs/h200/slurm/
+
+find /project/yli4/ypan/runs/h200 \
+  -type f -name '*1013079*'
+
+##
+
+ls -lh "$EVAL"
+
+##
+
+ls -lh "$EVAL/general_audit_10k_v2"
+
+##
+
+ls -lh "$EVAL/general_audit_10k_v2/checkpoint_evaluation/"
+
+##
+
+find "$EVAL/general_audit_10k_v2" -type f \
+  \( -name '*.csv' \
+  -o -name '*.json' \
+  -o -name '*.npy' \
+  -o -name '*.svg' \
+  -o -name '*.png' \) | head -100
+
+#### check audit 
+
+##
+
+diff -r "$OLD/model/unimol/models" \
+  "$NEW/heart-molecular-pretraining/model/unimol/models" \
+  -x __pycache__
+
+##
+
+diff -r "$OLD/model/unimol/losses" \
+  "$NEW/heart-molecular-pretraining/model/unimol/losses" \
+  -x __pycache__
+
+##
+
+diff -u \
+  "$OLD/model/unimol/tasks/unimol_contrastive.py" \
+  "$NEW/heart-molecular-pretraining/model/unimol/tasks/unimol_contrastive.py"
+
+##
+
+diff -u \
+  "$OLD/model/pretrain/configs/full_pretrain.yaml" \
+  "$NEW/heart-molecular-pretraining/model/pretrain/configs/full_pretrain.yaml"
+
+##
+
+cd "$NEW/heart-molecular-pretraining/model/pretrain"
+
+python -m pytest \
+  tests/integration/test_v2_general_baseline.py -v
+
+##
+
+cd "$NEW"
+
+python tools/verify_checkpoint_compatibility.py \
+  --json-out "$EVAL/CMRI_model/receipts/general_checkpoint_compatibility.json"
+
+##
+
+sha256sum "$RUN/checkpoint_best.pt" \
+          "$RUN/checkpoint_last.pt" \
+  | tee "$EVAL/CMRI_model/receipts/general_checkpoint_sha256.txt"
+
 

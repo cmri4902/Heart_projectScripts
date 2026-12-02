@@ -141,7 +141,7 @@ cd /home/ypan/heart_liver/model_train/CMRI_model
 
 python tools/verify_checkpoint_compatibility.py
 
-##
+## 11 error 
 
 cd heart-molecular-pretraining/model/pretrain
 
@@ -149,7 +149,11 @@ python -m pytest \
   tests/integration/test_cmri_arm_batch_composition.py \
   -v
 
+## check first error block 
 
+python -m pytest \
+  tests/integration/test_cmri_arm_batch_composition.py \
+  -x -vv --tb=long
 
 ##
 

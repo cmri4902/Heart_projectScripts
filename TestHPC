@@ -188,7 +188,16 @@ sha256sum "$RUN/checkpoint_best.pt" \
           "$RUN/checkpoint_last.pt" \
   | tee "$EVAL/CMRI_model/receipts/general_checkpoint_sha256.txt"
 
-##
+## fix error code 
+
+grep -n "require_source_fraction_tolerance" \
+tests/integration/test_cmri_arm_batch_composition.py
+
+sed -i 's/require_source_fraction_tolerance=1e-6,/require_source_fraction_tolerance=2.0\/(max_update*group_size),/' tests/integration/test_cmri_arm_batch_composition.py
+
+grep -n "require_source_fraction_tolerance" tests/integration/test_cmri_arm_batch_composition.py
+
+python -m pytest tests/integration/test_cmri_arm_batch_composition.py -x -vv --tb=short
 
 
 

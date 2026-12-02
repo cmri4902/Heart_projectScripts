@@ -1,0 +1,30 @@
+cd /home/ypan/heart_liver/model_train
+
+mv CMRI_model "CMRI_model_rc1_backup_$(date +%Y%m%d_%H%M%S)"
+
+git clone --branch v0.1.0-rc2 \
+https://github.com/cmri4902/CMRI_model.git CMRI_model
+
+##
+cd CMRI_model
+
+git rev-parse HEAD
+
+git describe --tags --exact-match
+
+git status --short
+
+##
+conda activate /home/ypan/.conda/envs/heart_gpu
+
+export PYTHONNOUSERSITE=1
+
+cd heart-molecular-pretraining/model/pretrain
+
+##
+
+python -m pytest \
+tests/integration/test_cmri_arm_batch_composition.py \
+-vv --tb=short \
+2>&1 | tee "$HOME/rc2_batch_iterator_tests.log"
+

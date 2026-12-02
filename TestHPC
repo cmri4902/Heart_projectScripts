@@ -167,4 +167,12 @@ git diff --stat
 git status --short
 
 
+## 
+
+rsync -rcni --ignore-existing "$OLD/evidence/" "$NEW/evidence/"
+
+rsync -rcni --ignore-existing "$OLD/figures_for_slides/" "$NEW/figures_for_slides/"
+
+git status --short --ignored validation/
+
 

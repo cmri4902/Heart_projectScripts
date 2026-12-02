@@ -244,6 +244,14 @@ git diff -- ../unimol/data/source_weighted_dataset.py
 
 python -m pytest tests/integration/test_cmri_arm_batch_composition.py -x -vv --tb=short
 
+##
+
+python -m pytest \
+tests/integration/test_cmri_arm_batch_composition.py \
+-vv --tb=long 2>&1 | tee /tmp/cmri_integration_audit.log
+
+git diff > /tmp/cmri_hpc_changes.patch
+
 
 
 

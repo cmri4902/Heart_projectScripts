@@ -199,6 +199,46 @@ grep -n "require_source_fraction_tolerance" tests/integration/test_cmri_arm_batc
 
 python -m pytest tests/integration/test_cmri_arm_batch_composition.py -x -vv --tb=short
 
+## fix 
+
+self._epoch = 1
+self._epoch_offset = 0
+
+epoch = max(1, int(epoch))
+
+if epoch is None:
+    return
+
+epoch = max(1, int(epoch))
+
+##
+
+python - <<'PY'
+from pathlib import Path
+
+p = Path("../unimol/data/source_weighted_dataset.py")
+s = p.read_text()
+
+old = "        epoch = max(1, int(epoch))"
+new = (
+    "        if epoch is None:\n"
+    "            return\n"
+    "        epoch = max(1, int(epoch))"
+)
+
+assert s.count(old) == 1
+p.write_text(s.replace(old, new, 1))
+print("Epoch initialization guard patched.")
+PY
+
+##
+git diff -- ../unimol/data/source_weighted_dataset.py
+
+python -m pytest tests/integration/test_cmri_arm_batch_composition.py -x -vv --tb=short
+
+
+
+
 
 
 

@@ -32,3 +32,37 @@ tests/integration/test_cmri_arm_batch_composition.py \
 
 bash scripts/cmri_rc2_hpc_verify.sh --login
 
+##
+
+ps -u "$USER" -o pid,etime,%cpu,%mem,args | grep -E 'pytest|cmri_rc2'
+
+ls -ltr /project/yli4/ypan/heart_evaluation/CMRI_model/rc2_verification/
+
+## run from another terminal 
+
+conda activate heart_gpu
+
+cd /home/ypan/heart_liver/model_train/CMRI_model/validation
+
+OLD=/project/yli4/ypan/heart_evaluation/general_audit_10k_v2/checkpoint_evaluation
+
+OUT=/project/yli4/ypan/heart_evaluation/CMRI_model
+
+## masked accuracy update 
+
+python scripts/atom_reconstruction_averages.py \
+--train "$OLD/train_10k_batch8" \
+--validation "$OLD/full_10k_batch8" \
+--out "$OUT/general/atom_reconstruction" \
+--min-support 500
+
+## constrative loss 448 
+
+python scripts/evaluate_contrastive_batch448.py \
+--eval-dir "validation=$OLD/full_10k_batch8" \
+--eval-dir "train=$OLD/train_10k_batch8" \
+--out "$OUT/general/contrastive_batch448" \
+--group-size 448 \
+--expect-records 10000
+
+## 

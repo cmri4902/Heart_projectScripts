@@ -135,6 +135,22 @@ cd "$NEW/heart-molecular-pretraining/model/pretrain"
 python -m pytest \
   tests/integration/test_v2_general_baseline.py -v
 
+## there was the error above test following 
+
+cd /home/ypan/heart_liver/model_train/CMRI_model
+
+python tools/verify_checkpoint_compatibility.py
+
+##
+
+cd heart-molecular-pretraining/model/pretrain
+
+python -m pytest \
+  tests/integration/test_cmri_arm_batch_composition.py \
+  -v
+
+
+
 ##
 
 cd "$NEW"

@@ -175,4 +175,37 @@ rsync -rcni --ignore-existing "$OLD/figures_for_slides/" "$NEW/figures_for_slide
 
 git status --short --ignored validation/
 
+##
+
+rsync -rcni --exclude='__pycache__/' \
+  --exclude='.ipynb_checkpoints/' \
+  "$OLD/notebooks/" "$HIST/notebooks/"
+
+rsync -rcni "$OLD/slurm/" "$HIST/slurm/"
+
+rsync -rcni "$OLD/maintenance/" "$HIST/maintenance/"
+
+##
+
+python - <<'PY'
+import json
+import subprocess
+from pathlib import Path
+
+p = "validation/notebooks/figures/CMRI_Model_Figure1_PI_revision.ipynb"
+
+old = json.loads(subprocess.check_output(["git", "show", f"HEAD:{p}"]))
+new = json.loads(Path(p).read_text())
+
+def sources(nb):
+    return [(c["cell_type"], c.get("source", []))
+            for c in nb["cells"]]
+
+print("Old cells:", len(old["cells"]))
+print("New cells:", len(new["cells"]))
+print("Cell sources identical:", sources(old) == sources(new))
+PY
+
+
+
 

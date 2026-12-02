@@ -1,0 +1,1013 @@
+arm_data = {'ugi': {'bb_dir': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/ugi/bb', 'products_dir': '/tmp/pytest-of-ypan/pytest-6...general': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/general', 'root': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0'}
+lnpdb_fraction = 0.0, seed = 1, max_update = 40, group_size = 8, general_records = None, virtual_records = None
+
+    def make_arm_task(arm_data, *, lnpdb_fraction, seed=1, max_update=40,
+                      group_size=GROUP_SIZE, general_records=None, virtual_records=None):
+        """Set the task up exactly as the launchers do, through setup_task."""
+        from types import SimpleNamespace
+        from unicore import utils
+
+        utils.import_user_module(SimpleNamespace(user_dir=os.path.join(MODEL_ROOT, "unimol")))
+        from unimol.tasks.unimol_contrastive_lipid_sources import (
+            UniMolTaskContrastiveLipidSources,
+        )
+
+        args = SimpleNamespace(
+            data=arm_data["general"],
+            lipid_splits=os.path.join(arm_data["ugi"]["lmdb_dir"], "splits.json"),
+            lnpdb_splits=os.path.join(arm_data["lnpdb"], "splits.json"),
+            lnpdb_lmdb=None,
+            lnpdb_3d_view=None,
+            lnpdb_presentation_fraction=lnpdb_fraction,
+            # PRODUCTION composition: General replay is derived from the LUMI-lab
+            # reference data weights and the record counts. The fixtures are tiny,
+            # so the counts are supplied to keep the fraction at the production
+            # value instead of whatever the fixture sizes imply.
+            general_replay_mode="reference-weights",
+            general_reference_weight=0.5,
+            virtual_reference_weight=1.0,
+            general_record_count=general_records or HISTORICAL_GENERAL_RECORDS,
+            virtual_record_count=virtual_records or HISTORICAL_VIRTUAL_RECORDS,
+            general_presentation_fraction=0.0,   # ignored in reference-weights mode
+            source_virtual_epoch_groups=5,
+            source_mixture_report=None,
+            require_source_fraction_tolerance=2.0/(max_update*group_size),
+            allow_smoke_lipid_data=True,
+            batch_size=group_size,
+            max_update=max_update,
+            update_freq=[1],
+            seed=seed,
+            mode="train",
+            contrastive_view_mode="independent",
+            view_seed_offset=1000,
+            invalid_smiles_policy="skip-2d",
+            max_invalid_smiles_fraction=1.0,
+            dict_name="dict.txt",
+            max_atoms=256,
+            max_seq_len=512,
+            mask_prob=0.0,
+            leave_unmasked_prob=0.0,
+            random_token_prob=0.0,
+            noise_type="uniform",
+            noise=1.0,
+            remove_hydrogen=True,
+            remove_polar_hydrogen=False,
+            only_polar=0,
+        )
+        task = UniMolTaskContrastiveLipidSources.setup_task(args)
+>       task.load_dataset("train")
+
+tests/integration/test_cmri_arm_batch_composition.py:132:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.tasks.unimol_contrastive_lipid_sources.UniMolTaskContrastiveLipidSources object at 0x7fe82c2bfed0>
+split = 'train', combine = False, kwargs = {}
+
+    def load_dataset(self, split, combine=False, **kwargs):
+        if split == TRAIN_SPLIT:
+            raw_dataset, report = self._build_train_source(split)
+        elif split in VALID_SPLITS:
+            raw_dataset, report = self._build_valid_source(split)
+        else:
+            raise KeyError("unknown split %r; this task serves %s"
+                           % (split, [TRAIN_SPLIT] + sorted(VALID_SPLITS)))
+
+        if getattr(self.args, "source_mixture_report", None):
+            path = self.args.source_mixture_report
+            if hasattr(raw_dataset, "write_report"):
+                raw_dataset.write_report(path, split, extra=report)
+            else:
+                self._write_plain_report(path, split, report)
+
+        if self.args.mode == "train":
+            raw_dataset = Add2DConformerDataset(
+                raw_dataset, "smi", "atoms", "coordinates",
+                invalid_policy=getattr(self.args, "invalid_smiles_policy", "skip-2d"),
+                max_invalid_fraction=getattr(self.args, "max_invalid_smiles_fraction", 0.01),
+            )
+
+>       views = [self._build_view(raw_dataset, self.args.seed, self.args.seed)]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../unimol/tasks/unimol_contrastive_lipid_sources.py:376:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.tasks.unimol_contrastive_lipid_sources.UniMolTaskContrastiveLipidSources object at 0x7fe82c2bfed0>
+raw_dataset = <unimol.data.add_2d_conformer_dataset.Add2DConformerDataset object at 0x7fe82c2bfa90>, coord_seed = 1
+mask_seed = 1
+
+    def _build_view(self, raw_dataset, coord_seed, mask_seed):
+        """One contrastive view. Same transform chain as HEART's general task."""
+        smi_dataset = KeyDataset(raw_dataset, "smi")
+        dataset = ConformerSampleDataset(raw_dataset, coord_seed, "atoms", "coordinates")
+        dataset = AtomTypeDataset(raw_dataset, dataset)
+        dataset = RemoveHydrogenDataset(
+            dataset, "atoms", "coordinates",
+            self.args.remove_hydrogen, self.args.remove_polar_hydrogen,
+        )
+        dataset = CroppingDataset(dataset, self.seed, "atoms", "coordinates", self.args.max_atoms)
+        dataset = NormalizeDataset(dataset, "coordinates", normalize_coord=True)
+        token_dataset = KeyDataset(dataset, "atoms")
+        token_dataset = TokenizeDataset(
+            token_dataset, self.dictionary, max_seq_len=self.args.max_seq_len
+        )
+        coord_dataset = KeyDataset(dataset, "coordinates")
+>       expand_dataset = MaskPointsDataset(
+            token_dataset,
+            coord_dataset,
+            self.dictionary,
+            pad_idx=self.dictionary.pad(),
+            mask_idx=self.mask_idx,
+            noise_type=self.args.noise_type,
+            noise=self.args.noise,
+            seed=mask_seed,
+            mask_prob=self.args.mask_prob,
+            leave_unmasked_prob=self.args.leave_unmasked_prob,
+            random_token_prob=self.args.random_token_prob,
+        )
+
+../unimol/tasks/unimol_contrastive_continual.py:398:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.data.mask_points_dataset.MaskPointsDataset object at 0x7fe82c2d3590>
+dataset = <unicore.data.tokenize_dataset.TokenizeDataset object at 0x7fe82c2d3290>
+coord_dataset = <unimol.data.key_dataset.KeyDataset object at 0x7fe82c2d3310>
+vocab = <unicore.data.dictionary.Dictionary object at 0x7fe82c2bfe10>, pad_idx = 0, mask_idx = 30, noise_type = 'uniform'
+noise = 1.0, seed = 1, mask_prob = 0.0, leave_unmasked_prob = 0.0, random_token_prob = 0.0
+
+    def __init__(
+        self,
+        dataset: torch.utils.data.Dataset,
+        coord_dataset: torch.utils.data.Dataset,
+        vocab: Dictionary,
+        pad_idx: int,
+        mask_idx: int,
+        noise_type: str,
+        noise: float = 1.0,
+        seed: int = 1,
+        mask_prob: float = 0.15,
+        leave_unmasked_prob: float = 0.1,
+        random_token_prob: float = 0.1,
+    ):
+>       assert 0.0 < mask_prob < 1.0
+               ^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+../unimol/data/mask_points_dataset.py:29: AssertionError
+______________________________ test_the_delivered_general_share_matches_the_derived_fraction ______________________________
+
+arm_data = {'ugi': {'bb_dir': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/ugi/bb', 'products_dir': '/tmp/pytest-of-ypan/pytest-6...general': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/general', 'root': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0'}
+
+    def test_the_delivered_general_share_matches_the_derived_fraction(arm_data):
+        """What the iterator delivers must match what the derivation promised."""
+>       task, ds = make_arm_task(arm_data, lnpdb_fraction=LNPDB_FRACTION)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_cmri_arm_batch_composition.py:270:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+arm_data = {'ugi': {'bb_dir': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/ugi/bb', 'products_dir': '/tmp/pytest-of-ypan/pytest-6...general': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/general', 'root': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0'}
+lnpdb_fraction = 0.25, seed = 1, max_update = 40, group_size = 8, general_records = None, virtual_records = None
+
+    def make_arm_task(arm_data, *, lnpdb_fraction, seed=1, max_update=40,
+                      group_size=GROUP_SIZE, general_records=None, virtual_records=None):
+        """Set the task up exactly as the launchers do, through setup_task."""
+        from types import SimpleNamespace
+        from unicore import utils
+
+        utils.import_user_module(SimpleNamespace(user_dir=os.path.join(MODEL_ROOT, "unimol")))
+        from unimol.tasks.unimol_contrastive_lipid_sources import (
+            UniMolTaskContrastiveLipidSources,
+        )
+
+        args = SimpleNamespace(
+            data=arm_data["general"],
+            lipid_splits=os.path.join(arm_data["ugi"]["lmdb_dir"], "splits.json"),
+            lnpdb_splits=os.path.join(arm_data["lnpdb"], "splits.json"),
+            lnpdb_lmdb=None,
+            lnpdb_3d_view=None,
+            lnpdb_presentation_fraction=lnpdb_fraction,
+            # PRODUCTION composition: General replay is derived from the LUMI-lab
+            # reference data weights and the record counts. The fixtures are tiny,
+            # so the counts are supplied to keep the fraction at the production
+            # value instead of whatever the fixture sizes imply.
+            general_replay_mode="reference-weights",
+            general_reference_weight=0.5,
+            virtual_reference_weight=1.0,
+            general_record_count=general_records or HISTORICAL_GENERAL_RECORDS,
+            virtual_record_count=virtual_records or HISTORICAL_VIRTUAL_RECORDS,
+            general_presentation_fraction=0.0,   # ignored in reference-weights mode
+            source_virtual_epoch_groups=5,
+            source_mixture_report=None,
+            require_source_fraction_tolerance=2.0/(max_update*group_size),
+            allow_smoke_lipid_data=True,
+            batch_size=group_size,
+            max_update=max_update,
+            update_freq=[1],
+            seed=seed,
+            mode="train",
+            contrastive_view_mode="independent",
+            view_seed_offset=1000,
+            invalid_smiles_policy="skip-2d",
+            max_invalid_smiles_fraction=1.0,
+            dict_name="dict.txt",
+            max_atoms=256,
+            max_seq_len=512,
+            mask_prob=0.0,
+            leave_unmasked_prob=0.0,
+            random_token_prob=0.0,
+            noise_type="uniform",
+            noise=1.0,
+            remove_hydrogen=True,
+            remove_polar_hydrogen=False,
+            only_polar=0,
+        )
+        task = UniMolTaskContrastiveLipidSources.setup_task(args)
+>       task.load_dataset("train")
+
+tests/integration/test_cmri_arm_batch_composition.py:132:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.tasks.unimol_contrastive_lipid_sources.UniMolTaskContrastiveLipidSources object at 0x7fe82bd8d190>
+split = 'train', combine = False, kwargs = {}
+
+    def load_dataset(self, split, combine=False, **kwargs):
+        if split == TRAIN_SPLIT:
+            raw_dataset, report = self._build_train_source(split)
+        elif split in VALID_SPLITS:
+            raw_dataset, report = self._build_valid_source(split)
+        else:
+            raise KeyError("unknown split %r; this task serves %s"
+                           % (split, [TRAIN_SPLIT] + sorted(VALID_SPLITS)))
+
+        if getattr(self.args, "source_mixture_report", None):
+            path = self.args.source_mixture_report
+            if hasattr(raw_dataset, "write_report"):
+                raw_dataset.write_report(path, split, extra=report)
+            else:
+                self._write_plain_report(path, split, report)
+
+        if self.args.mode == "train":
+            raw_dataset = Add2DConformerDataset(
+                raw_dataset, "smi", "atoms", "coordinates",
+                invalid_policy=getattr(self.args, "invalid_smiles_policy", "skip-2d"),
+                max_invalid_fraction=getattr(self.args, "max_invalid_smiles_fraction", 0.01),
+            )
+
+>       views = [self._build_view(raw_dataset, self.args.seed, self.args.seed)]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../unimol/tasks/unimol_contrastive_lipid_sources.py:376:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.tasks.unimol_contrastive_lipid_sources.UniMolTaskContrastiveLipidSources object at 0x7fe82bd8d190>
+raw_dataset = <unimol.data.add_2d_conformer_dataset.Add2DConformerDataset object at 0x7fe82bd8e750>, coord_seed = 1
+mask_seed = 1
+
+    def _build_view(self, raw_dataset, coord_seed, mask_seed):
+        """One contrastive view. Same transform chain as HEART's general task."""
+        smi_dataset = KeyDataset(raw_dataset, "smi")
+        dataset = ConformerSampleDataset(raw_dataset, coord_seed, "atoms", "coordinates")
+        dataset = AtomTypeDataset(raw_dataset, dataset)
+        dataset = RemoveHydrogenDataset(
+            dataset, "atoms", "coordinates",
+            self.args.remove_hydrogen, self.args.remove_polar_hydrogen,
+        )
+        dataset = CroppingDataset(dataset, self.seed, "atoms", "coordinates", self.args.max_atoms)
+        dataset = NormalizeDataset(dataset, "coordinates", normalize_coord=True)
+        token_dataset = KeyDataset(dataset, "atoms")
+        token_dataset = TokenizeDataset(
+            token_dataset, self.dictionary, max_seq_len=self.args.max_seq_len
+        )
+        coord_dataset = KeyDataset(dataset, "coordinates")
+>       expand_dataset = MaskPointsDataset(
+            token_dataset,
+            coord_dataset,
+            self.dictionary,
+            pad_idx=self.dictionary.pad(),
+            mask_idx=self.mask_idx,
+            noise_type=self.args.noise_type,
+            noise=self.args.noise,
+            seed=mask_seed,
+            mask_prob=self.args.mask_prob,
+            leave_unmasked_prob=self.args.leave_unmasked_prob,
+            random_token_prob=self.args.random_token_prob,
+        )
+
+../unimol/tasks/unimol_contrastive_continual.py:398:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.data.mask_points_dataset.MaskPointsDataset object at 0x7fe82bd8e610>
+dataset = <unicore.data.tokenize_dataset.TokenizeDataset object at 0x7fe82bd8e7d0>
+coord_dataset = <unimol.data.key_dataset.KeyDataset object at 0x7fe82bd8e690>
+vocab = <unicore.data.dictionary.Dictionary object at 0x7fe82bd8d690>, pad_idx = 0, mask_idx = 30, noise_type = 'uniform'
+noise = 1.0, seed = 1, mask_prob = 0.0, leave_unmasked_prob = 0.0, random_token_prob = 0.0
+
+    def __init__(
+        self,
+        dataset: torch.utils.data.Dataset,
+        coord_dataset: torch.utils.data.Dataset,
+        vocab: Dictionary,
+        pad_idx: int,
+        mask_idx: int,
+        noise_type: str,
+        noise: float = 1.0,
+        seed: int = 1,
+        mask_prob: float = 0.15,
+        leave_unmasked_prob: float = 0.1,
+        random_token_prob: float = 0.1,
+    ):
+>       assert 0.0 < mask_prob < 1.0
+               ^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+../unimol/data/mask_points_dataset.py:29: AssertionError
+_____________________________________ test_each_molecule_arrives_as_two_aligned_views _____________________________________
+
+arm_data = {'ugi': {'bb_dir': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/ugi/bb', 'products_dir': '/tmp/pytest-of-ypan/pytest-6...general': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/general', 'root': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0'}
+
+    def test_each_molecule_arrives_as_two_aligned_views(arm_data):
+        """The positive pair is the two views OF THE SAME molecule. If the source
+        ordering broke pair indexing, the contrastive objective would be training
+        against the wrong positives -- silently."""
+>       task, ds = make_arm_task(arm_data, lnpdb_fraction=LNPDB_FRACTION)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_cmri_arm_batch_composition.py:288:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+arm_data = {'ugi': {'bb_dir': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/ugi/bb', 'products_dir': '/tmp/pytest-of-ypan/pytest-6...general': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/general', 'root': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0'}
+lnpdb_fraction = 0.25, seed = 1, max_update = 40, group_size = 8, general_records = None, virtual_records = None
+
+    def make_arm_task(arm_data, *, lnpdb_fraction, seed=1, max_update=40,
+                      group_size=GROUP_SIZE, general_records=None, virtual_records=None):
+        """Set the task up exactly as the launchers do, through setup_task."""
+        from types import SimpleNamespace
+        from unicore import utils
+
+        utils.import_user_module(SimpleNamespace(user_dir=os.path.join(MODEL_ROOT, "unimol")))
+        from unimol.tasks.unimol_contrastive_lipid_sources import (
+            UniMolTaskContrastiveLipidSources,
+        )
+
+        args = SimpleNamespace(
+            data=arm_data["general"],
+            lipid_splits=os.path.join(arm_data["ugi"]["lmdb_dir"], "splits.json"),
+            lnpdb_splits=os.path.join(arm_data["lnpdb"], "splits.json"),
+            lnpdb_lmdb=None,
+            lnpdb_3d_view=None,
+            lnpdb_presentation_fraction=lnpdb_fraction,
+            # PRODUCTION composition: General replay is derived from the LUMI-lab
+            # reference data weights and the record counts. The fixtures are tiny,
+            # so the counts are supplied to keep the fraction at the production
+            # value instead of whatever the fixture sizes imply.
+            general_replay_mode="reference-weights",
+            general_reference_weight=0.5,
+            virtual_reference_weight=1.0,
+            general_record_count=general_records or HISTORICAL_GENERAL_RECORDS,
+            virtual_record_count=virtual_records or HISTORICAL_VIRTUAL_RECORDS,
+            general_presentation_fraction=0.0,   # ignored in reference-weights mode
+            source_virtual_epoch_groups=5,
+            source_mixture_report=None,
+            require_source_fraction_tolerance=2.0/(max_update*group_size),
+            allow_smoke_lipid_data=True,
+            batch_size=group_size,
+            max_update=max_update,
+            update_freq=[1],
+            seed=seed,
+            mode="train",
+            contrastive_view_mode="independent",
+            view_seed_offset=1000,
+            invalid_smiles_policy="skip-2d",
+            max_invalid_smiles_fraction=1.0,
+            dict_name="dict.txt",
+            max_atoms=256,
+            max_seq_len=512,
+            mask_prob=0.0,
+            leave_unmasked_prob=0.0,
+            random_token_prob=0.0,
+            noise_type="uniform",
+            noise=1.0,
+            remove_hydrogen=True,
+            remove_polar_hydrogen=False,
+            only_polar=0,
+        )
+        task = UniMolTaskContrastiveLipidSources.setup_task(args)
+>       task.load_dataset("train")
+
+tests/integration/test_cmri_arm_batch_composition.py:132:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.tasks.unimol_contrastive_lipid_sources.UniMolTaskContrastiveLipidSources object at 0x7fe82be2ea10>
+split = 'train', combine = False, kwargs = {}
+
+    def load_dataset(self, split, combine=False, **kwargs):
+        if split == TRAIN_SPLIT:
+            raw_dataset, report = self._build_train_source(split)
+        elif split in VALID_SPLITS:
+            raw_dataset, report = self._build_valid_source(split)
+        else:
+            raise KeyError("unknown split %r; this task serves %s"
+                           % (split, [TRAIN_SPLIT] + sorted(VALID_SPLITS)))
+
+        if getattr(self.args, "source_mixture_report", None):
+            path = self.args.source_mixture_report
+            if hasattr(raw_dataset, "write_report"):
+                raw_dataset.write_report(path, split, extra=report)
+            else:
+                self._write_plain_report(path, split, report)
+
+        if self.args.mode == "train":
+            raw_dataset = Add2DConformerDataset(
+                raw_dataset, "smi", "atoms", "coordinates",
+                invalid_policy=getattr(self.args, "invalid_smiles_policy", "skip-2d"),
+                max_invalid_fraction=getattr(self.args, "max_invalid_smiles_fraction", 0.01),
+            )
+
+>       views = [self._build_view(raw_dataset, self.args.seed, self.args.seed)]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../unimol/tasks/unimol_contrastive_lipid_sources.py:376:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.tasks.unimol_contrastive_lipid_sources.UniMolTaskContrastiveLipidSources object at 0x7fe82be2ea10>
+raw_dataset = <unimol.data.add_2d_conformer_dataset.Add2DConformerDataset object at 0x7fe82be2d390>, coord_seed = 1
+mask_seed = 1
+
+    def _build_view(self, raw_dataset, coord_seed, mask_seed):
+        """One contrastive view. Same transform chain as HEART's general task."""
+        smi_dataset = KeyDataset(raw_dataset, "smi")
+        dataset = ConformerSampleDataset(raw_dataset, coord_seed, "atoms", "coordinates")
+        dataset = AtomTypeDataset(raw_dataset, dataset)
+        dataset = RemoveHydrogenDataset(
+            dataset, "atoms", "coordinates",
+            self.args.remove_hydrogen, self.args.remove_polar_hydrogen,
+        )
+        dataset = CroppingDataset(dataset, self.seed, "atoms", "coordinates", self.args.max_atoms)
+        dataset = NormalizeDataset(dataset, "coordinates", normalize_coord=True)
+        token_dataset = KeyDataset(dataset, "atoms")
+        token_dataset = TokenizeDataset(
+            token_dataset, self.dictionary, max_seq_len=self.args.max_seq_len
+        )
+        coord_dataset = KeyDataset(dataset, "coordinates")
+>       expand_dataset = MaskPointsDataset(
+            token_dataset,
+            coord_dataset,
+            self.dictionary,
+            pad_idx=self.dictionary.pad(),
+            mask_idx=self.mask_idx,
+            noise_type=self.args.noise_type,
+            noise=self.args.noise,
+            seed=mask_seed,
+            mask_prob=self.args.mask_prob,
+            leave_unmasked_prob=self.args.leave_unmasked_prob,
+            random_token_prob=self.args.random_token_prob,
+        )
+
+../unimol/tasks/unimol_contrastive_continual.py:398:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.data.mask_points_dataset.MaskPointsDataset object at 0x7fe82be2f350>
+dataset = <unicore.data.tokenize_dataset.TokenizeDataset object at 0x7fe82be2c5d0>
+coord_dataset = <unimol.data.key_dataset.KeyDataset object at 0x7fe82be2c610>
+vocab = <unicore.data.dictionary.Dictionary object at 0x7fe82be2e0d0>, pad_idx = 0, mask_idx = 30, noise_type = 'uniform'
+noise = 1.0, seed = 1, mask_prob = 0.0, leave_unmasked_prob = 0.0, random_token_prob = 0.0
+
+    def __init__(
+        self,
+        dataset: torch.utils.data.Dataset,
+        coord_dataset: torch.utils.data.Dataset,
+        vocab: Dictionary,
+        pad_idx: int,
+        mask_idx: int,
+        noise_type: str,
+        noise: float = 1.0,
+        seed: int = 1,
+        mask_prob: float = 0.15,
+        leave_unmasked_prob: float = 0.1,
+        random_token_prob: float = 0.1,
+    ):
+>       assert 0.0 < mask_prob < 1.0
+               ^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+../unimol/data/mask_points_dataset.py:29: AssertionError
+__________________________________ test_a_later_epoch_does_not_replay_the_same_schedule ___________________________________
+
+arm_data = {'ugi': {'bb_dir': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/ugi/bb', 'products_dir': '/tmp/pytest-of-ypan/pytest-6...general': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/general', 'root': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0'}
+
+    def test_a_later_epoch_does_not_replay_the_same_schedule(arm_data):
+>       task, ds = make_arm_task(arm_data, lnpdb_fraction=LNPDB_FRACTION)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_cmri_arm_batch_composition.py:309:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+arm_data = {'ugi': {'bb_dir': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/ugi/bb', 'products_dir': '/tmp/pytest-of-ypan/pytest-6...general': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/general', 'root': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0'}
+lnpdb_fraction = 0.25, seed = 1, max_update = 40, group_size = 8, general_records = None, virtual_records = None
+
+    def make_arm_task(arm_data, *, lnpdb_fraction, seed=1, max_update=40,
+                      group_size=GROUP_SIZE, general_records=None, virtual_records=None):
+        """Set the task up exactly as the launchers do, through setup_task."""
+        from types import SimpleNamespace
+        from unicore import utils
+
+        utils.import_user_module(SimpleNamespace(user_dir=os.path.join(MODEL_ROOT, "unimol")))
+        from unimol.tasks.unimol_contrastive_lipid_sources import (
+            UniMolTaskContrastiveLipidSources,
+        )
+
+        args = SimpleNamespace(
+            data=arm_data["general"],
+            lipid_splits=os.path.join(arm_data["ugi"]["lmdb_dir"], "splits.json"),
+            lnpdb_splits=os.path.join(arm_data["lnpdb"], "splits.json"),
+            lnpdb_lmdb=None,
+            lnpdb_3d_view=None,
+            lnpdb_presentation_fraction=lnpdb_fraction,
+            # PRODUCTION composition: General replay is derived from the LUMI-lab
+            # reference data weights and the record counts. The fixtures are tiny,
+            # so the counts are supplied to keep the fraction at the production
+            # value instead of whatever the fixture sizes imply.
+            general_replay_mode="reference-weights",
+            general_reference_weight=0.5,
+            virtual_reference_weight=1.0,
+            general_record_count=general_records or HISTORICAL_GENERAL_RECORDS,
+            virtual_record_count=virtual_records or HISTORICAL_VIRTUAL_RECORDS,
+            general_presentation_fraction=0.0,   # ignored in reference-weights mode
+            source_virtual_epoch_groups=5,
+            source_mixture_report=None,
+            require_source_fraction_tolerance=2.0/(max_update*group_size),
+            allow_smoke_lipid_data=True,
+            batch_size=group_size,
+            max_update=max_update,
+            update_freq=[1],
+            seed=seed,
+            mode="train",
+            contrastive_view_mode="independent",
+            view_seed_offset=1000,
+            invalid_smiles_policy="skip-2d",
+            max_invalid_smiles_fraction=1.0,
+            dict_name="dict.txt",
+            max_atoms=256,
+            max_seq_len=512,
+            mask_prob=0.0,
+            leave_unmasked_prob=0.0,
+            random_token_prob=0.0,
+            noise_type="uniform",
+            noise=1.0,
+            remove_hydrogen=True,
+            remove_polar_hydrogen=False,
+            only_polar=0,
+        )
+        task = UniMolTaskContrastiveLipidSources.setup_task(args)
+>       task.load_dataset("train")
+
+tests/integration/test_cmri_arm_batch_composition.py:132:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.tasks.unimol_contrastive_lipid_sources.UniMolTaskContrastiveLipidSources object at 0x7fe82bc80390>
+split = 'train', combine = False, kwargs = {}
+
+    def load_dataset(self, split, combine=False, **kwargs):
+        if split == TRAIN_SPLIT:
+            raw_dataset, report = self._build_train_source(split)
+        elif split in VALID_SPLITS:
+            raw_dataset, report = self._build_valid_source(split)
+        else:
+            raise KeyError("unknown split %r; this task serves %s"
+                           % (split, [TRAIN_SPLIT] + sorted(VALID_SPLITS)))
+
+        if getattr(self.args, "source_mixture_report", None):
+            path = self.args.source_mixture_report
+            if hasattr(raw_dataset, "write_report"):
+                raw_dataset.write_report(path, split, extra=report)
+            else:
+                self._write_plain_report(path, split, report)
+
+        if self.args.mode == "train":
+            raw_dataset = Add2DConformerDataset(
+                raw_dataset, "smi", "atoms", "coordinates",
+                invalid_policy=getattr(self.args, "invalid_smiles_policy", "skip-2d"),
+                max_invalid_fraction=getattr(self.args, "max_invalid_smiles_fraction", 0.01),
+            )
+
+>       views = [self._build_view(raw_dataset, self.args.seed, self.args.seed)]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../unimol/tasks/unimol_contrastive_lipid_sources.py:376:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.tasks.unimol_contrastive_lipid_sources.UniMolTaskContrastiveLipidSources object at 0x7fe82bc80390>
+raw_dataset = <unimol.data.add_2d_conformer_dataset.Add2DConformerDataset object at 0x7fe82bc808d0>, coord_seed = 1
+mask_seed = 1
+
+    def _build_view(self, raw_dataset, coord_seed, mask_seed):
+        """One contrastive view. Same transform chain as HEART's general task."""
+        smi_dataset = KeyDataset(raw_dataset, "smi")
+        dataset = ConformerSampleDataset(raw_dataset, coord_seed, "atoms", "coordinates")
+        dataset = AtomTypeDataset(raw_dataset, dataset)
+        dataset = RemoveHydrogenDataset(
+            dataset, "atoms", "coordinates",
+            self.args.remove_hydrogen, self.args.remove_polar_hydrogen,
+        )
+        dataset = CroppingDataset(dataset, self.seed, "atoms", "coordinates", self.args.max_atoms)
+        dataset = NormalizeDataset(dataset, "coordinates", normalize_coord=True)
+        token_dataset = KeyDataset(dataset, "atoms")
+        token_dataset = TokenizeDataset(
+            token_dataset, self.dictionary, max_seq_len=self.args.max_seq_len
+        )
+        coord_dataset = KeyDataset(dataset, "coordinates")
+>       expand_dataset = MaskPointsDataset(
+            token_dataset,
+            coord_dataset,
+            self.dictionary,
+            pad_idx=self.dictionary.pad(),
+            mask_idx=self.mask_idx,
+            noise_type=self.args.noise_type,
+            noise=self.args.noise,
+            seed=mask_seed,
+            mask_prob=self.args.mask_prob,
+            leave_unmasked_prob=self.args.leave_unmasked_prob,
+            random_token_prob=self.args.random_token_prob,
+        )
+
+../unimol/tasks/unimol_contrastive_continual.py:398:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.data.mask_points_dataset.MaskPointsDataset object at 0x7fe82bc806d0>
+dataset = <unicore.data.tokenize_dataset.TokenizeDataset object at 0x7fe82bc80910>
+coord_dataset = <unimol.data.key_dataset.KeyDataset object at 0x7fe82bc80750>
+vocab = <unicore.data.dictionary.Dictionary object at 0x7fe82bc80450>, pad_idx = 0, mask_idx = 30, noise_type = 'uniform'
+noise = 1.0, seed = 1, mask_prob = 0.0, leave_unmasked_prob = 0.0, random_token_prob = 0.0
+
+    def __init__(
+        self,
+        dataset: torch.utils.data.Dataset,
+        coord_dataset: torch.utils.data.Dataset,
+        vocab: Dictionary,
+        pad_idx: int,
+        mask_idx: int,
+        noise_type: str,
+        noise: float = 1.0,
+        seed: int = 1,
+        mask_prob: float = 0.15,
+        leave_unmasked_prob: float = 0.1,
+        random_token_prob: float = 0.1,
+    ):
+>       assert 0.0 < mask_prob < 1.0
+               ^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+../unimol/data/mask_points_dataset.py:29: AssertionError
+______________________________ test_resume_continues_the_schedule_rather_than_restarting_it _______________________________
+
+arm_data = {'ugi': {'bb_dir': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/ugi/bb', 'products_dir': '/tmp/pytest-of-ypan/pytest-6...general': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/general', 'root': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0'}
+
+    def test_resume_continues_the_schedule_rather_than_restarting_it(arm_data):
+        """A resumed job must not re-present the molecules it already saw."""
+>       task, ds = make_arm_task(arm_data, lnpdb_fraction=LNPDB_FRACTION)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_cmri_arm_batch_composition.py:323:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+arm_data = {'ugi': {'bb_dir': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/ugi/bb', 'products_dir': '/tmp/pytest-of-ypan/pytest-6...general': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/general', 'root': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0'}
+lnpdb_fraction = 0.25, seed = 1, max_update = 40, group_size = 8, general_records = None, virtual_records = None
+
+    def make_arm_task(arm_data, *, lnpdb_fraction, seed=1, max_update=40,
+                      group_size=GROUP_SIZE, general_records=None, virtual_records=None):
+        """Set the task up exactly as the launchers do, through setup_task."""
+        from types import SimpleNamespace
+        from unicore import utils
+
+        utils.import_user_module(SimpleNamespace(user_dir=os.path.join(MODEL_ROOT, "unimol")))
+        from unimol.tasks.unimol_contrastive_lipid_sources import (
+            UniMolTaskContrastiveLipidSources,
+        )
+
+        args = SimpleNamespace(
+            data=arm_data["general"],
+            lipid_splits=os.path.join(arm_data["ugi"]["lmdb_dir"], "splits.json"),
+            lnpdb_splits=os.path.join(arm_data["lnpdb"], "splits.json"),
+            lnpdb_lmdb=None,
+            lnpdb_3d_view=None,
+            lnpdb_presentation_fraction=lnpdb_fraction,
+            # PRODUCTION composition: General replay is derived from the LUMI-lab
+            # reference data weights and the record counts. The fixtures are tiny,
+            # so the counts are supplied to keep the fraction at the production
+            # value instead of whatever the fixture sizes imply.
+            general_replay_mode="reference-weights",
+            general_reference_weight=0.5,
+            virtual_reference_weight=1.0,
+            general_record_count=general_records or HISTORICAL_GENERAL_RECORDS,
+            virtual_record_count=virtual_records or HISTORICAL_VIRTUAL_RECORDS,
+            general_presentation_fraction=0.0,   # ignored in reference-weights mode
+            source_virtual_epoch_groups=5,
+            source_mixture_report=None,
+            require_source_fraction_tolerance=2.0/(max_update*group_size),
+            allow_smoke_lipid_data=True,
+            batch_size=group_size,
+            max_update=max_update,
+            update_freq=[1],
+            seed=seed,
+            mode="train",
+            contrastive_view_mode="independent",
+            view_seed_offset=1000,
+            invalid_smiles_policy="skip-2d",
+            max_invalid_smiles_fraction=1.0,
+            dict_name="dict.txt",
+            max_atoms=256,
+            max_seq_len=512,
+            mask_prob=0.0,
+            leave_unmasked_prob=0.0,
+            random_token_prob=0.0,
+            noise_type="uniform",
+            noise=1.0,
+            remove_hydrogen=True,
+            remove_polar_hydrogen=False,
+            only_polar=0,
+        )
+        task = UniMolTaskContrastiveLipidSources.setup_task(args)
+>       task.load_dataset("train")
+
+tests/integration/test_cmri_arm_batch_composition.py:132:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.tasks.unimol_contrastive_lipid_sources.UniMolTaskContrastiveLipidSources object at 0x7fe82bd52790>
+split = 'train', combine = False, kwargs = {}
+
+    def load_dataset(self, split, combine=False, **kwargs):
+        if split == TRAIN_SPLIT:
+            raw_dataset, report = self._build_train_source(split)
+        elif split in VALID_SPLITS:
+            raw_dataset, report = self._build_valid_source(split)
+        else:
+            raise KeyError("unknown split %r; this task serves %s"
+                           % (split, [TRAIN_SPLIT] + sorted(VALID_SPLITS)))
+
+        if getattr(self.args, "source_mixture_report", None):
+            path = self.args.source_mixture_report
+            if hasattr(raw_dataset, "write_report"):
+                raw_dataset.write_report(path, split, extra=report)
+            else:
+                self._write_plain_report(path, split, report)
+
+        if self.args.mode == "train":
+            raw_dataset = Add2DConformerDataset(
+                raw_dataset, "smi", "atoms", "coordinates",
+                invalid_policy=getattr(self.args, "invalid_smiles_policy", "skip-2d"),
+                max_invalid_fraction=getattr(self.args, "max_invalid_smiles_fraction", 0.01),
+            )
+
+>       views = [self._build_view(raw_dataset, self.args.seed, self.args.seed)]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../unimol/tasks/unimol_contrastive_lipid_sources.py:376:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.tasks.unimol_contrastive_lipid_sources.UniMolTaskContrastiveLipidSources object at 0x7fe82bd52790>
+raw_dataset = <unimol.data.add_2d_conformer_dataset.Add2DConformerDataset object at 0x7fe82bd53050>, coord_seed = 1
+mask_seed = 1
+
+    def _build_view(self, raw_dataset, coord_seed, mask_seed):
+        """One contrastive view. Same transform chain as HEART's general task."""
+        smi_dataset = KeyDataset(raw_dataset, "smi")
+        dataset = ConformerSampleDataset(raw_dataset, coord_seed, "atoms", "coordinates")
+        dataset = AtomTypeDataset(raw_dataset, dataset)
+        dataset = RemoveHydrogenDataset(
+            dataset, "atoms", "coordinates",
+            self.args.remove_hydrogen, self.args.remove_polar_hydrogen,
+        )
+        dataset = CroppingDataset(dataset, self.seed, "atoms", "coordinates", self.args.max_atoms)
+        dataset = NormalizeDataset(dataset, "coordinates", normalize_coord=True)
+        token_dataset = KeyDataset(dataset, "atoms")
+        token_dataset = TokenizeDataset(
+            token_dataset, self.dictionary, max_seq_len=self.args.max_seq_len
+        )
+        coord_dataset = KeyDataset(dataset, "coordinates")
+>       expand_dataset = MaskPointsDataset(
+            token_dataset,
+            coord_dataset,
+            self.dictionary,
+            pad_idx=self.dictionary.pad(),
+            mask_idx=self.mask_idx,
+            noise_type=self.args.noise_type,
+            noise=self.args.noise,
+            seed=mask_seed,
+            mask_prob=self.args.mask_prob,
+            leave_unmasked_prob=self.args.leave_unmasked_prob,
+            random_token_prob=self.args.random_token_prob,
+        )
+
+../unimol/tasks/unimol_contrastive_continual.py:398:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.data.mask_points_dataset.MaskPointsDataset object at 0x7fe82bd53bd0>
+dataset = <unicore.data.tokenize_dataset.TokenizeDataset object at 0x7fe82bd52f50>
+coord_dataset = <unimol.data.key_dataset.KeyDataset object at 0x7fe82bd50210>
+vocab = <unicore.data.dictionary.Dictionary object at 0x7fe82bd52b10>, pad_idx = 0, mask_idx = 30, noise_type = 'uniform'
+noise = 1.0, seed = 1, mask_prob = 0.0, leave_unmasked_prob = 0.0, random_token_prob = 0.0
+
+    def __init__(
+        self,
+        dataset: torch.utils.data.Dataset,
+        coord_dataset: torch.utils.data.Dataset,
+        vocab: Dictionary,
+        pad_idx: int,
+        mask_idx: int,
+        noise_type: str,
+        noise: float = 1.0,
+        seed: int = 1,
+        mask_prob: float = 0.15,
+        leave_unmasked_prob: float = 0.1,
+        random_token_prob: float = 0.1,
+    ):
+>       assert 0.0 < mask_prob < 1.0
+               ^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+../unimol/data/mask_points_dataset.py:29: AssertionError
+______________________________ test_records_and_canonical_identities_are_counted_separately _______________________________
+
+arm_data = {'ugi': {'bb_dir': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/ugi/bb', 'products_dir': '/tmp/pytest-of-ypan/pytest-6...general': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/general', 'root': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0'}
+
+    def test_records_and_canonical_identities_are_counted_separately(arm_data):
+        """A group holds 448 distinct RECORDS. Distinct canonical identities can be
+        fewer: one identity may appear as several records (conformers, duplicates
+        across sources). Reports must not conflate the two."""
+>       task, ds = make_arm_task(arm_data, lnpdb_fraction=LNPDB_FRACTION)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_cmri_arm_batch_composition.py:342:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+arm_data = {'ugi': {'bb_dir': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/ugi/bb', 'products_dir': '/tmp/pytest-of-ypan/pytest-6...general': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0/general', 'root': '/tmp/pytest-of-ypan/pytest-6/cmri_arm_data0'}
+lnpdb_fraction = 0.25, seed = 1, max_update = 40, group_size = 8, general_records = None, virtual_records = None
+
+    def make_arm_task(arm_data, *, lnpdb_fraction, seed=1, max_update=40,
+                      group_size=GROUP_SIZE, general_records=None, virtual_records=None):
+        """Set the task up exactly as the launchers do, through setup_task."""
+        from types import SimpleNamespace
+        from unicore import utils
+
+        utils.import_user_module(SimpleNamespace(user_dir=os.path.join(MODEL_ROOT, "unimol")))
+        from unimol.tasks.unimol_contrastive_lipid_sources import (
+            UniMolTaskContrastiveLipidSources,
+        )
+
+        args = SimpleNamespace(
+            data=arm_data["general"],
+            lipid_splits=os.path.join(arm_data["ugi"]["lmdb_dir"], "splits.json"),
+            lnpdb_splits=os.path.join(arm_data["lnpdb"], "splits.json"),
+            lnpdb_lmdb=None,
+            lnpdb_3d_view=None,
+            lnpdb_presentation_fraction=lnpdb_fraction,
+            # PRODUCTION composition: General replay is derived from the LUMI-lab
+            # reference data weights and the record counts. The fixtures are tiny,
+            # so the counts are supplied to keep the fraction at the production
+            # value instead of whatever the fixture sizes imply.
+            general_replay_mode="reference-weights",
+            general_reference_weight=0.5,
+            virtual_reference_weight=1.0,
+            general_record_count=general_records or HISTORICAL_GENERAL_RECORDS,
+            virtual_record_count=virtual_records or HISTORICAL_VIRTUAL_RECORDS,
+            general_presentation_fraction=0.0,   # ignored in reference-weights mode
+            source_virtual_epoch_groups=5,
+            source_mixture_report=None,
+            require_source_fraction_tolerance=2.0/(max_update*group_size),
+            allow_smoke_lipid_data=True,
+            batch_size=group_size,
+            max_update=max_update,
+            update_freq=[1],
+            seed=seed,
+            mode="train",
+            contrastive_view_mode="independent",
+            view_seed_offset=1000,
+            invalid_smiles_policy="skip-2d",
+            max_invalid_smiles_fraction=1.0,
+            dict_name="dict.txt",
+            max_atoms=256,
+            max_seq_len=512,
+            mask_prob=0.0,
+            leave_unmasked_prob=0.0,
+            random_token_prob=0.0,
+            noise_type="uniform",
+            noise=1.0,
+            remove_hydrogen=True,
+            remove_polar_hydrogen=False,
+            only_polar=0,
+        )
+        task = UniMolTaskContrastiveLipidSources.setup_task(args)
+>       task.load_dataset("train")
+
+tests/integration/test_cmri_arm_batch_composition.py:132:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.tasks.unimol_contrastive_lipid_sources.UniMolTaskContrastiveLipidSources object at 0x7fe82be2e710>
+split = 'train', combine = False, kwargs = {}
+
+    def load_dataset(self, split, combine=False, **kwargs):
+        if split == TRAIN_SPLIT:
+            raw_dataset, report = self._build_train_source(split)
+        elif split in VALID_SPLITS:
+            raw_dataset, report = self._build_valid_source(split)
+        else:
+            raise KeyError("unknown split %r; this task serves %s"
+                           % (split, [TRAIN_SPLIT] + sorted(VALID_SPLITS)))
+
+        if getattr(self.args, "source_mixture_report", None):
+            path = self.args.source_mixture_report
+            if hasattr(raw_dataset, "write_report"):
+                raw_dataset.write_report(path, split, extra=report)
+            else:
+                self._write_plain_report(path, split, report)
+
+        if self.args.mode == "train":
+            raw_dataset = Add2DConformerDataset(
+                raw_dataset, "smi", "atoms", "coordinates",
+                invalid_policy=getattr(self.args, "invalid_smiles_policy", "skip-2d"),
+                max_invalid_fraction=getattr(self.args, "max_invalid_smiles_fraction", 0.01),
+            )
+
+>       views = [self._build_view(raw_dataset, self.args.seed, self.args.seed)]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../unimol/tasks/unimol_contrastive_lipid_sources.py:376:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.tasks.unimol_contrastive_lipid_sources.UniMolTaskContrastiveLipidSources object at 0x7fe82be2e710>
+raw_dataset = <unimol.data.add_2d_conformer_dataset.Add2DConformerDataset object at 0x7fe8bcf96550>, coord_seed = 1
+mask_seed = 1
+
+    def _build_view(self, raw_dataset, coord_seed, mask_seed):
+        """One contrastive view. Same transform chain as HEART's general task."""
+        smi_dataset = KeyDataset(raw_dataset, "smi")
+        dataset = ConformerSampleDataset(raw_dataset, coord_seed, "atoms", "coordinates")
+        dataset = AtomTypeDataset(raw_dataset, dataset)
+        dataset = RemoveHydrogenDataset(
+            dataset, "atoms", "coordinates",
+            self.args.remove_hydrogen, self.args.remove_polar_hydrogen,
+        )
+        dataset = CroppingDataset(dataset, self.seed, "atoms", "coordinates", self.args.max_atoms)
+        dataset = NormalizeDataset(dataset, "coordinates", normalize_coord=True)
+        token_dataset = KeyDataset(dataset, "atoms")
+        token_dataset = TokenizeDataset(
+            token_dataset, self.dictionary, max_seq_len=self.args.max_seq_len
+        )
+        coord_dataset = KeyDataset(dataset, "coordinates")
+>       expand_dataset = MaskPointsDataset(
+            token_dataset,
+            coord_dataset,
+            self.dictionary,
+            pad_idx=self.dictionary.pad(),
+            mask_idx=self.mask_idx,
+            noise_type=self.args.noise_type,
+            noise=self.args.noise,
+            seed=mask_seed,
+            mask_prob=self.args.mask_prob,
+            leave_unmasked_prob=self.args.leave_unmasked_prob,
+            random_token_prob=self.args.random_token_prob,
+        )
+
+../unimol/tasks/unimol_contrastive_continual.py:398:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unimol.data.mask_points_dataset.MaskPointsDataset object at 0x7fe8cea8a550>
+dataset = <unicore.data.tokenize_dataset.TokenizeDataset object at 0x7fe8cea88110>
+coord_dataset = <unimol.data.key_dataset.KeyDataset object at 0x7fe8cea8b710>
+vocab = <unicore.data.dictionary.Dictionary object at 0x7fe82be2fd50>, pad_idx = 0, mask_idx = 30, noise_type = 'uniform'
+noise = 1.0, seed = 1, mask_prob = 0.0, leave_unmasked_prob = 0.0, random_token_prob = 0.0
+
+    def __init__(
+        self,
+        dataset: torch.utils.data.Dataset,
+        coord_dataset: torch.utils.data.Dataset,
+        vocab: Dictionary,
+        pad_idx: int,
+        mask_idx: int,
+        noise_type: str,
+        noise: float = 1.0,
+        seed: int = 1,
+        mask_prob: float = 0.15,
+        leave_unmasked_prob: float = 0.1,
+        random_token_prob: float = 0.1,
+    ):
+>       assert 0.0 < mask_prob < 1.0
+               ^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+../unimol/data/mask_points_dataset.py:29: AssertionError
+================================================= short test summary info =================================================
+FAILED tests/integration/test_cmri_arm_batch_composition.py::test_arm_b_group_size_and_source_mix_survive_the_iterator - AssertionError
+FAILED tests/integration/test_cmri_arm_batch_composition.py::test_arm_b_lnpdb_share_is_the_two_integers_around_the_target - AssertionError
+FAILED tests/integration/test_cmri_arm_batch_composition.py::test_arm_a_delivers_no_lnpdb_record_at_all - AssertionError
+FAILED tests/integration/test_cmri_arm_batch_composition.py::test_both_arms_do_replay_general_data[0.0] - AssertionError
+FAILED tests/integration/test_cmri_arm_batch_composition.py::test_both_arms_do_replay_general_data[0.25] - AssertionError
+FAILED tests/integration/test_cmri_arm_batch_composition.py::test_the_two_arms_receive_identical_general_counts_per_group - AssertionError
+FAILED tests/integration/test_cmri_arm_batch_composition.py::test_the_delivered_general_share_matches_the_derived_fraction- AssertionError
+FAILED tests/integration/test_cmri_arm_batch_composition.py::test_each_molecule_arrives_as_two_aligned_views - AssertionError
+FAILED tests/integration/test_cmri_arm_batch_composition.py::test_a_later_epoch_does_not_replay_the_same_schedule - AssertionError
+FAILED tests/integration/test_cmri_arm_batch_composition.py::test_resume_continues_the_schedule_rather_than_restarting_it - AssertionError
+FAILED tests/integration/test_cmri_arm_batch_composition.py::test_records_and_canonical_identities_are_counted_separately - AssertionError
+=================================================== 11 failed in 10.58s ===================================================
+(heart_gpu) [ypan@cmri-gpu01 pretrain]$

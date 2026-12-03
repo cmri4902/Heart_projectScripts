@@ -1,0 +1,39 @@
+##
+
+module load miniconda3/py311_24.1.2
+
+source /mnt/software/miniconda3/py311_24.1.2/etc/profile.d/conda.sh
+
+conda activate heart_gpu
+
+export PYTHONNOUSERSITE=1
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining/model/pretrain
+
+##
+
+bash scripts/continual_virtual_only.sh --check
+
+bash scripts/continual_virtual_lnpdb.sh --check
+
+## smmoke test 
+
+CMRI_CONFIRM_SUBMIT=1 \
+bash scripts/continual_virtual_only.sh \
+--smoke 200 --submit
+
+## smoke test 
+
+CMRI_CONFIRM_SUBMIT=1 \
+bash scripts/continual_virtual_lnpdb.sh \
+--smoke 200 --submit
+
+squeue -u "$USER"
+
+LOG=/project/yli4/ypan/runs/h200/CMRI_model/slurm
+
+ls -lht "$LOG" | head -20
+
+sacct -j JOB_ID \
+--format=JobID,JobName,State,Elapsed,ExitCode,MaxRSS
+

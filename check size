@@ -1,0 +1,21 @@
+####
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+# Check directory sizes
+du -h --max-depth=2 . | sort -hr | head -30
+
+# Find the 20 largest files
+find . -type f -printf '%s\t%p\n' | sort -nr | head -20 | numfmt --field=1 --to=iec
+
+# Total size excluding Git history
+du -sh --exclude=.git .
+
+####
+
+for ext in png jpg jpeg svg pdf ipynb lmdb pt pth csv zip; do
+    echo -n "$ext: "
+    find . -type f -iname "*.$ext" -printf '%s\n' |
+    awk '{s+=$1} END {printf "%.2f MB\n", s/1024/1024}'
+done
+

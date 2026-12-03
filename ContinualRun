@@ -83,4 +83,10 @@ bash -n scripts/continual_virtual_lnpdb.sh
 
 ##
 
+export CMRI_CONFIRM_SUBMIT=1
+
+bash scripts/continual_virtual_only.sh --smoke 200 --submit
+
+
+
 bash scripts/continual_virtual_lnpdb.sh --check

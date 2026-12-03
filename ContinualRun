@@ -88,5 +88,32 @@ export CMRI_CONFIRM_SUBMIT=1
 bash scripts/continual_virtual_only.sh --smoke 200 --submit
 
 
+##
+
+LNPDB=/project/yli4/ypan/lipid_library/lnpdb_heart
+
+echo "===== LNPDB files ====="
+
+ls -lh "$LNPDB"
+
+echo "===== Existing QC and metadata ====="
+
+find "$LNPDB" -type f \
+    \( -name "*.json" \
+    -o -name "*manifest*.csv" \
+    -o -name "*holdout*.csv" \
+    -o -name "*split*.csv" \
+    -o -name "*quality*.csv" \
+    -o -name "*3d*.npy" \
+    -o -name "*identity*.csv" \) \
+    | sort
+
+echo "===== LMDB directory ====="
+
+ls -lh "$LNPDB/lmdb_full"
+
+
+
+
 
 bash scripts/continual_virtual_lnpdb.sh --check

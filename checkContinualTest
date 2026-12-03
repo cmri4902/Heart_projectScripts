@@ -1,0 +1,23 @@
+## chck smoke test for CMRI_model 
+
+ROOT=/project/yli4/ypan/runs/h200/CMRI_model
+
+RUN="$ROOT/arms/CMRI_model-continual-ugi-smoke"
+
+echo "===== SLURM STATUS ====="
+
+sacct -j 1016767 \
+    --format=JobID,State,ExitCode,Elapsed
+
+echo "===== TRAINING LOG ====="
+
+tail -n 60 "$RUN/train-1016767.log"
+
+echo "===== ERROR LOG ====="
+
+tail -n 30 \
+    "$ROOT/slurm/CMRI_model-continual-ugi-smoke-1016767.err"
+
+echo "===== CHECKPOINTS ====="
+
+ls -lh "$RUN"/checkpoint*.pt

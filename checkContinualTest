@@ -97,5 +97,15 @@ unset CMRI_LNPDB_SPLITS
 CMRI_CONFIRM_SUBMIT=1 \
 bash scripts/continual_virtual_only.sh --submit
 
+### actual ugi like test; 
+
+tail -f /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi/train-1016990.log
+
+squeue -j 1016990
+
+sacct -j 1016990 \
+    --format=JobID,State,Elapsed,Timelimit,ExitCode
+
+
 
 

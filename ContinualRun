@@ -37,3 +37,50 @@ ls -lht "$LOG" | head -20
 sacct -j JOB_ID \
 --format=JobID,JobName,State,Elapsed,ExitCode,MaxRSS
 
+##
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining/model/pretrain
+
+python - <<'PY'
+from pathlib import Path
+from datetime import datetime
+import shutil
+
+p = Path("scripts/continual_virtual_lnpdb.sh")
+
+assert p.is_file(), f"File not found: {p}"
+
+text = p.read_text()
+
+new_line = 'export CMRI_LNPDB_SPLITS="${CMRI_LNPDB_SPLITS:-/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/splits.json}"'
+
+target = 'cmri_arm_parse "$@"'
+
+if new_line in text:
+    print("Already updated.")
+else:
+    assert text.count(target) == 1, "Cannot identify insertion point."
+
+    backup = p.with_name(
+        p.name + ".bak_" + datetime.now().strftime("%Y%m%d_%H%M%S")
+    )
+
+    shutil.copy2(p, backup)
+
+    text = text.replace(target, new_line + "\n\n" + target, 1)
+
+    p.write_text(text)
+
+    print("Successfully updated:", p)
+    print("Backup saved:", backup)
+PY
+
+##
+
+grep -n 'CMRI_LNPDB_SPLITS=' scripts/continual_virtual_lnpdb.sh
+
+bash -n scripts/continual_virtual_lnpdb.sh
+
+##
+
+bash scripts/continual_virtual_lnpdb.sh --check

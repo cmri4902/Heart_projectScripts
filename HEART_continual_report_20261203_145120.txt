@@ -1,0 +1,1746 @@
+
+========== Environment and source ==========
+Thu Dec  3 14:51:20 CST 2026
+cmri-gpu01
+/home/ypan/heart_liver/model_train/heart-molecular-pretraining/model/pretrain
+/home/ypan/.conda/envs/heart_gpu/bin/python
+Python 3.11.18
+CONDA_DEFAULT_ENV=heart_gpu
+HEART_REPO=<unset>
+CMRI_MODEL_REPO=<unset>
+CMRI_UGI_SPLITS=<unset>
+CMRI_UGI_3D_VIEW=<unset>
+CMRI_LNPDB_SPLITS=<unset>
+CMRI_LNPDB_3D_VIEW=<unset>
+CMRI_LNPDB_HOLDOUT=<unset>
+-rwxr-xr-x. 1 ypan cmri-yli4 37244 Jan  1  1980 scripts/continual_pretrain_heart-h200.sh
+-rwxr-xr-x. 1 ypan cmri-yli4  3343 Dec  3 14:38 scripts/continual_virtual_lnpdb.sh
+-rwxr-xr-x. 1 ypan cmri-yli4  3125 Jan  1  1980 scripts/continual_virtual_only.sh
+-rwxr-xr-x. 1 ypan cmri-yli4 36503 Jan  1  1980 scripts/heart_continual_arm_lib.sh
+-rw-r--r--. 1 ypan cmri-yli4 17247 Jan  1  1980 tools/check_lnpdb_readiness.py
+-rw-r--r--. 1 ypan cmri-yli4 37467 Jan  1  1980 ../unimol/data/source_weighted_dataset.py
+-rw-r--r--. 1 ypan cmri-yli4 36934 Jan  1  1980 ../unimol/tasks/unimol_contrastive_lipid_sources.py
+
+========== Arm A smoke configuration and preflight (no submit) ==========
+[heart 2026-12-03 14:51:20] WARNING: the General checkpoint is writable by this user; it must be treated as read-only
+[heart 2026-12-03 14:51:24] General replay derived: 0.383317052250 (measured from the training LMDBs)
+[heart 2026-12-03 14:51:24] WARNING: /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke already exists without checkpoint_last.pt; inspect it before submitting (a resume needs checkpoint_last.pt, a new run needs an empty directory)
+
+================================================================================
+ HEART continual pretraining — ARM A : CMRI_model-Ugi
+================================================================================
+ run name             CMRI_model-continual-ugi-smoke
+ run directory        /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke
+ initialised from     /project/yli4/ypan/runs/h200/full/heart-h200-b448-v1/checkpoint_best.pt   (read-only, never modified)
+ task                 unimol_contrastive_lipid_sources
+ general replay       38.3317% of ALL presentations, DERIVED from the
+                      LUMI-lab reference data weights (general 0.5, virtual
+                      1.0) and the measured record counts
+                      (general 18837320, virtual 15152801).
+                      Provenance: measured from the training LMDBs
+                      IDENTICAL in both arms: LNPDB replaces VIRTUAL presentations only.
+ source mixture       general 38.33%  |  virtual Ugi 61.67%  |  LNPDB 0.00%
+                      (MOLECULE PRESENTATION fractions per contrastive group,
+                       NOT LUMI per-epoch data weights)
+ budget               200000 updates x 448 molecules x update-freq 1
+                      = 89600000 molecule presentations
+ LNPDB presentations  0  (~0.0 per group of 448)
+ contrastive pool     894 negatives per anchor (group size 448, 2 views)
+ validation subsets   valid,valid_general
+ fixed budget         LNPDB REPLACES virtual Ugi presentations; arm B does not
+                      train longer than arm A
+================================================================================
+[heart 2026-12-03 14:51:25] GPU node selection: default CMRI_GPU_DEFAULT_NODE=cmri-gpu05 (H200 CUDA diagnostic passed here)
+--- matched configuration fingerprint ---
+arm                        A
+model_display_name         CMRI_model-Ugi
+run_name                   CMRI_model-continual-ugi-smoke
+task                       unimol_contrastive_lipid_sources
+loss                       unimol_contrastive
+arch                       unimol_contrastive_base
+general_checkpoint         /project/yli4/ypan/runs/h200/full/heart-h200-b448-v1/checkpoint_best.pt
+general_checkpoint_sha256  efa30e5bc40f6b6a35ec8099852a95a6e4b2a7e9bca62abdf15b3eb0eede3369
+general_replay_fraction    0.383317052250
+general_replay_derivation  reference-weights (LUMI-lab data weights, applied once)
+general_reference_weight   0.5
+virtual_reference_weight   1.0
+general_records_counted    18837320
+virtual_records_counted    15152801
+general_selected_records   9418660
+general_count_provenance   measured from the training LMDBs
+general_data_path          /project/yli4/ypan/UniMolReference/ligand_data/ligands
+virtual_ugi_fraction       0.616682947750
+lnpdb_fraction             0.0
+ugi_splits                 /project/yli4/ypan/lipid_library/lmdb/splits.json
+ugi_splits_sha256          64ac828282ed1ce74e953088584b443b0aaa5e66ceb809ca4af1c4a156f01072
+lnpdb_splits               <none>
+lnpdb_splits_sha256        <none>
+max_steps                  200000
+batch_size_group_size      448
+update_freq                1
+n_gpu                      1
+lr                         2e-5
+warmup_updates             1000
+weight_decay               1e-4
+seed                       1
+contrastive_loss_weight    10.0
+masked_token_loss          0.5
+masked_coord_loss          1
+masked_dist_loss           5
+contrastive_view_mode      independent
+valid_subsets              valid,valid_general
+save_interval_updates      1000
+validate_interval_updates  1000
+virtual_epoch_groups       5000
+source_schedule_horizon    200000
+source_fraction_tolerance  1e-6
+output_root                /project/yli4/ypan/runs/h200/CMRI_model
+save_dir                   /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke
+gpu_nodelist               <unset: default applies>
+gpu_exclude                <none>
+gpu_node_default           cmri-gpu05
+gpu_node_resolved          default CMRI_GPU_DEFAULT_NODE=cmri-gpu05 (H200 CUDA diagnostic passed here)
+--- pre-flight 1/4: source sampler schedule (arithmetic only, no data access) ---
+CMRI_model source sampler — schedule plan
+  group size (contrastive group = batch size) : 448
+  updates x update-freq                       : 200000 x 1 = 200000 groups
+  total molecule presentations                : 89600000
+  negatives per anchor                        : 894
+  general replay                              : 0.3833
+  virtual-epoch groups                        : 5000 (40 virtual epochs)
+
+per-group integer schedule (first 1000 groups):
+  general      per group: 171, 172   (target 171.726 molecules, bound +-1)
+  virtual_ugi  per group: 276, 277   (target 276.274 molecules, bound +-1, absorbs the rounding residual)
+
+cumulative over the planned run:
+  general            34345207 presentations  38.331704% (requested 38.331705%)
+  virtual_ugi        55254793 presentations  61.668296% (requested 61.668295%)
+
+notes:
+  * these are MOLECULE PRESENTATION fractions per contrastive group, NOT LUMI
+    per-epoch data weights (--general-data-weight / --lipid-data-weight).
+  * LNPDB presentations REPLACE virtual Ugi presentations at a FIXED budget;
+    arm B does not train longer than arm A.
+  * a high presentations-per-identity number means repeated exposure of a small
+    pool: monitor the LNPDB held-out split for memorisation, not the training loss.
+  * recompute with the ACTUAL post-QC identity count; the numbers above are only
+    as good as --lnpdb-identities / --virtual-identities.
+
+PASS  the integer group schedule honours every requested fraction.
+--- pre-flight 2/4: LNPDB readiness receipts ---
+  arm A: no LNPDB configured (virtual-library-only arm) -- nothing to check
+--- pre-flight 3/4: virtual Ugi library + general dictionary (read-only) ---
+general:train  stored/flat 10/0 (100.0% of 16 sampled from 1 LMDB(s)) -> training: 11 slots, P(2D) = 0.0909
+general:valid  stored/flat 10/0 (100.0% of 16 sampled from 1 LMDB(s)) -> training: 11 slots, P(2D) = 0.0909
+lipid:train    stored/flat 10/0 (90.6% of 64 sampled from 16 LMDB(s)) -> training: 11 slots, P(2D) = 0.0909
+lipid:valid    stored/flat 10/0 (87.5% of 24 sampled from 6 LMDB(s)) -> training: 11 slots, P(2D) = 0.0909
+lipid metadata: 3049 shards checked (declared 10 slots, stored 2D False), 0 problem(s)
+FAIL  lipid:train: dominant slot profile covers only 90.6% of the sample ({'10/0': 58, '10/8': 1, '10/3': 2, '10/6': 2, '10/7': 1})
+FAIL  lipid:valid: dominant slot profile covers only 87.5% of the sample ({'10/7': 1, '10/1': 1, '10/0': 21, '10/8': 1})
+[heart 2026-12-03 14:51:28] WARNING: the existing continual data preflight reported problems; the launcher repeats it and will refuse to start
+--- pre-flight 4/4: Uni-Core task registration ---
+  OK: unimol_contrastive_lipid_sources is registered with its options
+
+--- exact submission command (run from /home/ypan/heart_liver/model_train/heart-molecular-pretraining/model/pretrain) ---
+mkdir -p /project/yli4/ypan/runs/h200/CMRI_model/slurm
+HEART_REPO='/home/ypan/heart_liver/model_train/heart-molecular-pretraining' \
+HEART_DATA_PATH='/project/yli4/ypan/UniMolReference/ligand_data/ligands' \
+HEART_V2_PROFILE='continual' \
+HEART_V2_CONFIG_SHA='3f0df425c0d6dd82c5ea9039847a807340728f0feb9d25db399055e238b05ef6' \
+HEART_CONFIRM_CONTINUAL='1' \
+HEART_CONTINUAL_TASK='unimol_contrastive_lipid_sources' \
+HEART_RUN_SUBDIR='arms' \
+HEART_VALID_SUBSET='valid,valid_general' \
+HEART_OUTPUT_ROOT='/project/yli4/ypan/runs/h200/CMRI_model' \
+HEART_GENERAL_CHECKPOINT='/project/yli4/ypan/runs/h200/full/heart-h200-b448-v1/checkpoint_best.pt' \
+HEART_LIPID_SPLITS='/project/yli4/ypan/lipid_library/lmdb/splits.json' \
+HEART_SOURCE_ARGS='--lipid-splits /project/yli4/ypan/lipid_library/lmdb/splits.json --lnpdb-presentation-fraction 0.0 --general-replay-mode reference-weights --general-reference-weight 0.5 --virtual-reference-weight 1.0 --source-virtual-epoch-groups 5000 --source-mixture-report /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/source_mixture_report.json --source-schedule-horizon-updates 200000 --require-source-fraction-tolerance 1e-6' \
+RUN_NAME='CMRI_model-continual-ugi-smoke' \
+BATCH_SIZE='448' \
+UPDATE_FREQ='1' \
+N_GPU='1' \
+MAX_STEPS='200000' \
+HEART_CONTINUAL_SMOKE_UPDATES='200' \
+sbatch '--export=ALL' '--job-name=CMRI_model-continual-ugi-smoke' '--output=/project/yli4/ypan/runs/h200/CMRI_model/slurm/%x-%j.out' '--error=/project/yli4/ypan/runs/h200/CMRI_model/slurm/%x-%j.err' '--nodelist=cmri-gpu05' '/home/ypan/heart_liver/model_train/heart-molecular-pretraining/model/pretrain/scripts/continual_pretrain_heart-h200.sh'
+
+--- login-node pre-flight only (no GPU, writes nothing) ---
+HEART_REPO='/home/ypan/heart_liver/model_train/heart-molecular-pretraining' \
+HEART_DATA_PATH='/project/yli4/ypan/UniMolReference/ligand_data/ligands' \
+HEART_V2_PROFILE='continual' \
+HEART_V2_CONFIG_SHA='3f0df425c0d6dd82c5ea9039847a807340728f0feb9d25db399055e238b05ef6' \
+HEART_CONFIRM_CONTINUAL='1' \
+HEART_CONTINUAL_TASK='unimol_contrastive_lipid_sources' \
+HEART_RUN_SUBDIR='arms' \
+HEART_VALID_SUBSET='valid,valid_general' \
+HEART_OUTPUT_ROOT='/project/yli4/ypan/runs/h200/CMRI_model' \
+HEART_GENERAL_CHECKPOINT='/project/yli4/ypan/runs/h200/full/heart-h200-b448-v1/checkpoint_best.pt' \
+HEART_LIPID_SPLITS='/project/yli4/ypan/lipid_library/lmdb/splits.json' \
+HEART_SOURCE_ARGS='--lipid-splits /project/yli4/ypan/lipid_library/lmdb/splits.json --lnpdb-presentation-fraction 0.0 --general-replay-mode reference-weights --general-reference-weight 0.5 --virtual-reference-weight 1.0 --source-virtual-epoch-groups 5000 --source-mixture-report /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/source_mixture_report.json --source-schedule-horizon-updates 200000 --require-source-fraction-tolerance 1e-6' \
+RUN_NAME='CMRI_model-continual-ugi-smoke' \
+BATCH_SIZE='448' \
+UPDATE_FREQ='1' \
+N_GPU='1' \
+MAX_STEPS='200000' \
+HEART_CONTINUAL_SMOKE_UPDATES='200' \
+HEART_DRY_RUN=1 bash '/home/ypan/heart_liver/model_train/heart-molecular-pretraining/model/pretrain/scripts/continual_pretrain_heart-h200.sh'
+
+
+================================================================================
+ CHECK ONLY — NOTHING WAS SUBMITTED AND NO TRAINING WAS STARTED.
+ Review the plan, the matched-configuration fingerprint and the pre-flight
+ output above. To submit, re-run with BOTH:
+     CMRI_CONFIRM_SUBMIT=1  and  --submit
+ Submit arm A and arm B separately; they are independent jobs.
+================================================================================
+
+EXIT_CODE=0
+
+========== Arm B smoke configuration and preflight (no submit) ==========
+[heart 2026-12-03 14:51:31] WARNING: the General checkpoint is writable by this user; it must be treated as read-only
+[heart 2026-12-03 14:51:33] General replay derived: 0.383317052250 (measured from the training LMDBs)
+
+================================================================================
+ HEART continual pretraining — ARM B : CMRI_model-Ugi-LNPDB
+================================================================================
+ run name             CMRI_model-continual-ugi-lnpdb-smoke
+ run directory        /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-smoke
+ initialised from     /project/yli4/ypan/runs/h200/full/heart-h200-b448-v1/checkpoint_best.pt   (read-only, never modified)
+ task                 unimol_contrastive_lipid_sources
+ general replay       38.3317% of ALL presentations, DERIVED from the
+                      LUMI-lab reference data weights (general 0.5, virtual
+                      1.0) and the measured record counts
+                      (general 18837320, virtual 15152801).
+                      Provenance: measured from the training LMDBs
+                      IDENTICAL in both arms: LNPDB replaces VIRTUAL presentations only.
+ source mixture       general 38.33%  |  virtual Ugi 56.67%  |  LNPDB 5.00%
+                      (MOLECULE PRESENTATION fractions per contrastive group,
+                       NOT LUMI per-epoch data weights)
+ budget               200000 updates x 448 molecules x update-freq 1
+                      = 89600000 molecule presentations
+ LNPDB presentations  4480000  (~22.4 per group of 448)
+ contrastive pool     894 negatives per anchor (group size 448, 2 views)
+ validation subsets   valid,valid_general,valid_lnpdb
+ fixed budget         LNPDB REPLACES virtual Ugi presentations; arm B does not
+                      train longer than arm A
+================================================================================
+[heart 2026-12-03 14:51:34] GPU node selection: default CMRI_GPU_DEFAULT_NODE=cmri-gpu05 (H200 CUDA diagnostic passed here)
+--- matched configuration fingerprint ---
+arm                        B
+model_display_name         CMRI_model-Ugi-LNPDB
+run_name                   CMRI_model-continual-ugi-lnpdb-smoke
+task                       unimol_contrastive_lipid_sources
+loss                       unimol_contrastive
+arch                       unimol_contrastive_base
+general_checkpoint         /project/yli4/ypan/runs/h200/full/heart-h200-b448-v1/checkpoint_best.pt
+general_checkpoint_sha256  efa30e5bc40f6b6a35ec8099852a95a6e4b2a7e9bca62abdf15b3eb0eede3369
+general_replay_fraction    0.383317052250
+general_replay_derivation  reference-weights (LUMI-lab data weights, applied once)
+general_reference_weight   0.5
+virtual_reference_weight   1.0
+general_records_counted    18837320
+virtual_records_counted    15152801
+general_selected_records   9418660
+general_count_provenance   measured from the training LMDBs
+general_data_path          /project/yli4/ypan/UniMolReference/ligand_data/ligands
+virtual_ugi_fraction       0.566682947750
+lnpdb_fraction             0.05
+ugi_splits                 /project/yli4/ypan/lipid_library/lmdb/splits.json
+ugi_splits_sha256          64ac828282ed1ce74e953088584b443b0aaa5e66ceb809ca4af1c4a156f01072
+lnpdb_splits               /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/splits.json
+lnpdb_splits_sha256        578ec7a55cb54853e284b09e8ee068a3a10dbb51bb65aac29579f0ad4af0d5c9
+max_steps                  200000
+batch_size_group_size      448
+update_freq                1
+n_gpu                      1
+lr                         2e-5
+warmup_updates             1000
+weight_decay               1e-4
+seed                       1
+contrastive_loss_weight    10.0
+masked_token_loss          0.5
+masked_coord_loss          1
+masked_dist_loss           5
+contrastive_view_mode      independent
+valid_subsets              valid,valid_general,valid_lnpdb
+save_interval_updates      1000
+validate_interval_updates  1000
+virtual_epoch_groups       5000
+source_schedule_horizon    200000
+source_fraction_tolerance  1e-6
+output_root                /project/yli4/ypan/runs/h200/CMRI_model
+save_dir                   /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-smoke
+gpu_nodelist               <unset: default applies>
+gpu_exclude                <none>
+gpu_node_default           cmri-gpu05
+gpu_node_resolved          default CMRI_GPU_DEFAULT_NODE=cmri-gpu05 (H200 CUDA diagnostic passed here)
+--- pre-flight 1/4: source sampler schedule (arithmetic only, no data access) ---
+CMRI_model source sampler — schedule plan
+  group size (contrastive group = batch size) : 448
+  updates x update-freq                       : 200000 x 1 = 200000 groups
+  total molecule presentations                : 89600000
+  negatives per anchor                        : 894
+  general replay                              : 0.3833
+  virtual-epoch groups                        : 5000 (40 virtual epochs)
+
+per-group integer schedule (first 1000 groups):
+  lnpdb        per group: 22, 23   (target 22.400 molecules, bound +-1)
+  general      per group: 171, 172   (target 171.726 molecules, bound +-1)
+  virtual_ugi  per group: 253, 254, 255   (target 253.874 molecules, bound +-2, absorbs the rounding residual)
+
+cumulative over the planned run:
+  lnpdb               4480000 presentations   5.000000% (requested  5.000000%)
+  general            34345207 presentations  38.331704% (requested 38.331705%)
+  virtual_ugi        50774793 presentations  56.668296% (requested 56.668295%)
+
+notes:
+  * these are MOLECULE PRESENTATION fractions per contrastive group, NOT LUMI
+    per-epoch data weights (--general-data-weight / --lipid-data-weight).
+  * LNPDB presentations REPLACE virtual Ugi presentations at a FIXED budget;
+    arm B does not train longer than arm A.
+  * a high presentations-per-identity number means repeated exposure of a small
+    pool: monitor the LNPDB held-out split for memorisation, not the training loss.
+  * recompute with the ACTUAL post-QC identity count; the numbers above are only
+    as good as --lnpdb-identities / --virtual-identities.
+
+PASS  the integer group schedule honours every requested fraction.
+--- pre-flight 2/4: LNPDB readiness receipts ---
+CMRI_model LNPDB readiness check
+  splits : /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/splits.json
+
+GATE  STATUS      DETAIL
+----------------------------------------------------------------------------------------------------
+G1    PASS        complete=True smoke=False train_shards=16 valid_shards=16 overlap=none
+G3    FAIL        manifest.json=MISSING quality_report.json=MISSING manifest_sha256 not recorded in splits.json
+G2    PASS        probed 32 of 32 shard LMDB(s); all integer-keyed and matching the manifest
+G4    FAIL        library_ready.json=MISSING (stage 05/06 incomplete or QC FAILED); quality_report exceeded=none (no limit block found in quality_report.json)
+G5    FAIL        no --three-d-view given. Without a validated 3D-prefix index the loader may sample a stored 2D fill-in slot as a 3D conformer. Supply the stage-06 view, or state explicitly that this LNPDB build stores only verified 3D slots and show the receipt.
+G6    FAIL        no verified held-out manifest given. The Nov 18 audit's publication holdout is a PROPOSAL (holdout_is_proposal_only: true) and its count (1,261 publication-based) disagrees with the routed count (1,259); reconcile against the ACTUAL split manifests. Until a verified train-exclusion manifest exists, no LNPDB result may be called clean held-out evidence.
+G7    FAIL        training identities declared by the manifest: UNKNOWN. Feed this to check_source_sampler.py --lnpdb-identities so the per-group demand and the ~exposures per identity are computed from the ACTUAL post-QC count, not from the 11,571 Nov 18 proposal.
+C1    UNVERIFIED  exact-match identity evidence only: the Nov 18 audit used BLAKE2b-128 over RDKit canonical isomeric SMILES and found 0 exact matches to the indexed virtual Ugi library. NEAR-neighbour overlap was not measured and must not be reported as 'no overlap'.
+C2    UNVERIFIED  overlap with the reserved 1,056-molecule experimental test set is NOT checked here. If that identity list cannot be found, no clean-holdout claim may be made for any experimental evaluation.
+C3    UNVERIFIED  overlap with GENERAL pretraining data is recorded as NOT_CHECKED in the Nov 18 audit; a transductive-vs-unseen split of any LNPDB result is unsupported until it is measured.
+----------------------------------------------------------------------------------------------------
+
+NOT READY: 5 gate(s) failed.
+Report these blockers and request scientific review. Do NOT lower the 5%
+LNPDB fraction, do NOT relax a QC limit, and do NOT change the matched
+training budget to work around them.
+ERROR: LNPDB readiness check failed: report the blocker and request scientific review; do NOT lower the 5% fraction
+
+EXIT_CODE=1
+
+========== Slurm jobs and recent accounting ==========
+             JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
+           1016767       gpu CMRI_mod     ypan  R       8:18      1 cmri-gpu05
+           1016766       gpu xulab_bc     ypan  R      44:01      1 cmri-gpu05
+           1016234       gpu [RStudio     ypan  R 2-23:30:54      1 cmri-gpu01
+
+EXIT_CODE=0
+JobID                                                   JobName      State ExitCode    Elapsed                 NodeList 
+------------ -------------------------------------------------- ---------- -------- ---------- ------------------------ 
+1016234      [RStudio Launcher] cluster[Slurm]Session 8a2872cb+    RUNNING      0:0 2-23:30:54               cmri-gpu01 
+1016245                                          xulab_bc2_h200  COMPLETED      0:0   00:04:00               cmri-gpu05 
+1016763                                          xulab_bc2_h200     FAILED      2:0   00:22:07               cmri-gpu05 
+1016766                                          xulab_bc2_h200    RUNNING      0:0   00:44:01               cmri-gpu05 
+1016767                          CMRI_model-continual-ugi-smoke    RUNNING      0:0   00:08:18               cmri-gpu05 
+
+EXIT_CODE=0
+
+========== Recent continual job logs (last 120 lines each) ==========
+
+--- /project/yli4/ypan/runs/h200/CMRI_model/slurm/CMRI_model-continual-ugi-smoke-1016767.out ---
+args differ (expected): {
+  "data": {
+    "checkpoint": "/home/ypan/heart_liver/model_train/UniMolReference/ligand_data/ligands",
+    "continual": "/project/yli4/ypan/UniMolReference/ligand_data/ligands"
+  },
+  "task": {
+    "checkpoint": "unimol_contrastive",
+    "continual": "unimol_contrastive_lipid_sources"
+  }
+}
+report      : /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/continual_init_report.json
+wrote       : /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/continual_init.pt
+PASS        : model weights only; optimizer, schedule, fp16 scaler and update counter start from zero
+=== Command ===
+/home/ypan/.conda/envs/heart_gpu/bin/unicore-train /project/yli4/ypan/UniMolReference/ligand_data/ligands --user-dir ./unimol --train-subset train --valid-subset valid\,valid_general --num-workers 4 --data-buffer-size 20 --ddp-backend=c10d --task unimol_contrastive_lipid_sources --loss unimol_contrastive --arch unimol_contrastive_base --encoder-attention-heads 64 --optimizer adam --adam-betas \(0.9\,\ 0.99\) --adam-eps 1e-6 --clip-norm 1.0 --weight-decay 1e-4 --lr-scheduler polynomial_decay --lr 2e-5 --warmup-updates 1000 --total-num-update 200000 --update-freq 1 --seed 1 --fp16 --fp16-init-scale 4 --fp16-scale-window 256 --tensorboard-logdir /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/tsb --max-update 200000 --log-interval 100 --log-format simple --save-interval-updates 1000 --validate-interval-updates 1000 --keep-interval-updates 10 --no-epoch-checkpoints --masked-token-loss 0.5 --masked-coord-loss 1 --masked-dist-loss 5 --x-norm-loss 0.01 --delta-pair-repr-norm-loss 0.01 --mask-prob 0.15 --noise-type uniform --noise 1.0 --max-atoms 256 --batch-size 448 --batch-size-valid 448 --save-dir /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke --tmp-save-dir /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke --only-polar 0 --mode train --dict-name dict.txt --contrastive-loss 10.0 --contrastive-view-mode independent --invalid-smiles-policy skip-2d --max-invalid-smiles-fraction 0.01 --lipid-splits /project/yli4/ypan/lipid_library/lmdb/splits.json --lipid-3d-view /mnt/project/yli4/ypan/audits/ugi_3d_final_view/final_dataset_view.json --max-open-lmdb-envs 64 --lipid-splits /project/yli4/ypan/lipid_library/lmdb/splits.json --lnpdb-presentation-fraction 0.0 --general-replay-mode reference-weights --general-reference-weight 0.5 --virtual-reference-weight 1.0 --source-virtual-epoch-groups 5000 --source-mixture-report /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/source_mixture_report.json --source-schedule-horizon-updates 200000 --require-source-fraction-tolerance 1e-6 --stop-time-hours 47.4961 --max-update 200 --save-interval-updates 200 --validate-interval-updates 200 --finetune-from-model /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/continual_init.pt 
+[heart 2026-12-03 14:43:33] early checkpoint: not needed (start 0, early 0, target 200)
+[heart 2026-12-03 14:43:33] stage file : /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/continual_stage.json
+[heart 2026-12-03 14:43:34] provenance : /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/provenance/job-1016767-20261203-144333
+[heart 2026-12-03 14:43:34] training log: /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/train-1016767.log
+=== CPU memory limits ===
+ulimit -v (virtual, KiB): unlimited  | ulimit -m: 209715200  | ulimit -n (fds): 4096
+MemTotal: 2112763352 kB MemAvailable: 2089214856 kB 
+cgroup memory limit: 9223372036854771712 (/sys/fs/cgroup/memory/slurm/uid_3271/job_1016767/step_batch/task_0/memory.limit_in_bytes)
+/dev/shm: size 1008G, used 0, free 1008G
+SLURM_MEM_PER_NODE=204800 SLURM_MEM_PER_CPU=
+[heart 2026-12-03 14:43:34] memory monitor: every 60s -> /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/memory-1016767.tsv (pid 111796)
+fused_multi_tensor is not installed corrected
+fused_rounding is not installed corrected
+fused_layer_norm is not installed corrected
+fused_rms_norm is not installed corrected
+fused_softmax is not installed corrected
+2026-12-03 14:43:36 | INFO | unicore_cli.train | Namespace(no_progress_bar=False, log_interval=100, log_format='simple', tensorboard_logdir='/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/tsb', wandb_project='', wandb_name='', seed=1, cpu=False, fp16=True, bf16=False, bf16_sr=False, allreduce_fp32_grad=False, fp16_no_flatten_grads=False, fp16_init_scale=4, fp16_scale_window=256, fp16_scale_tolerance=0.0, min_loss_scale=0.0001, threshold_loss_scale=None, user_dir='./unimol', empty_cache_freq=0, all_gather_list_size=16384, suppress_crashes=False, profile=False, ema_decay=-1.0, validate_with_ema=False, loss='unimol_contrastive', optimizer='adam', lr_scheduler='polynomial_decay', task='unimol_contrastive_lipid_sources', num_workers=4, skip_invalid_size_inputs_valid_test=False, batch_size=448, required_batch_size_multiple=1, data_buffer_size=20, train_subset='train', valid_subset='valid,valid_general', validate_interval=1, validate_interval_updates=200, validate_after_updates=0, fixed_validation_seed=None, disable_validation=False, batch_size_valid=448, max_valid_steps=None, curriculum=0, distributed_world_size=1, distributed_rank=0, distributed_backend='nccl', distributed_init_method=None, distributed_port=-1, device_id=0, distributed_no_spawn=False, ddp_backend='c10d', bucket_cap_mb=25, fix_batches_to_gpus=False, find_unused_parameters=False, fast_stat_sync=False, broadcast_buffers=False, nprocs_per_node=1, arch='unimol_contrastive_base', max_epoch=0, max_update=200, stop_time_hours=47.4961, no_weight_decay_names='', clip_norm=1.0, per_sample_clip_norm=0, update_freq=[1], lr=[2e-05], stop_min_lr=-1, save_dir='/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke', tmp_save_dir='/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke', restore_file='checkpoint_last.pt', finetune_from_model='/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/continual_init.pt', load_from_ema=False, reset_dataloader=False, reset_lr_scheduler=False, reset_meters=False, reset_optimizer=False, optimizer_overrides='{}', save_interval=1, save_interval_updates=200, keep_interval_updates=10, keep_last_epochs=-1, keep_best_checkpoints=-1, no_save=False, no_epoch_checkpoints=True, no_last_checkpoints=False, no_save_optimizer_state=False, best_checkpoint_metric='loss', maximize_best_checkpoint_metric=False, patience=-1, checkpoint_suffix='', mode='train', data='/project/yli4/ypan/UniMolReference/ligand_data/ligands', mask_prob=0.15, leave_unmasked_prob=0.05, random_token_prob=0.05, noise_type='uniform', noise=1.0, remove_hydrogen=False, remove_polar_hydrogen=False, max_atoms=256, dict_name='dict.txt', only_polar=0, contrastive_loss=10.0, contrastive_view_mode='independent', view_seed_offset=1000003, invalid_smiles_policy='skip-2d', max_invalid_smiles_fraction=0.01, lipid_splits='/project/yli4/ypan/lipid_library/lmdb/splits.json', lipid_lmdb=None, lipid_3d_view='/mnt/project/yli4/ypan/audits/ugi_3d_final_view/final_dataset_view.json', general_data_weight=0.5, lipid_data_weight=1.0, mixture_report=None, require_equal_coordinate_slots=False, max_open_lmdb_envs=64, slot_check_shards=256, allow_smoke_lipid_data=False, lnpdb_presentation_fraction=0.0, general_presentation_fraction=0.0, general_replay_mode='reference-weights', general_reference_weight=0.5, virtual_reference_weight=1.0, general_record_count=None, virtual_record_count=None, lnpdb_splits=None, lnpdb_lmdb=None, lnpdb_3d_view=None, source_virtual_epoch_groups=5000, source_mixture_report='/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/source_mixture_report.json', require_source_fraction_tolerance=1e-06, source_schedule_horizon_updates=200000, adam_betas='(0.9, 0.99)', adam_eps=1e-06, weight_decay=0.0001, force_anneal=None, warmup_updates=1000, warmup_ratio=-1.0, end_learning_rate=0.0, power=1.0, total_num_update=200000, encoder_attention_heads=64, masked_token_loss=0.5, masked_coord_loss=1.0, masked_dist_loss=5.0, x_norm_loss=0.01, delta_pair_repr_norm_loss=0.01, no_seed_provided=False, encoder_layers=15, encoder_embed_dim=512, encoder_ffn_embed_dim=2048, dropout=0.1, emb_dropout=0.1, attention_dropout=0.1, activation_dropout=0.0, pooler_dropout=0.0, max_seq_len=512, activation_fn='gelu', pooler_activation_fn='tanh', post_ln=False, distributed_num_procs=1)
+2026-12-03 14:43:36 | INFO | unimol.tasks.unimol_contrastive_continual | dictionary: 30 types (from /project/yli4/ypan/UniMolReference/ligand_data/ligands/dict.txt)
+2026-12-03 14:43:36 | INFO | unimol.tasks.unimol_contrastive_lipid_sources | split valid: virtual_ugi held-out, 29914 records across 6 shard(s), digest 755f775c37c6038b
+2026-12-03 14:43:36 | INFO | unimol.tasks.unimol_contrastive_lipid_sources | split valid_general: general held-out, 98844 records across 1 shard(s), digest a91546641737ef47
+2026-12-03 14:43:36 | INFO | unicore_cli.train | UniMolModelContrastive(
+  (embed_tokens): Embedding(31, 512, padding_idx=0)
+  (encoder): TransformerEncoderWithPair(
+    (emb_layer_norm): LayerNorm(torch.Size([512]), eps=1e-05, elementwise_affine=True)
+    (final_layer_norm): LayerNorm(torch.Size([512]), eps=1e-05, elementwise_affine=True)
+    (final_head_layer_norm): LayerNorm(torch.Size([64]), eps=1e-05, elementwise_affine=True)
+    (layers): ModuleList(
+      (0-14): 15 x TransformerEncoderLayer(
+        (self_attn): SelfMultiheadAttention(
+          (in_proj): Linear(in_features=512, out_features=1536, bias=True)
+          (out_proj): Linear(in_features=512, out_features=512, bias=True)
+        )
+        (self_attn_layer_norm): LayerNorm(torch.Size([512]), eps=1e-05, elementwise_affine=True)
+        (fc1): Linear(in_features=512, out_features=2048, bias=True)
+        (fc2): Linear(in_features=2048, out_features=512, bias=True)
+        (final_layer_norm): LayerNorm(torch.Size([512]), eps=1e-05, elementwise_affine=True)
+      )
+    )
+  )
+  (lm_head): MaskLMHead(
+    (dense): Linear(in_features=512, out_features=512, bias=True)
+    (layer_norm): LayerNorm(torch.Size([512]), eps=1e-05, elementwise_affine=True)
+  )
+  (gbf_proj): NonLinearHead(
+    (linear1): Linear(in_features=128, out_features=128, bias=True)
+    (linear2): Linear(in_features=128, out_features=64, bias=True)
+  )
+  (gbf): GaussianLayer(
+    (means): Embedding(1, 128)
+    (stds): Embedding(1, 128)
+    (mul): Embedding(961, 1)
+    (bias): Embedding(961, 1)
+  )
+  (pair2coord_proj): NonLinearHead(
+    (linear1): Linear(in_features=64, out_features=64, bias=True)
+    (linear2): Linear(in_features=64, out_features=1, bias=True)
+  )
+  (dist_head): DistanceHead(
+    (dense): Linear(in_features=64, out_features=64, bias=True)
+    (layer_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+    (out_proj): Linear(in_features=64, out_features=1, bias=True)
+  )
+  (classification_heads): ModuleDict()
+  (proj_head): Sequential(
+    (0): Linear(in_features=512, out_features=512, bias=True)
+    (1): ReLU()
+    (2): Linear(in_features=512, out_features=512, bias=True)
+  )
+)
+2026-12-03 14:43:36 | INFO | unicore_cli.train | task: UniMolTaskContrastiveLipidSources
+2026-12-03 14:43:36 | INFO | unicore_cli.train | model: UniMolModelContrastive
+2026-12-03 14:43:36 | INFO | unicore_cli.train | loss: UniMolLossContrastive
+2026-12-03 14:43:36 | INFO | unicore_cli.train | num. model params: 48,144,227 (num. trained: 48,144,227)
+2026-12-03 14:43:36 | INFO | unicore.utils | ***********************CUDA enviroments for all 1 workers***********************
+2026-12-03 14:43:36 | INFO | unicore.utils | rank   0: capabilities =  9.0  ; total memory = 139.803 GB ; name = NVIDIA H200 NVL                         
+2026-12-03 14:43:36 | INFO | unicore.utils | ***********************CUDA enviroments for all 1 workers***********************
+2026-12-03 14:43:36 | INFO | unicore_cli.train | training on 1 devices (GPUs)
+2026-12-03 14:43:36 | INFO | unicore_cli.train | batch size per device = 448
+2026-12-03 14:43:36 | INFO | unicore.checkpoint_utils | loading pretrained model from /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/continual_init.pt: optimizer, lr scheduler, meters, dataloader will be reset
+2026-12-03 14:43:36 | INFO | unicore.trainer | Preparing to load checkpoint /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/continual_init.pt
+2026-12-03 14:43:36 | INFO | unicore.trainer | loading train data for epoch 1
+2026-12-03 14:44:32 | INFO | unimol.data.source_weighted_dataset | CMRI_model source-weighted dataset: 5000 group(s) of 448 molecules = 2240000 presentations (seed 1)
+2026-12-03 14:44:32 | INFO | unimol.data.source_weighted_dataset |   general            target 38.332% |  1 shard(s) |     18837320 unique records | <= 172 per group |         858630 presentations (38.332%) | ~0.0 per identity
+2026-12-03 14:44:32 | INFO | unimol.data.source_weighted_dataset |   virtual_ugi        target 61.668% | 3043 shard(s) |     15152801 unique records | <= 277 per group |        1381370 presentations (61.668%) | ~0.1 per identity
+2026-12-03 14:44:32 | INFO | unimol.data.source_weighted_dataset |   NOTE: these are MOLECULE PRESENTATION fractions per contrastive group, not LUMI per-epoch data weights.
+2026-12-03 14:44:32 | INFO | unimol.tasks.unimol_contrastive_lipid_sources | this invocation runs 200 of the 200000 horizon groups (a prefix of the same schedule); prefix deviation is rounding only, bound 1.12e-05
+2026-12-03 14:44:33 | INFO | unimol.tasks.unimol_contrastive_lipid_sources | CMRI_model source-weighted dataset: 5000 group(s) of 448 molecules = 2240000 presentations (seed 1)
+2026-12-03 14:44:33 | INFO | unimol.tasks.unimol_contrastive_lipid_sources |   general            target 38.332% |  1 shard(s) |     18837320 unique records | <= 172 per group |         858630 presentations (38.332%) | ~0.0 per identity
+2026-12-03 14:44:33 | INFO | unimol.tasks.unimol_contrastive_lipid_sources |   virtual_ugi        target 61.668% | 3043 shard(s) |     15152801 unique records | <= 277 per group |        1381370 presentations (61.668%) | ~0.1 per identity
+2026-12-03 14:44:33 | INFO | unimol.tasks.unimol_contrastive_lipid_sources |   NOTE: these are MOLECULE PRESENTATION fractions per contrastive group, not LUMI per-epoch data weights.
+2026-12-03 14:44:33 | INFO | unimol.tasks.unimol_contrastive_lipid_sources | arm CMRI_model-Ugi: 200 planned groups (horizon 200000), realised fractions over the horizon {'general': 0.383317042, 'virtual_ugi': 0.616682958}
+2026-12-03 14:44:33 | INFO | unimol.data.source_weighted_dataset | source mixture report: /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/source_mixture_report.json
+2026-12-03 14:44:33 | INFO | unicore.tasks.unicore_task | get EpochBatchIterator for epoch 1
+2026-12-03 14:44:40 | INFO | unicore.trainer | Loaded checkpoint /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-smoke/continual_init.pt
+2026-12-03 14:44:41 | INFO | unicore.trainer | begin training epoch 1
+2026-12-03 14:44:41 | INFO | unicore_cli.train | Start iterating over samples
+2026-12-03 14:46:34 | INFO | unicore.trainer | NOTE: gradient overflow detected, ignoring gradient, setting loss scale to: 2.0
+2026-12-03 14:47:49 | INFO | train_inner | epoch 001:    101 / 5000 loss=12.928, seq_len=79.84, masked_token_loss=0.115, masked_acc=0.962, masked_coord_loss=0.096, contrastive_loss=1.27734, masked_dist_loss=0.006, x_norm_loss=0.054, delta_pair_repr_norm_loss=0.303, ups=0.54, bsz=896, num_updates=100, lr=2e-06, gnorm=5094.33, clip=100, loss_scale=2, train_wall=51.18, gb_free=81.3, wall=253
+2026-12-03 14:49:03 | WARNING | unimol.data.add_2d_conformer_dataset | HEART 2D conformer skipped: record 64309 (pid 111936): RDKit sanitization failed: Explicit valence for atom # 1 P, 7, is greater than permitted; smi='O=[PH](=O)(O)[C@@H](NCc1ccccc1)c1cn(-c2ccccc2)nc1-c1ccccc1'; using its 10 stored 3D conformer(s)
+2026-12-03 14:49:03 | WARNING | unimol.data.add_2d_conformer_dataset | HEART 2D conformer skipped for 1 of 16374 records processed so far (pid 111936)
+2026-12-03 14:49:50 | WARNING | unimol.data.add_2d_conformer_dataset | HEART 2D conformer skipped: record 76692 (pid 111936): RDKit sanitization failed: Explicit valence for atom # 1 P, 7, is greater than permitted; smi='O=[PH](=O)(O)CCCl'; using its 10 stored 3D conformer(s)
+2026-12-03 14:50:47 | INFO | train_inner | epoch 001:    201 / 5000 loss=2.146, seq_len=79.36, masked_token_loss=0.085, masked_acc=0.974, masked_coord_loss=0.052, contrastive_loss=0.20105, masked_dist_loss=0.007, x_norm_loss=0.108, delta_pair_repr_norm_loss=0.373, ups=0.56, bsz=896, num_updates=200, lr=4e-06, gnorm=1055.84, clip=100, loss_scale=2, train_wall=48.95, gb_free=70.9, wall=431
+2026-12-03 14:50:47 | INFO | unicore_cli.train | Stopping training due to num_updates: 200 >= max_update: 200
+2026-12-03 14:50:47 | INFO | unicore_cli.train | begin validation on "valid" subset
+2026-12-03 14:50:47 | INFO | unicore.tasks.unicore_task | get EpochBatchIterator for epoch 1
+
+--- /project/yli4/ypan/runs/h200/CMRI_model/slurm/CMRI_model-continual-ugi-smoke-1016767.err ---
+stop_time_hours: previous 0.000 h + budget 47.496 h = 47.4961 h
+
+========== Existing QC, split, index and holdout file inventory ==========
+--- /project/yli4/ypan/lipid_library/lnpdb_heart ---
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00000/receipt.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00000/train_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00000/valid_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00001/receipt.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00001/train_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00001/valid_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00002/receipt.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00002/train_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00002/valid_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00003/receipt.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00003/train_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00003/valid_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00004/receipt.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00004/train_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00004/valid_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00005/receipt.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00005/train_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00005/valid_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00006/receipt.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00006/train_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00006/valid_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00007/receipt.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00007/train_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00007/valid_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00008/receipt.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00008/train_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00008/valid_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00009/receipt.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00009/train_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00009/valid_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00010/receipt.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00010/train_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00010/valid_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00011/receipt.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00011/train_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00011/valid_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00012/receipt.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00012/train_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00012/valid_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00013/receipt.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00013/train_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00013/valid_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00014/receipt.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00014/train_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00014/valid_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00015/receipt.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00015/train_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00015/valid_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/splits.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/verification.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/prepared/preparation_report.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/reports/finalize_verify_20261123_093756_summary.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/smoke/shard-00000/receipt.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/smoke/shard-00000/train_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/smoke/shard-00000/valid_records.csv
+/project/yli4/ypan/lipid_library/lnpdb_heart/smoke/splits.json
+/project/yli4/ypan/lipid_library/lnpdb_heart/smoke/verification.json
+--- /project/yli4/ypan/lipid_library/lmdb ---
+/project/yli4/ypan/lipid_library/lmdb/manifest.json
+/project/yli4/ypan/lipid_library/lmdb/quality_report.json
+/project/yli4/ypan/lipid_library/lmdb/shard_inputs/input-01056.csv.gz
+/project/yli4/ypan/lipid_library/lmdb/splits.json
+--- /project/yli4/ypan/audits ---
+/project/yli4/ypan/audits/ugi_3d_final_view/slot_counts/shard-01056.bin
+--- /project/yli4/ypan/heart_evaluation ---
+--- /home/ypan/heart_liver/model_train/validation/evidence ---
+/home/ypan/heart_liver/model_train/validation/evidence/cmri_model_ab_comparison/downstream/General/receipt.json
+/home/ypan/heart_liver/model_train/validation/evidence/lnpdb/ugi_lnpdb_priority2_evidence/lnpdb_publication_holdout_proposal.csv
+
+========== Legacy LNPDB reports and shard receipts ==========
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/splits.json ---
+{
+  "complete": true,
+  "coordinate_slots_per_record": [
+    10
+  ],
+  "is_structural_family_holdout": false,
+  "n_input_rows": 12830,
+  "n_records": 10844,
+  "n_shards": 16,
+  "n_skipped": 1986,
+  "note": "Stand-alone LNPDB dataset. Current HEART continual task does not yet support separate Ugi and LNPDB sampling ratios; do not use --lipid-lmdb for both train and valid.",
+  "smoke": false,
+  "source": "LNPDB IL_SMILES structural-only",
+  "stored_2d_conformer": false,
+  "train": [
+    "shard-00000/train.lmdb",
+    "shard-00001/train.lmdb",
+    "shard-00002/train.lmdb",
+    "shard-00003/train.lmdb",
+    "shard-00004/train.lmdb",
+    "shard-00005/train.lmdb",
+    "shard-00006/train.lmdb",
+    "shard-00007/train.lmdb",
+    "shard-00008/train.lmdb",
+    "shard-00009/train.lmdb",
+    "shard-00010/train.lmdb",
+    "shard-00011/train.lmdb",
+    "shard-00012/train.lmdb",
+    "shard-00013/train.lmdb",
+    "shard-00014/train.lmdb",
+    "shard-00015/train.lmdb"
+  ],
+  "valid": [
+    "shard-00000/valid.lmdb",
+    "shard-00001/valid.lmdb",
+    "shard-00002/valid.lmdb",
+    "shard-00003/valid.lmdb",
+    "shard-00004/valid.lmdb",
+    "shard-00005/valid.lmdb",
+    "shard-00006/valid.lmdb",
+    "shard-00007/valid.lmdb",
+    "shard-00008/valid.lmdb",
+    "shard-00009/valid.lmdb",
+    "shard-00010/valid.lmdb",
+    "shard-00011/valid.lmdb",
+    "shard-00012/valid.lmdb",
+    "shard-00013/valid.lmdb",
+    "shard-00014/valid.lmdb",
+    "shard-00015/valid.lmdb"
+  ]
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/verification.json ---
+{
+  "checked": [
+    {
+      "n_checked": 640,
+      "n_problems": 0,
+      "n_records": 640,
+      "path": "shard-00000/train.lmdb",
+      "split": "train"
+    },
+    {
+      "n_checked": 642,
+      "n_problems": 0,
+      "n_records": 642,
+      "path": "shard-00001/train.lmdb",
+      "split": "train"
+    },
+    {
+      "n_checked": 653,
+      "n_problems": 0,
+      "n_records": 653,
+      "path": "shard-00002/train.lmdb",
+      "split": "train"
+    },
+    {
+      "n_checked": 670,
+      "n_problems": 0,
+      "n_records": 670,
+      "path": "shard-00003/train.lmdb",
+      "split": "train"
+    },
+    {
+      "n_checked": 697,
+      "n_problems": 0,
+      "n_records": 697,
+      "path": "shard-00004/train.lmdb",
+      "split": "train"
+    },
+    {
+      "n_checked": 617,
+      "n_problems": 0,
+      "n_records": 617,
+      "path": "shard-00005/train.lmdb",
+      "split": "train"
+    },
+    {
+      "n_checked": 666,
+      "n_problems": 0,
+      "n_records": 666,
+      "path": "shard-00006/train.lmdb",
+      "split": "train"
+    },
+    {
+      "n_checked": 664,
+      "n_problems": 0,
+      "n_records": 664,
+      "path": "shard-00007/train.lmdb",
+      "split": "train"
+    },
+    {
+      "n_checked": 631,
+      "n_problems": 0,
+      "n_records": 631,
+      "path": "shard-00008/train.lmdb",
+      "split": "train"
+    },
+    {
+      "n_checked": 633,
+      "n_problems": 0,
+      "n_records": 633,
+      "path": "shard-00009/train.lmdb",
+      "split": "train"
+    },
+    {
+      "n_checked": 656,
+      "n_problems": 0,
+      "n_records": 656,
+      "path": "shard-00010/train.lmdb",
+      "split": "train"
+    },
+    {
+      "n_checked": 621,
+      "n_problems": 0,
+      "n_records": 621,
+      "path": "shard-00011/train.lmdb",
+      "split": "train"
+    },
+    {
+      "n_checked": 604,
+      "n_problems": 0,
+      "n_records": 604,
+      "path": "shard-00012/train.lmdb",
+      "split": "train"
+    },
+    {
+      "n_checked": 603,
+      "n_problems": 0,
+      "n_records": 603,
+      "path": "shard-00013/train.lmdb",
+      "split": "train"
+    },
+    {
+      "n_checked": 619,
+      "n_problems": 0,
+      "n_records": 619,
+      "path": "shard-00014/train.lmdb",
+      "split": "train"
+    },
+    {
+      "n_checked": 695,
+      "n_problems": 0,
+      "n_records": 695,
+      "path": "shard-00015/train.lmdb",
+      "split": "train"
+    },
+    {
+      "n_checked": 33,
+      "n_problems": 0,
+      "n_records": 33,
+      "path": "shard-00000/valid.lmdb",
+      "split": "valid"
+    },
+    {
+      "n_checked": 38,
+      "n_problems": 0,
+      "n_records": 38,
+      "path": "shard-00001/valid.lmdb",
+      "split": "valid"
+    },
+    {
+      "n_checked": 28,
+      "n_problems": 0,
+      "n_records": 28,
+      "path": "shard-00002/valid.lmdb",
+      "split": "valid"
+    },
+    {
+      "n_checked": 39,
+      "n_problems": 0,
+      "n_records": 39,
+      "path": "shard-00003/valid.lmdb",
+      "split": "valid"
+    },
+    {
+      "n_checked": 30,
+      "n_problems": 0,
+      "n_records": 30,
+      "path": "shard-00004/valid.lmdb",
+      "split": "valid"
+    },
+    {
+      "n_checked": 44,
+      "n_problems": 0,
+      "n_records": 44,
+      "path": "shard-00005/valid.lmdb",
+      "split": "valid"
+    },
+    {
+      "n_checked": 33,
+      "n_problems": 0,
+      "n_records": 33,
+      "path": "shard-00006/valid.lmdb",
+      "split": "valid"
+    },
+    {
+      "n_checked": 36,
+      "n_problems": 0,
+      "n_records": 36,
+      "path": "shard-00007/valid.lmdb",
+      "split": "valid"
+    },
+    {
+      "n_checked": 42,
+      "n_problems": 0,
+      "n_records": 42,
+      "path": "shard-00008/valid.lmdb",
+      "split": "valid"
+    },
+    {
+      "n_checked": 27,
+      "n_problems": 0,
+      "n_records": 27,
+      "path": "shard-00009/valid.lmdb",
+      "split": "valid"
+    },
+    {
+      "n_checked": 30,
+      "n_problems": 0,
+      "n_records": 30,
+      "path": "shard-00010/valid.lmdb",
+      "split": "valid"
+    },
+    {
+      "n_checked": 28,
+      "n_problems": 0,
+      "n_records": 28,
+      "path": "shard-00011/valid.lmdb",
+      "split": "valid"
+    },
+    {
+      "n_checked": 28,
+      "n_problems": 0,
+      "n_records": 28,
+      "path": "shard-00012/valid.lmdb",
+      "split": "valid"
+    },
+    {
+      "n_checked": 35,
+      "n_problems": 0,
+      "n_records": 35,
+      "path": "shard-00013/valid.lmdb",
+      "split": "valid"
+    },
+    {
+      "n_checked": 28,
+      "n_problems": 0,
+      "n_records": 28,
+      "path": "shard-00014/valid.lmdb",
+      "split": "valid"
+    },
+    {
+      "n_checked": 34,
+      "n_problems": 0,
+      "n_records": 34,
+      "path": "shard-00015/valid.lmdb",
+      "split": "valid"
+    }
+  ],
+  "n_train_unique": 10311,
+  "n_valid_unique": 533,
+  "problems": [],
+  "status": "PASS"
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/manifest.json ---
+MISSING
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/quality_report.json ---
+MISSING
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/library_ready.json ---
+MISSING
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/prepared/preparation_report.json ---
+{
+  "dictionary_checked": true,
+  "input_path": "/mnt/project/yli4/ypan/lipid_library/input/LNPDB.csv",
+  "input_sha256": "c87319241a4beef9291e5dcd82020d74d3a6c4faa2672180ddcfbbb639f2f6c4",
+  "max_heavy_atoms": 256,
+  "n_duplicate_formulation_rows_collapsed": 6962,
+  "n_missing_smiles_rows": 0,
+  "n_raw_formulation_rows": 19797,
+  "n_rejected_rows": 5,
+  "n_train": 12195,
+  "n_unique_eligible_molecules": 12830,
+  "n_valid": 635,
+  "prepared_sha256": "f54d766e7e4fc29196aa6e317e780d169a7d48c52b4a8abd7c655f9bcfbfa6e3",
+  "protonation": "preserve IL_SMILES (do not switch to IL_protonated_SMILES)",
+  "rejected_reasons": {
+    "too_many_heavy_atoms": 5
+  },
+  "stereochemistry": "preserve as in IL_SMILES; canonical isomeric SMILES",
+  "uses_experimental_targets": false,
+  "validation_split": "stable molecular identity hash; not a structural-family holdout",
+  "vocabulary_sha256": "94135cb9a9198f988de684cb61e2c372882a3bd59b8320effbae704c38057127"
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/reports/finalize_verify_20261123_093756_summary.json ---
+{
+  "status": "PASS",
+  "complete": true,
+  "smoke": false,
+  "n_shards": 16,
+  "n_input_rows": 12830,
+  "n_records": 10844,
+  "n_skipped": 1986,
+  "n_train_unique": 10311,
+  "n_valid_unique": 533,
+  "coordinate_slots_per_record": [
+    10
+  ],
+  "stored_2d_conformer": false,
+  "geometry_counts": {
+    "n_2d_fallback_slots": 5251,
+    "n_distinct_3d_total": 93133,
+    "n_real_3d_slots": 103189
+  },
+  "skip_reasons": {
+    "ValueError:insufficient_real_3d: n_success=0 n_distinct=0": 1986
+  },
+  "verification_problems": []
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00000/receipt.json ---
+{
+  "counts_by_split": {
+    "train": 640,
+    "valid": 33
+  },
+  "geometry": {
+    "n_2d_fallback_slots": 355,
+    "n_distinct_3d_total": 5755,
+    "n_real_3d_slots": 6375
+  },
+  "geometry_policy": "lumi-smi2coords-pretrain-v1 (ETKDGv3 fast-then-retry, MMFF, D1-D6)",
+  "lmdbs": [
+    {
+      "n_records": 640,
+      "path": "shard-00000/train.lmdb",
+      "sha256": "391b1af3191a16274aed5d75978ec97ffd23cd87aa21f60a41fd36cb48db5d09",
+      "split": "train"
+    },
+    {
+      "n_records": 33,
+      "path": "shard-00000/valid.lmdb",
+      "sha256": "276942ed5eb3013cbd4c862797a64a57761827564d7c31b99df2dda4afb97b4d",
+      "split": "valid"
+    }
+  ],
+  "max_heavy_atoms": 256,
+  "max_try": 15,
+  "min_3d": 1,
+  "min_distinct_3d": 1,
+  "n_3d": 10,
+  "n_input_rows": 801,
+  "n_skipped": 128,
+  "n_written": 673,
+  "num_shards": 16,
+  "real_dict_sha256": "94135cb9a9198f988de684cb61e2c372882a3bd59b8320effbae704c38057127",
+  "shard_id": 0,
+  "skip_reasons": {
+    "ValueError:insufficient_real_3d: n_success=0 n_distinct=0": 128
+  },
+  "smoke": false,
+  "source_prepared_sha256": "f54d766e7e4fc29196aa6e317e780d169a7d48c52b4a8abd7c655f9bcfbfa6e3",
+  "store_2d": false
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00001/receipt.json ---
+{
+  "counts_by_split": {
+    "train": 642,
+    "valid": 38
+  },
+  "geometry": {
+    "n_2d_fallback_slots": 413,
+    "n_distinct_3d_total": 5762,
+    "n_real_3d_slots": 6387
+  },
+  "geometry_policy": "lumi-smi2coords-pretrain-v1 (ETKDGv3 fast-then-retry, MMFF, D1-D6)",
+  "lmdbs": [
+    {
+      "n_records": 642,
+      "path": "shard-00001/train.lmdb",
+      "sha256": "76055883fe0a4cbb02a205325679ae5b15938be7e31069694e60fadcd7546042",
+      "split": "train"
+    },
+    {
+      "n_records": 38,
+      "path": "shard-00001/valid.lmdb",
+      "sha256": "f4d9336433e83115b680092c4f1746b7e7cd565a8619bd8b5210d4e8eb85fae8",
+      "split": "valid"
+    }
+  ],
+  "max_heavy_atoms": 256,
+  "max_try": 15,
+  "min_3d": 1,
+  "min_distinct_3d": 1,
+  "n_3d": 10,
+  "n_input_rows": 785,
+  "n_skipped": 105,
+  "n_written": 680,
+  "num_shards": 16,
+  "real_dict_sha256": "94135cb9a9198f988de684cb61e2c372882a3bd59b8320effbae704c38057127",
+  "shard_id": 1,
+  "skip_reasons": {
+    "ValueError:insufficient_real_3d: n_success=0 n_distinct=0": 105
+  },
+  "smoke": false,
+  "source_prepared_sha256": "f54d766e7e4fc29196aa6e317e780d169a7d48c52b4a8abd7c655f9bcfbfa6e3",
+  "store_2d": false
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00002/receipt.json ---
+{
+  "counts_by_split": {
+    "train": 653,
+    "valid": 28
+  },
+  "geometry": {
+    "n_2d_fallback_slots": 379,
+    "n_distinct_3d_total": 5808,
+    "n_real_3d_slots": 6431
+  },
+  "geometry_policy": "lumi-smi2coords-pretrain-v1 (ETKDGv3 fast-then-retry, MMFF, D1-D6)",
+  "lmdbs": [
+    {
+      "n_records": 653,
+      "path": "shard-00002/train.lmdb",
+      "sha256": "c983307e835119a1b522a3916671c4dc129ec0e681d8261ccf380d5ebfa3d205",
+      "split": "train"
+    },
+    {
+      "n_records": 28,
+      "path": "shard-00002/valid.lmdb",
+      "sha256": "526043b8964f832d00a3bd14e417a1b22d75806c10863bdb98776e6cc79b7b07",
+      "split": "valid"
+    }
+  ],
+  "max_heavy_atoms": 256,
+  "max_try": 15,
+  "min_3d": 1,
+  "min_distinct_3d": 1,
+  "n_3d": 10,
+  "n_input_rows": 818,
+  "n_skipped": 137,
+  "n_written": 681,
+  "num_shards": 16,
+  "real_dict_sha256": "94135cb9a9198f988de684cb61e2c372882a3bd59b8320effbae704c38057127",
+  "shard_id": 2,
+  "skip_reasons": {
+    "ValueError:insufficient_real_3d: n_success=0 n_distinct=0": 137
+  },
+  "smoke": false,
+  "source_prepared_sha256": "f54d766e7e4fc29196aa6e317e780d169a7d48c52b4a8abd7c655f9bcfbfa6e3",
+  "store_2d": false
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00003/receipt.json ---
+{
+  "counts_by_split": {
+    "train": 670,
+    "valid": 39
+  },
+  "geometry": {
+    "n_2d_fallback_slots": 294,
+    "n_distinct_3d_total": 6136,
+    "n_real_3d_slots": 6796
+  },
+  "geometry_policy": "lumi-smi2coords-pretrain-v1 (ETKDGv3 fast-then-retry, MMFF, D1-D6)",
+  "lmdbs": [
+    {
+      "n_records": 670,
+      "path": "shard-00003/train.lmdb",
+      "sha256": "0b34f4436209ad3cd46e0f3e55e800f1dc92bccd4ff38f70da40f50ceb52b4de",
+      "split": "train"
+    },
+    {
+      "n_records": 39,
+      "path": "shard-00003/valid.lmdb",
+      "sha256": "0fdbcea698cf96c033d57b6c9c3fd2e386ce7ee8fdd5b35c005375a2db6baa2a",
+      "split": "valid"
+    }
+  ],
+  "max_heavy_atoms": 256,
+  "max_try": 15,
+  "min_3d": 1,
+  "min_distinct_3d": 1,
+  "n_3d": 10,
+  "n_input_rows": 844,
+  "n_skipped": 135,
+  "n_written": 709,
+  "num_shards": 16,
+  "real_dict_sha256": "94135cb9a9198f988de684cb61e2c372882a3bd59b8320effbae704c38057127",
+  "shard_id": 3,
+  "skip_reasons": {
+    "ValueError:insufficient_real_3d: n_success=0 n_distinct=0": 135
+  },
+  "smoke": false,
+  "source_prepared_sha256": "f54d766e7e4fc29196aa6e317e780d169a7d48c52b4a8abd7c655f9bcfbfa6e3",
+  "store_2d": false
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00004/receipt.json ---
+{
+  "counts_by_split": {
+    "train": 697,
+    "valid": 30
+  },
+  "geometry": {
+    "n_2d_fallback_slots": 425,
+    "n_distinct_3d_total": 6179,
+    "n_real_3d_slots": 6845
+  },
+  "geometry_policy": "lumi-smi2coords-pretrain-v1 (ETKDGv3 fast-then-retry, MMFF, D1-D6)",
+  "lmdbs": [
+    {
+      "n_records": 697,
+      "path": "shard-00004/train.lmdb",
+      "sha256": "620d57634a9898ba8696c50a7a03619ffd5b0ea5a0b23bd7a67bdcbdc6b1b2b4",
+      "split": "train"
+    },
+    {
+      "n_records": 30,
+      "path": "shard-00004/valid.lmdb",
+      "sha256": "da4ec56495cef66e0233e0a27ab8218143ca9a97fd9af5bac1f46f95f73b7122",
+      "split": "valid"
+    }
+  ],
+  "max_heavy_atoms": 256,
+  "max_try": 15,
+  "min_3d": 1,
+  "min_distinct_3d": 1,
+  "n_3d": 10,
+  "n_input_rows": 869,
+  "n_skipped": 142,
+  "n_written": 727,
+  "num_shards": 16,
+  "real_dict_sha256": "94135cb9a9198f988de684cb61e2c372882a3bd59b8320effbae704c38057127",
+  "shard_id": 4,
+  "skip_reasons": {
+    "ValueError:insufficient_real_3d: n_success=0 n_distinct=0": 142
+  },
+  "smoke": false,
+  "source_prepared_sha256": "f54d766e7e4fc29196aa6e317e780d169a7d48c52b4a8abd7c655f9bcfbfa6e3",
+  "store_2d": false
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00005/receipt.json ---
+{
+  "counts_by_split": {
+    "train": 617,
+    "valid": 44
+  },
+  "geometry": {
+    "n_2d_fallback_slots": 330,
+    "n_distinct_3d_total": 5672,
+    "n_real_3d_slots": 6280
+  },
+  "geometry_policy": "lumi-smi2coords-pretrain-v1 (ETKDGv3 fast-then-retry, MMFF, D1-D6)",
+  "lmdbs": [
+    {
+      "n_records": 617,
+      "path": "shard-00005/train.lmdb",
+      "sha256": "6432c928bea165f3f0442f67185f6c740c5f554da7fa663069ac71f3b8252c18",
+      "split": "train"
+    },
+    {
+      "n_records": 44,
+      "path": "shard-00005/valid.lmdb",
+      "sha256": "e51143a9d409fa9c7fea35746c8dd82a6f8e71d31219d711b55ac8500e66d2aa",
+      "split": "valid"
+    }
+  ],
+  "max_heavy_atoms": 256,
+  "max_try": 15,
+  "min_3d": 1,
+  "min_distinct_3d": 1,
+  "n_3d": 10,
+  "n_input_rows": 800,
+  "n_skipped": 139,
+  "n_written": 661,
+  "num_shards": 16,
+  "real_dict_sha256": "94135cb9a9198f988de684cb61e2c372882a3bd59b8320effbae704c38057127",
+  "shard_id": 5,
+  "skip_reasons": {
+    "ValueError:insufficient_real_3d: n_success=0 n_distinct=0": 139
+  },
+  "smoke": false,
+  "source_prepared_sha256": "f54d766e7e4fc29196aa6e317e780d169a7d48c52b4a8abd7c655f9bcfbfa6e3",
+  "store_2d": false
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00006/receipt.json ---
+{
+  "counts_by_split": {
+    "train": 666,
+    "valid": 33
+  },
+  "geometry": {
+    "n_2d_fallback_slots": 305,
+    "n_distinct_3d_total": 6037,
+    "n_real_3d_slots": 6685
+  },
+  "geometry_policy": "lumi-smi2coords-pretrain-v1 (ETKDGv3 fast-then-retry, MMFF, D1-D6)",
+  "lmdbs": [
+    {
+      "n_records": 666,
+      "path": "shard-00006/train.lmdb",
+      "sha256": "9ba1096aabc0f5401f4ea40e3d0674d87f2d5484f7841644c40364a7b765891f",
+      "split": "train"
+    },
+    {
+      "n_records": 33,
+      "path": "shard-00006/valid.lmdb",
+      "sha256": "3b5918a2ba53d86f112037e83aeddeeb46fad15fbf217601f5d7467d64461571",
+      "split": "valid"
+    }
+  ],
+  "max_heavy_atoms": 256,
+  "max_try": 15,
+  "min_3d": 1,
+  "min_distinct_3d": 1,
+  "n_3d": 10,
+  "n_input_rows": 796,
+  "n_skipped": 97,
+  "n_written": 699,
+  "num_shards": 16,
+  "real_dict_sha256": "94135cb9a9198f988de684cb61e2c372882a3bd59b8320effbae704c38057127",
+  "shard_id": 6,
+  "skip_reasons": {
+    "ValueError:insufficient_real_3d: n_success=0 n_distinct=0": 97
+  },
+  "smoke": false,
+  "source_prepared_sha256": "f54d766e7e4fc29196aa6e317e780d169a7d48c52b4a8abd7c655f9bcfbfa6e3",
+  "store_2d": false
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00007/receipt.json ---
+{
+  "counts_by_split": {
+    "train": 664,
+    "valid": 36
+  },
+  "geometry": {
+    "n_2d_fallback_slots": 329,
+    "n_distinct_3d_total": 6020,
+    "n_real_3d_slots": 6671
+  },
+  "geometry_policy": "lumi-smi2coords-pretrain-v1 (ETKDGv3 fast-then-retry, MMFF, D1-D6)",
+  "lmdbs": [
+    {
+      "n_records": 664,
+      "path": "shard-00007/train.lmdb",
+      "sha256": "bbf80ade32ebd914a7f5c724c49ae83c809a9002142c7f98b1d2e67c5335aa2c",
+      "split": "train"
+    },
+    {
+      "n_records": 36,
+      "path": "shard-00007/valid.lmdb",
+      "sha256": "e39b801235fb796b889f73a14bf166829185e2e6541eb6f47668efe1f9c57807",
+      "split": "valid"
+    }
+  ],
+  "max_heavy_atoms": 256,
+  "max_try": 15,
+  "min_3d": 1,
+  "min_distinct_3d": 1,
+  "n_3d": 10,
+  "n_input_rows": 827,
+  "n_skipped": 127,
+  "n_written": 700,
+  "num_shards": 16,
+  "real_dict_sha256": "94135cb9a9198f988de684cb61e2c372882a3bd59b8320effbae704c38057127",
+  "shard_id": 7,
+  "skip_reasons": {
+    "ValueError:insufficient_real_3d: n_success=0 n_distinct=0": 127
+  },
+  "smoke": false,
+  "source_prepared_sha256": "f54d766e7e4fc29196aa6e317e780d169a7d48c52b4a8abd7c655f9bcfbfa6e3",
+  "store_2d": false
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00008/receipt.json ---
+{
+  "counts_by_split": {
+    "train": 631,
+    "valid": 42
+  },
+  "geometry": {
+    "n_2d_fallback_slots": 386,
+    "n_distinct_3d_total": 5722,
+    "n_real_3d_slots": 6344
+  },
+  "geometry_policy": "lumi-smi2coords-pretrain-v1 (ETKDGv3 fast-then-retry, MMFF, D1-D6)",
+  "lmdbs": [
+    {
+      "n_records": 631,
+      "path": "shard-00008/train.lmdb",
+      "sha256": "196882021fb26ea27dc5e6566486e1cf864d5636b71b52d70d5dc19473839fde",
+      "split": "train"
+    },
+    {
+      "n_records": 42,
+      "path": "shard-00008/valid.lmdb",
+      "sha256": "603eb23570286c5113ec8ad547b9a38aa5693a67546f057ecb75d4c74362a813",
+      "split": "valid"
+    }
+  ],
+  "max_heavy_atoms": 256,
+  "max_try": 15,
+  "min_3d": 1,
+  "min_distinct_3d": 1,
+  "n_3d": 10,
+  "n_input_rows": 778,
+  "n_skipped": 105,
+  "n_written": 673,
+  "num_shards": 16,
+  "real_dict_sha256": "94135cb9a9198f988de684cb61e2c372882a3bd59b8320effbae704c38057127",
+  "shard_id": 8,
+  "skip_reasons": {
+    "ValueError:insufficient_real_3d: n_success=0 n_distinct=0": 105
+  },
+  "smoke": false,
+  "source_prepared_sha256": "f54d766e7e4fc29196aa6e317e780d169a7d48c52b4a8abd7c655f9bcfbfa6e3",
+  "store_2d": false
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00009/receipt.json ---
+{
+  "counts_by_split": {
+    "train": 633,
+    "valid": 27
+  },
+  "geometry": {
+    "n_2d_fallback_slots": 322,
+    "n_distinct_3d_total": 5674,
+    "n_real_3d_slots": 6278
+  },
+  "geometry_policy": "lumi-smi2coords-pretrain-v1 (ETKDGv3 fast-then-retry, MMFF, D1-D6)",
+  "lmdbs": [
+    {
+      "n_records": 633,
+      "path": "shard-00009/train.lmdb",
+      "sha256": "a33d9e71c2c5899e43d72b65426d44918004639999c3e4a2e70a3ef1631d690e",
+      "split": "train"
+    },
+    {
+      "n_records": 27,
+      "path": "shard-00009/valid.lmdb",
+      "sha256": "cf4cdbd3767f7fcfaf138629e8be3f2c05ef1ef0627a3c3ffbee28b8dce6575c",
+      "split": "valid"
+    }
+  ],
+  "max_heavy_atoms": 256,
+  "max_try": 15,
+  "min_3d": 1,
+  "min_distinct_3d": 1,
+  "n_3d": 10,
+  "n_input_rows": 782,
+  "n_skipped": 122,
+  "n_written": 660,
+  "num_shards": 16,
+  "real_dict_sha256": "94135cb9a9198f988de684cb61e2c372882a3bd59b8320effbae704c38057127",
+  "shard_id": 9,
+  "skip_reasons": {
+    "ValueError:insufficient_real_3d: n_success=0 n_distinct=0": 122
+  },
+  "smoke": false,
+  "source_prepared_sha256": "f54d766e7e4fc29196aa6e317e780d169a7d48c52b4a8abd7c655f9bcfbfa6e3",
+  "store_2d": false
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00010/receipt.json ---
+{
+  "counts_by_split": {
+    "train": 656,
+    "valid": 30
+  },
+  "geometry": {
+    "n_2d_fallback_slots": 302,
+    "n_distinct_3d_total": 5914,
+    "n_real_3d_slots": 6558
+  },
+  "geometry_policy": "lumi-smi2coords-pretrain-v1 (ETKDGv3 fast-then-retry, MMFF, D1-D6)",
+  "lmdbs": [
+    {
+      "n_records": 656,
+      "path": "shard-00010/train.lmdb",
+      "sha256": "840aadf5b0382449c64916c9cab7c1c49db26689f92b96f6c0a2e4d553a4c0fa",
+      "split": "train"
+    },
+    {
+      "n_records": 30,
+      "path": "shard-00010/valid.lmdb",
+      "sha256": "9eb9f1e232353c7671c55f5c7266d1bd4ca38432891f6d51bff0b74c7f329fa3",
+      "split": "valid"
+    }
+  ],
+  "max_heavy_atoms": 256,
+  "max_try": 15,
+  "min_3d": 1,
+  "min_distinct_3d": 1,
+  "n_3d": 10,
+  "n_input_rows": 811,
+  "n_skipped": 125,
+  "n_written": 686,
+  "num_shards": 16,
+  "real_dict_sha256": "94135cb9a9198f988de684cb61e2c372882a3bd59b8320effbae704c38057127",
+  "shard_id": 10,
+  "skip_reasons": {
+    "ValueError:insufficient_real_3d: n_success=0 n_distinct=0": 125
+  },
+  "smoke": false,
+  "source_prepared_sha256": "f54d766e7e4fc29196aa6e317e780d169a7d48c52b4a8abd7c655f9bcfbfa6e3",
+  "store_2d": false
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00011/receipt.json ---
+{
+  "counts_by_split": {
+    "train": 621,
+    "valid": 28
+  },
+  "geometry": {
+    "n_2d_fallback_slots": 284,
+    "n_distinct_3d_total": 5596,
+    "n_real_3d_slots": 6206
+  },
+  "geometry_policy": "lumi-smi2coords-pretrain-v1 (ETKDGv3 fast-then-retry, MMFF, D1-D6)",
+  "lmdbs": [
+    {
+      "n_records": 621,
+      "path": "shard-00011/train.lmdb",
+      "sha256": "90ca4d34bc3a7ea6d4916e5e8c15c6a7bbab652e5ef3c8a1959666300c84ddee",
+      "split": "train"
+    },
+    {
+      "n_records": 28,
+      "path": "shard-00011/valid.lmdb",
+      "sha256": "f44fda0379ae63592fb7c60d6da046f52d1fa340351e672c14c5814a6f3a6811",
+      "split": "valid"
+    }
+  ],
+  "max_heavy_atoms": 256,
+  "max_try": 15,
+  "min_3d": 1,
+  "min_distinct_3d": 1,
+  "n_3d": 10,
+  "n_input_rows": 759,
+  "n_skipped": 110,
+  "n_written": 649,
+  "num_shards": 16,
+  "real_dict_sha256": "94135cb9a9198f988de684cb61e2c372882a3bd59b8320effbae704c38057127",
+  "shard_id": 11,
+  "skip_reasons": {
+    "ValueError:insufficient_real_3d: n_success=0 n_distinct=0": 110
+  },
+  "smoke": false,
+  "source_prepared_sha256": "f54d766e7e4fc29196aa6e317e780d169a7d48c52b4a8abd7c655f9bcfbfa6e3",
+  "store_2d": false
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00012/receipt.json ---
+{
+  "counts_by_split": {
+    "train": 604,
+    "valid": 28
+  },
+  "geometry": {
+    "n_2d_fallback_slots": 271,
+    "n_distinct_3d_total": 5465,
+    "n_real_3d_slots": 6049
+  },
+  "geometry_policy": "lumi-smi2coords-pretrain-v1 (ETKDGv3 fast-then-retry, MMFF, D1-D6)",
+  "lmdbs": [
+    {
+      "n_records": 604,
+      "path": "shard-00012/train.lmdb",
+      "sha256": "ad9a80c6f79005a44566d833a91b5223a47950c73444ef9bd79a222f7487e63b",
+      "split": "train"
+    },
+    {
+      "n_records": 28,
+      "path": "shard-00012/valid.lmdb",
+      "sha256": "e367a4b921567171973c635047e82c45c28c30e6c508b3d2510efc7bbb9426ef",
+      "split": "valid"
+    }
+  ],
+  "max_heavy_atoms": 256,
+  "max_try": 15,
+  "min_3d": 1,
+  "min_distinct_3d": 1,
+  "n_3d": 10,
+  "n_input_rows": 776,
+  "n_skipped": 144,
+  "n_written": 632,
+  "num_shards": 16,
+  "real_dict_sha256": "94135cb9a9198f988de684cb61e2c372882a3bd59b8320effbae704c38057127",
+  "shard_id": 12,
+  "skip_reasons": {
+    "ValueError:insufficient_real_3d: n_success=0 n_distinct=0": 144
+  },
+  "smoke": false,
+  "source_prepared_sha256": "f54d766e7e4fc29196aa6e317e780d169a7d48c52b4a8abd7c655f9bcfbfa6e3",
+  "store_2d": false
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00013/receipt.json ---
+{
+  "counts_by_split": {
+    "train": 603,
+    "valid": 35
+  },
+  "geometry": {
+    "n_2d_fallback_slots": 249,
+    "n_distinct_3d_total": 5523,
+    "n_real_3d_slots": 6131
+  },
+  "geometry_policy": "lumi-smi2coords-pretrain-v1 (ETKDGv3 fast-then-retry, MMFF, D1-D6)",
+  "lmdbs": [
+    {
+      "n_records": 603,
+      "path": "shard-00013/train.lmdb",
+      "sha256": "9a7137e86b0904206f16494122bf7454c91a7cf30175ad1e404673db25d37b9b",
+      "split": "train"
+    },
+    {
+      "n_records": 35,
+      "path": "shard-00013/valid.lmdb",
+      "sha256": "c8d47bcbfab239deff57a5c78cebcbd4424fd96915b5597ed88b5aaa47780fc2",
+      "split": "valid"
+    }
+  ],
+  "max_heavy_atoms": 256,
+  "max_try": 15,
+  "min_3d": 1,
+  "min_distinct_3d": 1,
+  "n_3d": 10,
+  "n_input_rows": 767,
+  "n_skipped": 129,
+  "n_written": 638,
+  "num_shards": 16,
+  "real_dict_sha256": "94135cb9a9198f988de684cb61e2c372882a3bd59b8320effbae704c38057127",
+  "shard_id": 13,
+  "skip_reasons": {
+    "ValueError:insufficient_real_3d: n_success=0 n_distinct=0": 129
+  },
+  "smoke": false,
+  "source_prepared_sha256": "f54d766e7e4fc29196aa6e317e780d169a7d48c52b4a8abd7c655f9bcfbfa6e3",
+  "store_2d": false
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00014/receipt.json ---
+{
+  "counts_by_split": {
+    "train": 619,
+    "valid": 28
+  },
+  "geometry": {
+    "n_2d_fallback_slots": 308,
+    "n_distinct_3d_total": 5565,
+    "n_real_3d_slots": 6162
+  },
+  "geometry_policy": "lumi-smi2coords-pretrain-v1 (ETKDGv3 fast-then-retry, MMFF, D1-D6)",
+  "lmdbs": [
+    {
+      "n_records": 619,
+      "path": "shard-00014/train.lmdb",
+      "sha256": "14d0e3746de0de40bd592927bafe2d809c36e3620e505b2a82565b1ad61bee62",
+      "split": "train"
+    },
+    {
+      "n_records": 28,
+      "path": "shard-00014/valid.lmdb",
+      "sha256": "91fc3cef2222f80088168b2f4ca53d3a32827c313d91b3b9787eaa91ff8f6dd2",
+      "split": "valid"
+    }
+  ],
+  "max_heavy_atoms": 256,
+  "max_try": 15,
+  "min_3d": 1,
+  "min_distinct_3d": 1,
+  "n_3d": 10,
+  "n_input_rows": 766,
+  "n_skipped": 119,
+  "n_written": 647,
+  "num_shards": 16,
+  "real_dict_sha256": "94135cb9a9198f988de684cb61e2c372882a3bd59b8320effbae704c38057127",
+  "shard_id": 14,
+  "skip_reasons": {
+    "ValueError:insufficient_real_3d: n_success=0 n_distinct=0": 119
+  },
+  "smoke": false,
+  "source_prepared_sha256": "f54d766e7e4fc29196aa6e317e780d169a7d48c52b4a8abd7c655f9bcfbfa6e3",
+  "store_2d": false
+}
+
+--- /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/shard-00015/receipt.json ---
+{
+  "counts_by_split": {
+    "train": 695,
+    "valid": 34
+  },
+  "geometry": {
+    "n_2d_fallback_slots": 299,
+    "n_distinct_3d_total": 6305,
+    "n_real_3d_slots": 6991
+  },
+  "geometry_policy": "lumi-smi2coords-pretrain-v1 (ETKDGv3 fast-then-retry, MMFF, D1-D6)",
+  "lmdbs": [
+    {
+      "n_records": 695,
+      "path": "shard-00015/train.lmdb",
+      "sha256": "e2260c0b6d4b39c87823d95f8465ec9ce504953ca8dae860a92e476ebfde977c",
+      "split": "train"
+    },
+    {
+      "n_records": 34,
+      "path": "shard-00015/valid.lmdb",
+      "sha256": "064d14aeb08c4d40c5d621a612731a9b9d450b13c9421e7f7f751c87b25fe23d",
+      "split": "valid"
+    }
+  ],
+  "max_heavy_atoms": 256,
+  "max_try": 15,
+  "min_3d": 1,
+  "min_distinct_3d": 1,
+  "n_3d": 10,
+  "n_input_rows": 851,
+  "n_skipped": 122,
+  "n_written": 729,
+  "num_shards": 16,
+  "real_dict_sha256": "94135cb9a9198f988de684cb61e2c372882a3bd59b8320effbae704c38057127",
+  "shard_id": 15,
+  "skip_reasons": {
+    "ValueError:insufficient_real_3d: n_success=0 n_distinct=0": 122
+  },
+  "smoke": false,
+  "source_prepared_sha256": "f54d766e7e4fc29196aa6e317e780d169a7d48c52b4a8abd7c655f9bcfbfa6e3",
+  "store_2d": false
+}
+
+========== Full LNPDB per-record audit (CPU, readonly, no conformer generation) ==========
+Prepared identities: 12830 duplicate rows: 0
+train shard-00000/train.lmdb {'lmdb_records': 640, 'csv_records': 640, 'real_3d_slots': 6076, 'fallback_2d_slots': 324, 'lmdb_sha_match': 1} 3d_histogram {1: 8, 2: 13, 3: 7, 4: 4, 5: 6, 6: 5, 7: 4, 8: 4, 9: 5, 10: 584}
+train shard-00001/train.lmdb {'lmdb_records': 642, 'csv_records': 642, 'real_3d_slots': 6007, 'fallback_2d_slots': 413, 'lmdb_sha_match': 1} 3d_histogram {1: 17, 2: 5, 3: 12, 4: 6, 5: 5, 6: 8, 7: 4, 8: 13, 9: 5, 10: 567}
+train shard-00002/train.lmdb {'lmdb_records': 653, 'csv_records': 653, 'real_3d_slots': 6168, 'fallback_2d_slots': 362, 'lmdb_sha_match': 1} 3d_histogram {1: 16, 2: 8, 3: 3, 4: 3, 5: 5, 6: 10, 7: 10, 8: 8, 9: 4, 10: 586}
+train shard-00003/train.lmdb {'lmdb_records': 670, 'csv_records': 670, 'real_3d_slots': 6427, 'fallback_2d_slots': 273, 'lmdb_sha_match': 1} 3d_histogram {1: 7, 2: 8, 3: 3, 4: 6, 5: 2, 6: 9, 7: 7, 8: 6, 9: 10, 10: 612}
+train shard-00004/train.lmdb {'lmdb_records': 697, 'csv_records': 697, 'real_3d_slots': 6576, 'fallback_2d_slots': 394, 'lmdb_sha_match': 1} 3d_histogram {1: 13, 2: 8, 3: 12, 4: 3, 5: 11, 6: 7, 7: 3, 8: 7, 9: 5, 10: 628}
+train shard-00005/train.lmdb {'lmdb_records': 617, 'csv_records': 617, 'real_3d_slots': 5866, 'fallback_2d_slots': 304, 'lmdb_sha_match': 1} 3d_histogram {1: 11, 2: 5, 3: 6, 4: 9, 5: 2, 6: 9, 7: 2, 8: 6, 9: 5, 10: 562}
+train shard-00006/train.lmdb {'lmdb_records': 666, 'csv_records': 666, 'real_3d_slots': 6356, 'fallback_2d_slots': 304, 'lmdb_sha_match': 1} 3d_histogram {1: 10, 2: 8, 3: 6, 4: 5, 5: 8, 6: 4, 7: 4, 8: 3, 9: 4, 10: 614}
+train shard-00007/train.lmdb {'lmdb_records': 664, 'csv_records': 664, 'real_3d_slots': 6326, 'fallback_2d_slots': 314, 'lmdb_sha_match': 1} 3d_histogram {1: 8, 2: 10, 3: 6, 4: 3, 5: 5, 6: 10, 7: 6, 8: 7, 9: 5, 10: 604}
+train shard-00008/train.lmdb {'lmdb_records': 631, 'csv_records': 631, 'real_3d_slots': 5945, 'fallback_2d_slots': 365, 'lmdb_sha_match': 1} 3d_histogram {1: 16, 2: 7, 3: 4, 4: 10, 5: 5, 6: 5, 7: 7, 8: 3, 9: 5, 10: 569}
+train shard-00009/train.lmdb {'lmdb_records': 633, 'csv_records': 633, 'real_3d_slots': 6023, 'fallback_2d_slots': 307, 'lmdb_sha_match': 1} 3d_histogram {1: 18, 2: 4, 3: 4, 4: 7, 5: 2, 6: 5, 7: 2, 8: 1, 9: 5, 10: 585}
+train shard-00010/train.lmdb {'lmdb_records': 656, 'csv_records': 656, 'real_3d_slots': 6269, 'fallback_2d_slots': 291, 'lmdb_sha_match': 1} 3d_histogram {1: 14, 2: 3, 3: 7, 4: 7, 5: 3, 6: 4, 7: 3, 8: 4, 9: 2, 10: 609}
+train shard-00011/train.lmdb {'lmdb_records': 621, 'csv_records': 621, 'real_3d_slots': 5950, 'fallback_2d_slots': 260, 'lmdb_sha_match': 1} 3d_histogram {1: 13, 2: 4, 3: 4, 4: 4, 5: 7, 6: 1, 7: 3, 8: 3, 9: 5, 10: 577}
+train shard-00012/train.lmdb {'lmdb_records': 604, 'csv_records': 604, 'real_3d_slots': 5778, 'fallback_2d_slots': 262, 'lmdb_sha_match': 1} 3d_histogram {1: 12, 2: 3, 3: 4, 4: 7, 5: 6, 6: 5, 7: 1, 8: 2, 9: 3, 10: 561}
+train shard-00013/train.lmdb {'lmdb_records': 603, 'csv_records': 603, 'real_3d_slots': 5815, 'fallback_2d_slots': 215, 'lmdb_sha_match': 1} 3d_histogram {1: 9, 2: 6, 3: 4, 5: 6, 6: 5, 7: 1, 8: 1, 9: 3, 10: 568}
+train shard-00014/train.lmdb {'lmdb_records': 619, 'csv_records': 619, 'real_3d_slots': 5885, 'fallback_2d_slots': 305, 'lmdb_sha_match': 1} 3d_histogram {1: 14, 2: 3, 3: 7, 4: 6, 5: 5, 6: 4, 7: 5, 8: 4, 9: 6, 10: 565}
+train shard-00015/train.lmdb {'lmdb_records': 695, 'csv_records': 695, 'real_3d_slots': 6673, 'fallback_2d_slots': 277, 'lmdb_sha_match': 1} 3d_histogram {1: 7, 2: 5, 3: 8, 4: 6, 5: 9, 6: 5, 7: 3, 8: 3, 9: 2, 10: 647}
+valid shard-00000/valid.lmdb {'lmdb_records': 33, 'csv_records': 33, 'real_3d_slots': 299, 'fallback_2d_slots': 31, 'lmdb_sha_match': 1} 3d_histogram {1: 1, 2: 1, 4: 1, 5: 1, 7: 1, 10: 28}
+valid shard-00001/valid.lmdb {'lmdb_records': 38, 'csv_records': 38, 'real_3d_slots': 380, 'fallback_2d_slots': 0, 'lmdb_sha_match': 1} 3d_histogram {10: 38}
+valid shard-00002/valid.lmdb {'lmdb_records': 28, 'csv_records': 28, 'real_3d_slots': 263, 'fallback_2d_slots': 17, 'lmdb_sha_match': 1} 3d_histogram {1: 1, 5: 1, 7: 1, 10: 25}
+valid shard-00003/valid.lmdb {'lmdb_records': 39, 'csv_records': 39, 'real_3d_slots': 369, 'fallback_2d_slots': 21, 'lmdb_sha_match': 1} 3d_histogram {1: 1, 4: 1, 5: 1, 9: 1, 10: 35}
+valid shard-00004/valid.lmdb {'lmdb_records': 30, 'csv_records': 30, 'real_3d_slots': 269, 'fallback_2d_slots': 31, 'lmdb_sha_match': 1} 3d_histogram {1: 2, 2: 1, 5: 1, 10: 26}
+valid shard-00005/valid.lmdb {'lmdb_records': 44, 'csv_records': 44, 'real_3d_slots': 414, 'fallback_2d_slots': 26, 'lmdb_sha_match': 1} 3d_histogram {1: 1, 5: 1, 6: 3, 10: 39}
+valid shard-00006/valid.lmdb {'lmdb_records': 33, 'csv_records': 33, 'real_3d_slots': 329, 'fallback_2d_slots': 1, 'lmdb_sha_match': 1} 3d_histogram {9: 1, 10: 32}
+valid shard-00007/valid.lmdb {'lmdb_records': 36, 'csv_records': 36, 'real_3d_slots': 345, 'fallback_2d_slots': 15, 'lmdb_sha_match': 1} 3d_histogram {2: 1, 6: 1, 7: 1, 10: 33}
+valid shard-00008/valid.lmdb {'lmdb_records': 42, 'csv_records': 42, 'real_3d_slots': 399, 'fallback_2d_slots': 21, 'lmdb_sha_match': 1} 3d_histogram {2: 1, 3: 1, 4: 1, 10: 39}
+valid shard-00009/valid.lmdb {'lmdb_records': 27, 'csv_records': 27, 'real_3d_slots': 255, 'fallback_2d_slots': 15, 'lmdb_sha_match': 1} 3d_histogram {1: 1, 5: 1, 9: 1, 10: 24}
+valid shard-00010/valid.lmdb {'lmdb_records': 30, 'csv_records': 30, 'real_3d_slots': 289, 'fallback_2d_slots': 11, 'lmdb_sha_match': 1} 3d_histogram {2: 1, 7: 1, 10: 28}
+valid shard-00011/valid.lmdb {'lmdb_records': 28, 'csv_records': 28, 'real_3d_slots': 256, 'fallback_2d_slots': 24, 'lmdb_sha_match': 1} 3d_histogram {1: 1, 2: 1, 3: 1, 10: 25}
+valid shard-00012/valid.lmdb {'lmdb_records': 28, 'csv_records': 28, 'real_3d_slots': 271, 'fallback_2d_slots': 9, 'lmdb_sha_match': 1} 3d_histogram {6: 1, 7: 1, 8: 1, 10: 25}
+valid shard-00013/valid.lmdb {'lmdb_records': 35, 'csv_records': 35, 'real_3d_slots': 316, 'fallback_2d_slots': 34, 'lmdb_sha_match': 1} 3d_histogram {1: 2, 2: 2, 10: 31}
+valid shard-00014/valid.lmdb {'lmdb_records': 28, 'csv_records': 28, 'real_3d_slots': 277, 'fallback_2d_slots': 3, 'lmdb_sha_match': 1} 3d_histogram {7: 1, 10: 27}
+valid shard-00015/valid.lmdb {'lmdb_records': 34, 'csv_records': 34, 'real_3d_slots': 318, 'fallback_2d_slots': 22, 'lmdb_sha_match': 1} 3d_histogram {2: 2, 6: 1, 8: 1, 10: 30}
+
+TOTAL train {'lmdb_records': 10311, 'csv_records': 10311, 'real_3d_slots': 98140, 'fallback_2d_slots': 4970, 'lmdb_sha_match': 16}
+unique identities 10311 unique stored SMILES 10311
+real 3D count histogram (from writer CSV) {1: 193, 2: 100, 3: 97, 4: 86, 5: 87, 6: 96, 7: 65, 8: 75, 9: 74, 10: 9438}
+
+TOTAL valid {'lmdb_records': 533, 'csv_records': 533, 'real_3d_slots': 5049, 'fallback_2d_slots': 281, 'lmdb_sha_match': 16}
+unique identities 533 unique stored SMILES 533
+real 3D count histogram (from writer CSV) {1: 10, 2: 10, 3: 2, 4: 3, 5: 6, 6: 6, 7: 6, 8: 2, 9: 3, 10: 485}
+TRAIN/VALID exact ID overlap: 0
+TRAIN/VALID exact stored SMILES overlap: 0
+Exception type counts: {}
+NOTE: checks writer-reported 3D counts and coordinate integrity; does not prove 3D generation provenance independently, publication holdout, reserved 1056 exclusion, General overlap, or new QC readiness.
+
+AUDIT_EXIT_CODE=0
+
+========== Available legacy data-preparation utilities ==========
+usage: prepare_3d_view.py [-h] --lmdb-dir LMDB_DIR --out-dir OUT_DIR [--lmdb-samples LMDB_SAMPLES] [--metadata-only]
+                          [--full-lmdb-sha]
+
+Prepare a NON-DESTRUCTIVE Ugi-4CR 3D slot index from completed Stage-04 LMDB shards.
+
+options:
+  -h, --help            show this help message and exit
+  --lmdb-dir LMDB_DIR
+  --out-dir OUT_DIR
+  --lmdb-samples LMDB_SAMPLES
+  --metadata-only       index build without LMDB record samples; NOT data-validated
+  --full-lmdb-sha       slow full SHA256 of every existing LMDB (~hundreds of GB)
+
+EXIT_CODE=0
+usage: check_lnpdb_readiness.py [-h] --splits SPLITS [--three-d-view THREE_D_VIEW] [--holdout-evidence HOLDOUT_EVIDENCE]
+                                [--priority2-summary PRIORITY2_SUMMARY] [--max-shards-probed MAX_SHARDS_PROBED]
+                                [--json-out JSON_OUT]
+
+CMRI_model Task 7: is the LNPDB source actually ready to train on?
+
+The Nov 18 audit (`validation/evidence/lnpdb/ugi_lnpdb_priority2_evidence/
+summary.json`) recorded status ANALYSIS_COMPLETE_INTEGRATION_NOT_STARTED with
+`full_3d_generation: NOT_RUN` and `production_loader_3source: NOT_TESTED`,
+while later HPC command notes show that generation and finalisation were
+attempted. Neither "missing" nor "complete" may be assumed. This tool reads
+the CURRENT receipts on disk and reports which readiness gates are met.
+
+It is READ-ONLY. It never regenerates data, never relaxes a QC limit and never
+writes into the LNPDB tree.
+
+GATES (every one must pass before arm B may be submitted)
+---------------------------------------------------------
+ G1  splits.json exists, is marked `complete`, is NOT marked `smoke`, and its
+     train/valid lists are disjoint and non-empty.
+ G2  every LMDB named by splits.json exists, is readable, uses contiguous
+     ASCII integer keys 0..N-1, and its record count matches the finalised
+     manifest.
+ G3  manifest.json and quality_report.json exist next to splits.json and the
+     sha256 recorded in splits.json (if any) matches the manifest on disk.
+ G4  a stage-05/06 readiness receipt exists (library_ready.json) and declares
+     the quality limits MET. A library with a failed QC stage gets no receipt;
+     this tool refuses to proceed on the warning alone.
+ G5  3D receipts: if a 3D-prefix view is configured it must validate against
+     this LMDB root, and every per-shard index must match the shard's record
+     count and sha256, with all counts in 1..10. A stored 2D fill-in slot is
+     NEVER accepted as a 3D conformer.
+ G6  a VERIFIED held-out manifest excluding those identities from training
+     (not the Nov 18 *proposal* CSV). The audit's own
+     `publication_holdout.holdout_is_proposal_only: true` means G6 was not met
+     at that time.
+ G7  the training identity count is reported, so the sampler's per-group
+     demand and per-identity exposure can be recomputed from the ACTUAL
+     post-QC number (see check_source_sampler.py).
+
+WHAT THIS TOOL DELIBERATELY DOES NOT CLAIM
+------------------------------------------
+It does not re-canonicalise SMILES, so it cannot by itself prove the absence
+of train/holdout contamination, overlap with the reserved 1,056-molecule
+experimental test set, overlap with general pretraining, or near-neighbour
+(as opposed to exact) duplication. It reports whether evidence for each of
+those exists and flags the rest as UNVERIFIED. Exact-match-only evidence is
+reported as such, never as "no overlap".
+
+    python pretrain/tools/check_lnpdb_readiness.py         --splits /project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full/splits.json         --three-d-view .../lnpdb_3d_view.json         --holdout-evidence .../lnpdb_verified_holdout.json
+
+options:
+  -h, --help            show this help message and exit
+  --splits SPLITS       LNPDB lmdb splits.json
+  --three-d-view THREE_D_VIEW
+                        validated 3D-prefix view index
+  --holdout-evidence HOLDOUT_EVIDENCE
+                        VERIFIED held-out manifest (not the Nov 18 proposal CSV)
+  --priority2-summary PRIORITY2_SUMMARY
+                        optional ugi_lnpdb_priority2_evidence/summary.json for context
+  --max-shards-probed MAX_SHARDS_PROBED
+  --json-out JSON_OUT   write the machine-readable result here
+
+EXIT_CODE=0
+
+========== END OF REPORT ==========
+Thu Dec  3 14:52:04 CST 2026

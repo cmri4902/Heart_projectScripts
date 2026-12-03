@@ -21,3 +21,81 @@ tail -n 30 \
 echo "===== CHECKPOINTS ====="
 
 ls -lh "$RUN"/checkpoint*.pt
+
+####
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining/model/pretrain
+
+python - <<'PY'
+from pathlib import Path
+from datetime import datetime
+import shutil
+import subprocess
+
+p = Path("scripts/heart_continual_arm_lib.sh")
+original = p.read_text()
+s = original
+
+view = Path(
+    "/project/yli4/ypan/audits/"
+    "ugi_3d_final_view/final_dataset_view.json"
+)
+
+assert view.is_file(), f"Missing 3D view: {view}"
+
+# Permanent default for both training arms
+anchor = '    CMRI_UGI_SPLITS="${CMRI_UGI_SPLITS:-$CMRI_UGI_SPLITS_DEFAULT}"'
+
+addition = (
+    '    CMRI_UGI_3D_VIEW="${CMRI_UGI_3D_VIEW:-'
+    + str(view) + '}"\n'
+    '    [ -r "$CMRI_UGI_3D_VIEW" ] || '
+    'cmri_die "Missing Ugi 3D view: $CMRI_UGI_3D_VIEW"'
+)
+
+if addition not in s:
+    assert s.count(anchor) == 1, "Unexpected launcher version"
+    s = s.replace(anchor, anchor + "\n" + addition, 1)
+
+# Make login-node preflight use the same 3D view
+old = '--lipid-splits "$CMRI_UGI_SPLITS" --sample 16'
+new = (
+    '--lipid-splits "$CMRI_UGI_SPLITS" '
+    '--lipid-3d-view "$CMRI_UGI_3D_VIEW" --sample 16'
+)
+
+if new not in s:
+    assert s.count(old) == 1, "Unexpected preflight version"
+    s = s.replace(old, new, 1)
+
+# Check syntax before saving
+subprocess.run(
+    ["bash", "-n"],
+    input=s,
+    text=True,
+    check=True
+)
+
+if s != original:
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    backup = p.with_name(p.name + ".bak_" + stamp)
+    shutil.copy2(p, backup)
+    p.write_text(s)
+    print("Backup:", backup)
+
+print("SUCCESS: Permanent Ugi 3D view configured.")
+print("Bash syntax: PASS")
+print("3D view:", view)
+PY
+
+####
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining/model/pretrain
+
+unset CMRI_LNPDB_SPLITS
+
+CMRI_CONFIRM_SUBMIT=1 \
+bash scripts/continual_virtual_only.sh --submit
+
+
+

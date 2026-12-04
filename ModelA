@@ -29,3 +29,27 @@ find "$ROOT" -type f \
     | head -n 100
 
 
+###
+
+ROOT=/project/yli4/ypan/lipid_library/lnpdb_heart
+
+{
+    echo "===== FINAL VERIFICATION ====="
+    cat "$ROOT/reports/finalize_verify_20261123_093756_summary.json"
+
+    echo "===== LMDB VERIFICATION ====="
+    cat "$ROOT/lmdb_full/verification.json"
+
+    echo "===== SAMPLE SHARD RECEIPT ====="
+    find "$ROOT/lmdb_full" -name receipt.json \
+        | sort | head -n 1 \
+        | xargs -r cat
+
+    echo "===== AVAILABLE FILES ====="
+    find "$ROOT" -maxdepth 3 -type f \
+        ! -name "*.lmdb" \
+        ! -name "*.mdb" \
+        | sort
+
+} 2>&1 | tee ~/LNPDB_failure_diagnosis.txt
+

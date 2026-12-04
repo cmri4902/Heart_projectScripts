@@ -1,0 +1,18 @@
+###
+
+
+RUN=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi
+
+echo "===== JOB STATUS ====="
+sacct -j 1016990 --format=JobID,State,Elapsed,Timelimit,ExitCode
+
+echo "===== LATEST TRAINING ====="
+tail -n 40 "$RUN/train-1016990.log"
+
+echo "===== CHECKPOINTS ====="
+ls -lht "$RUN"/checkpoint*.pt
+
+echo "===== DISK SPACE ====="
+df -h "$RUN"
+
+##

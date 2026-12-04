@@ -15,4 +15,17 @@ ls -lht "$RUN"/checkpoint*.pt
 echo "===== DISK SPACE ====="
 df -h "$RUN"
 
-##
+## check LNPDB fail 
+
+ROOT=/project/yli4/ypan/lipid_library/lnpdb_heart
+
+cat "$ROOT/prepared/preparation_report.json"
+
+find "$ROOT" -type f \
+    \( -iname "*fail*" \
+    -o -iname "*skip*" \
+    -o -iname "*reject*" \
+    -o -iname "*error*" \) \
+    | head -n 100
+
+

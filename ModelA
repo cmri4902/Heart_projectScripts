@@ -78,3 +78,20 @@ tail -n 50 "$LATEST"
 echo "===== DISK SPACE ====="
 df -h "$RUN"
 
+
+###
+
+RUN=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi
+
+tail -n 70 "$RUN/train-1016990.log"
+
+####
+
+CMRI_CONFIRM_SUBMIT=1 bash scripts/continual_virtual_only.sh --submit
+
+###
+
+squeue -u "$USER"
+
+
+

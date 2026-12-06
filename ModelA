@@ -53,3 +53,28 @@ ROOT=/project/yli4/ypan/lipid_library/lnpdb_heart
 
 } 2>&1 | tee ~/LNPDB_failure_diagnosis.txt
 
+##
+
+RUN=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi
+
+echo "===== ACTIVE JOBS ====="
+squeue -u "$USER"
+
+echo "===== RECENT JOB HISTORY ====="
+sacct -u "$USER" -S 2026-12-03 \
+    --format=JobID,JobName%35,State,Elapsed,ExitCode
+
+echo "===== CHECKPOINTS ====="
+ls -lht "$RUN"/checkpoint*.pt
+
+echo "===== TRAINING LOGS ====="
+ls -lht "$RUN"/train-*.log
+
+echo "===== LATEST TRAINING OUTPUT ====="
+LATEST=$(ls -t "$RUN"/train-*.log | head -n 1)
+echo "$LATEST"
+tail -n 50 "$LATEST"
+
+echo "===== DISK SPACE ====="
+df -h "$RUN"
+

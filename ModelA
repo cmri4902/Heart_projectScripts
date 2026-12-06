@@ -93,5 +93,9 @@ CMRI_CONFIRM_SUBMIT=1 bash scripts/continual_virtual_only.sh --submit
 
 squeue -u "$USER"
 
+tail -n 70 "$RUN/train-10211535.log"
+
+
+
 
 

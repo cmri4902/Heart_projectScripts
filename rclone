@@ -19,3 +19,13 @@ chmod +x ~/bin/rclone
 
 ~/bin/rclone config
 
+##
+
+exit
+
+ssh -L 53682:127.0.0.1:53682 ypan@cmri-vm-login.cmh.internal
+
+~/bin/rclone version
+
+~/bin/rclone config
+

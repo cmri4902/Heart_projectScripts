@@ -1,0 +1,10 @@
+####
+
+conda activate heart_gpu
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+python model/pretrain/lipid_library/HEART_LNPDB_selective_recovery.py prepare
+
+####
+

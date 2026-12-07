@@ -6,3 +6,6 @@ du -h -d 1 ~/Library/"Group Containers" 2>/dev/null | sort -hr | head -15
 
 du -h -d 2 ~/Library/"Group Containers"/UBF8T346G9.OneDriveStandaloneSuite 2>/dev/null | sort -hr | head -20
 
+du -sh ~/Library/"Group Containers"/UBF8T346G9.OneDriveStandaloneSuite
+
+du -sh ~/Library/"Group Containers"/UBF8T346G9.OneDriveStandaloneSuite

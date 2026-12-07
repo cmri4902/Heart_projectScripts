@@ -1,0 +1,21 @@
+##
+
+mkdir -p ~/bin
+
+cd ~/bin
+curl -fL -O https://downloads.rclone.org/rclone-current-linux-amd64.zip
+
+##
+
+unzip rclone-current-linux-amd64.zip
+
+cp rclone-*-linux-amd64/rclone ~/bin/
+
+chmod +x ~/bin/rclone
+
+##
+
+~/bin/rclone version
+
+~/bin/rclone config
+

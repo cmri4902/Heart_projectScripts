@@ -1,1 +1,3 @@
 du -sh ~/Desktop ~/Downloads ~/Library/CloudStorage ~/Library/Caches 2>/dev/null
+
+du -h -d 1 ~/Library 2>/dev/null | sort -hr | head -20

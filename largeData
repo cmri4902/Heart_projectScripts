@@ -9,3 +9,8 @@ du -h -d 2 ~/Library/"Group Containers"/UBF8T346G9.OneDriveStandaloneSuite 2>/de
 du -sh ~/Library/"Group Containers"/UBF8T346G9.OneDriveStandaloneSuite
 
 du -sh ~/Library/"Group Containers"/UBF8T346G9.OneDriveStandaloneSuite
+
+
+ls -ld ~/Desktop
+
+du -sh ~/Desktop/lumi_continual_pretrain_data_20261126

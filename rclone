@@ -29,7 +29,7 @@ ssh -L 53682:127.0.0.1:53682 ypan@cmri-vm-login.cmh.internal
 
 ~/bin/rclone config
 
-##
+## curl not allowed 
 
 curl -fL --max-time 60 -o dict_test.txt "$URL"
 
@@ -37,4 +37,14 @@ ls -lh
 file dict_test.txt
 
 cat dict_test.txt
+
+
+##
+
+ssh -L 53682:127.0.0.1:53682 ypan@cmri-vm-login.cmh.internal
+
+~/bin/rclone config
+
+http://127.0.0.1:53682/auth?...
+
 

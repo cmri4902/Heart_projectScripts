@@ -1,4 +1,4 @@
-####
+#### check requirement 
 
 conda activate heart_gpu
 
@@ -6,5 +6,15 @@ cd ~/heart_liver/model_train/heart-molecular-pretraining
 
 python model/pretrain/lipid_library/HEART_LNPDB_selective_recovery.py prepare
 
-####
+#### actual submit job 
 
+
+python model/pretrain/lipid_library/HEART_LNPDB_selective_recovery.py submit
+
+#### check submit 
+
+squeue -u $USER
+
+### after complete generate report from it 
+
+python model/pretrain/lipid_library/HEART_LNPDB_selective_recovery.py report

@@ -124,5 +124,13 @@ print("Total shards:", len(s["train"]) + len(s["valid"]))
 print("Split method:", s.get("split_method"))
 PY
 
+### implement splitting method 
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+grep -Rn --include='*.py' \
+  'stratified-random' model/
+
+
 
 

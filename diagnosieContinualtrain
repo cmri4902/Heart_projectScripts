@@ -1,0 +1,12 @@
+####
+
+conda activate heart_gpu
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+python validation/scripts/diagnose_model_a_contrastive.py \
+  --groups 8 \
+  --microbatch 8 \
+  --output /project/yli4/ypan/audits/model_a_contrastive_diagnostic
+
+  

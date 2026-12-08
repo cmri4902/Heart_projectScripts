@@ -90,4 +90,18 @@ git remote -v
 git branch -avv
 git rev-parse --show-toplevel
 
+##
+
+git remote add origin https://github.com/cmri4902/heart-molecular-pretraining.git
+
+##
+
+git remote -v
+
+##
+
+git commit -m "Initial HEART molecular pretraining source code"
+
+##
+git push -u origin main
 

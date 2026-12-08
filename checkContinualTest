@@ -107,5 +107,22 @@ sacct -j 1016990 \
     --format=JobID,State,Elapsed,Timelimit,ExitCode
 
 
+#### constrative loss were too high for validation set 
+
+python - <<'PY'
+import json
+from pathlib import Path
+
+p = Path("/project/yli4/ypan/audits/ugi_3d_final_view/final_dataset_view.json")
+root = Path(json.loads(p.read_text())["source_lmdb_dir"])
+s = json.loads((root / "splits.json").read_text())
+
+print("LMDB directory:", root)
+print("Training shards:", len(s["train"]))
+print("Validation shards:", len(s["valid"]))
+print("Total shards:", len(s["train"]) + len(s["valid"]))
+print("Split method:", s.get("split_method"))
+PY
+
 
 

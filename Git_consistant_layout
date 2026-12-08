@@ -65,8 +65,29 @@ EOF
 
 git status --short --untracked-files=all
 
-### only add necessary code 
-git add -n -- '*.py' '*.sh' '*.sbatch' '*.yaml' '*.yml'
+##
+git add -- \
+  '*.py' \
+  '*.sh' \
+  '*.sbatch' \
+  '*.yaml' \
+  '*.yml' \
+  'requirements*.txt' \
+  'LICENSE*' \
+  'THIRD_PARTY_NOTICES.md' \
+  bin/heart \
+  .gitignore
 
 ##
+git diff --cached --stat
+
+##
+git diff --cached --name-only | grep -E 'summary_figures/|\.(png|svg|jpg|jpeg|ipynb|csv|json|pt|lmdb)$'
+
+##
+
+git remote -v
+git branch -avv
+git rev-parse --show-toplevel
+
 

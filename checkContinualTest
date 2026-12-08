@@ -131,6 +131,10 @@ cd ~/heart_liver/model_train/heart-molecular-pretraining
 grep -Rn --include='*.py' \
   'stratified-random' model/
 
+####
+
+sed -n '1,145p' model/pretrain/lipid_library/splits.py
+
 
 
 

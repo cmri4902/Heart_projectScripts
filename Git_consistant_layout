@@ -15,29 +15,42 @@ git init -b main
 
 cat >> .gitignore <<'EOF'
 
+# Generated figures and results
+summary_figures/
+*.png
+*.svg
+*.jpg
+*.jpeg
+*.pdf
+*.docx
+
+# Training outputs and datasets
 runs/
-**/runs/
-**/checkpoints/
 *.pt
 *.pth
 *.ckpt
 *.lmdb
-*.lmdb-lock
-*.zst
-*.zip
-*.tar.gz
+*.csv
+*.csv.gz
 *.log
 *.out
 *.err
+**/prepared/
+
+# Temporary and backup files
+*.bak
+*.bak_*
 __pycache__/
-*.pyc
 .ipynb_checkpoints/
-.env
-.env.*
-*.pem
-*.key
+
 EOF
 
 ## review before pushing 
 
 git status --short --untracked-files=all
+
+### only add necessary code 
+git add -n -- '*.py' '*.sh' '*.sbatch' '*.yaml' '*.yml'
+
+##
+

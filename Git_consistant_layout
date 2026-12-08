@@ -15,7 +15,7 @@ git init -b main
 
 cat >> .gitignore <<'EOF'
 
-# Generated figures and results
+# Generated figures and documents
 summary_figures/
 *.png
 *.svg
@@ -23,6 +23,10 @@ summary_figures/
 *.jpeg
 *.pdf
 *.docx
+
+# Jupyter notebooks - merge separately later
+*.ipynb
+.ipynb_checkpoints/
 
 # Training outputs and datasets
 runs/
@@ -41,7 +45,19 @@ runs/
 *.bak
 *.bak_*
 __pycache__/
-.ipynb_checkpoints/
+*.pyc
+
+# Compressed files
+*.zip
+*.tar
+*.tar.gz
+*.zst
+
+# Environment and credentials
+.env
+.env.*
+*.pem
+*.key
 
 EOF
 

@@ -14,7 +14,7 @@ python validation/scripts/diagnose_model_a_contrastive.py \
 
 conda activate heart_gpu
 
-cd ~/heart_liver/model_train/heart-molecular-pretraining
+cd ~/heart_liver/model_train
 
 python validation/scripts/diagnose_model_a_contrastive.py \
   --groups 8 \

@@ -1,0 +1,43 @@
+###
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+git status
+git remote -v
+
+### git initial for heart-molecule 
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+git init -b main
+
+### update gitignore
+
+cat >> .gitignore <<'EOF'
+
+runs/
+**/runs/
+**/checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.lmdb
+*.lmdb-lock
+*.zst
+*.zip
+*.tar.gz
+*.log
+*.out
+*.err
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+.env.*
+*.pem
+*.key
+EOF
+
+## review before pushing 
+
+git status --short --untracked-files=all

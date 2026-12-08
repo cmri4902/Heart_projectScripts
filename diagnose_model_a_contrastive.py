@@ -9,7 +9,10 @@ import torch.nn.functional as F
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--repo', type=Path, default=Path(__file__).resolve().parents[2])
+    # HPC layout: model_train/{validation/scripts,heart-molecular-pretraining}.
+    p.add_argument('--repo', type=Path,
+                   default=Path(__file__).resolve().parents[2] / 'heart-molecular-pretraining',
+                   help='Model repository path (default: sibling of validation/)')
     p.add_argument('--checkpoint', type=Path, default=Path('/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi/checkpoint_41_200000.pt'))
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--groups', type=int, default=8, help='Number of complete 448-molecule groups per source; 0 = all complete validation groups')

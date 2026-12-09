@@ -43,4 +43,15 @@ PY
 
 ##
 
+ls -l model/pretrain/lipid_library/create_ugi_molecular_split.py
+
+python model/pretrain/lipid_library/create_ugi_molecular_split.py --help
+
+cd model/pretrain
+python -m pytest tests/test_ugi_molecular_split_v2.py -v
+
+cd ../..
+
+##
+
 

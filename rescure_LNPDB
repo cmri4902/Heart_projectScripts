@@ -175,3 +175,25 @@ PY
 grep -nE 'n_2d_filled|store_2d|append|padding' \
   HEART_LNPDB_Adapter/lnpdb_to_heart.py
 
+#### check training and validation result 
+
+D=/project/yli4/ypan/lipid_library/lnpdb_heart
+
+python - <<'PY'
+import json
+from pathlib import Path
+
+p = Path("/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full")
+v = json.loads((p / "verification.json").read_text())
+
+for k in ["status", "n_train_unique",
+          "n_valid_unique", "problems"]:
+    print(k, ":", v.get(k))
+
+print("Total LMDB records:",
+      sum(x["n_records"] for x in v["checked"]))
+
+print("Total verified records:",
+      sum(x["n_checked"] for x in v["checked"]))
+PY
+

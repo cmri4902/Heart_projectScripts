@@ -24,4 +24,23 @@ PY
 
 ##
 
+python - <<'PY'
+import json
+
+p = '/project/yli4/ypan/lipid_library/lmdb/splits.json'
+sp = json.load(open(p))
+
+train = sp['train']
+valid = sp['valid']
+
+print('Train shards:', len(train))
+print('Valid shards:', len(valid))
+print('Train duplicates:', len(train) - len(set(train)))
+print('Valid duplicates:', len(valid) - len(set(valid)))
+print('Shared shards:', len(set(train) & set(valid)))
+print('Total unique shards:', len(set(train) | set(valid)))
+PY
+
+##
+
 

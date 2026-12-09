@@ -199,4 +199,26 @@ CMRI_CONFIRM_SUBMIT=1 \
 bash model/pretrain/scripts/continual_virtual_only.sh \
   --submit
 
+##
+
+sed -i 's/^#SBATCH --time=2-00:00:00/#SBATCH --time=7-00:00:00/' \
+model/pretrain/scripts/continual_pretrain_heart-h200.sh
+
+sed -i 's/2-00:00:00/7-00:00:00/g' \
+model/pretrain/configs/continual_pretrain.yaml
+
+sed -i '170s/2-00:00:00/7-00:00:00/' \
+config/heart_v2.yaml
+
+git diff --stat
+git diff
+
+git --no-pager diff -- \
+  config/heart_v2.yaml \
+  model/pretrain/configs/continual_pretrain.yaml \
+  model/pretrain/scripts/continual_pretrain_heart-h200.sh
+
+grep '^#SBATCH' \
+model/pretrain/scripts/continual_pretrain_heart-h200.sh
+
 

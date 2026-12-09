@@ -58,12 +58,18 @@ bash model/pretrain/scripts/continual_virtual_only.sh --dry-run
 
 squeue -u $USER
 
-##
+## actual splitting method  
 
 python lipid_library/create_ugi_molecular_split.py \
   --splits /project/yli4/ypan/lipid_library/lmdb/splits.json \
   --output /project/yli4/ypan/lipid_library/ugi_molecular_split_v2/molecular_split.json \
   --seed 1 \
   --fraction 0.002
+
+### smoke test 
+
+bash model/pretrain/scripts/continual_virtual_only.sh --smoke 200
+
+
 
 

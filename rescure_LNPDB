@@ -197,3 +197,48 @@ print("Total verified records:",
       sum(x["n_checked"] for x in v["checked"]))
 PY
 
+### determine threshold for LNPDB library 
+
+python - <<'PY'
+from pathlib import Path
+import csv
+
+base = Path("/project/yli4/ypan/lipid_library/lnpdb_heart")
+
+datasets = {
+    "Original": base / "lmdb_full",
+    "Recovery": base / "recovery_round1_seed15_try50/lmdb"
+}
+
+thresholds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+for name, root in datasets.items():
+    print(f"\n===== {name} =====")
+
+    data = {}
+
+    for split in ["train", "valid"]:
+        rows = []
+        for f in sorted(root.glob(f"shard-*/{split}_records.csv")):
+            with f.open() as h:
+                rows.extend(csv.DictReader(h))
+        data[split] = rows
+
+    print(f"{'Threshold':>10} {'Train':>8} {'Valid':>8} "
+          f"{'Total':>8} {'Retained':>10}")
+
+    total = sum(len(v) for v in data.values())
+
+    for t in thresholds:
+        counts = {
+            s: sum(int(r["n_distinct_3d"]) >= t for r in rows)
+            for s, rows in data.items()
+        }
+
+        n = sum(counts.values())
+
+        print(f"{t:>10} {counts['train']:>8} "
+              f"{counts['valid']:>8} {n:>8} "
+              f"{100*n/total:>9.2f}%")
+PY
+

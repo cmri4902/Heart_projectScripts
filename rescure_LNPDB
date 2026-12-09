@@ -321,4 +321,8 @@ for t in range(1, 11):
           f"{record_pct:9.3f} {slot_pct:11.3f}")
 PY
 
+####
+
+python ~/prepare_lnpdb_model_b.py --submit
+
 

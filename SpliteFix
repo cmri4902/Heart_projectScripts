@@ -54,4 +54,8 @@ cd ../..
 
 ##
 
+bash model/pretrain/scripts/continual_virtual_only.sh --dry-run
+
+squeue -u $USER
+
 

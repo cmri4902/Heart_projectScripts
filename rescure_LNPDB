@@ -107,4 +107,25 @@ grep -Ei 'merge|recover|retry|verify|final|split'
 
 sed -n '90,165p' HEART_LNPDB_Adapter/lnpdb_to_heart.py
 
+## check LNPDB total conformor information 
+
+awk -F: '
+/"n_written":/ {w+=$2}
+/"n_skipped":/ {s+=$2}
+/"n_distinct_3d_total":/ {c+=$2}
+END {
+  print "Recovered molecules:", w
+  print "Failed molecules:", s
+  print "Distinct 3D conformers:", c
+  if (w>0) print "Mean conformers per molecule:", c/w
+  if (w+s>0) print "Recovery rate:", 100*w/(w+s), "%"
+}' "$R"/logs/*.out
+
+## 
+
+cat "$D/lmdb_full/shard-00000/receipt.json"
+
+head -n 3 "$D/lmdb_full/shard-00000/train_records.csv"
+
+head -n 3 "$R/lmdb/shard-00000/train_records.csv"
 

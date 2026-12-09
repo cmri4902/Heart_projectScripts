@@ -103,4 +103,8 @@ ls -lh HEART_LNPDB_Adapter/
 find HEART_LNPDB_Adapter -type f |
 grep -Ei 'merge|recover|retry|verify|final|split'
 
+### check splitting method for training and validation 
+
+sed -n '90,165p' HEART_LNPDB_Adapter/lnpdb_to_heart.py
+
 

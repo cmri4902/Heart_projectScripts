@@ -82,3 +82,25 @@ grep -h 'Recovery shard complete:' "$R"/logs/*.out | sort -k4,4n
 
 du -h --max-depth=2 "$D" | sort -h
 
+###
+
+awk -F: '
+/"n_written":/ {w+=$2; nw++}
+/"n_skipped":/ {s+=$2; ns++}
+END {
+  print "Written entries:", nw
+  print "Skipped entries:", ns
+  print "Recovered:", w
+  print "Failed:", s
+  print "Attempted:", w+s
+  printf "Recovery rate: %.2f%%\n", 100*w/(w+s)
+}' "$R"/logs/*.out
+
+#### check if there a merge scrip
+
+ls -lh HEART_LNPDB_Adapter/
+
+find HEART_LNPDB_Adapter -type f |
+grep -Ei 'merge|recover|retry|verify|final|split'
+
+

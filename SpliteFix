@@ -128,6 +128,32 @@ find "$RUN" -name "*.pt" -ls
 
 cat "$RUN/source_mixture_report.json"
 
+### update GPU job time from 2 day to 7 day 
 
+python - <<'PY'
+from pathlib import Path
+
+files = [
+    "model/pretrain/scripts/continual_pretrain_heart-h200.sh",
+    "model/pretrain/configs/continual_pretrain.yaml",
+]
+
+for name in files:
+    p = Path(name)
+    old = p.read_text()
+    new = old.replace("2-00:00:00", "7-00:00:00")
+
+    if old != new:
+        p.write_text(new)
+        print("UPDATED:", name)
+    else:
+        print("UNCHANGED:", name)
+PY
+
+sed -n '140,180p' config/heart_v2.yaml
+
+git --no-pager diff
+
+bash model/pretrain/scripts/continual_virtual_only.sh
 
 

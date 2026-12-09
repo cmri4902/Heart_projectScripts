@@ -156,4 +156,14 @@ git --no-pager diff
 
 bash model/pretrain/scripts/continual_virtual_only.sh
 
+##
 
+sed -i '/^  continual:$/,/^  lipid_verify:$/ s/time: "2-00:00:00"/time: "7-00:00:00"/' config/heart_v2.yaml
+
+##
+
+git diff -- config/heart_v2.yaml \
+model/pretrain/configs/continual_pretrain.yaml \
+model/pretrain/scripts/continual_pretrain_heart-h200.sh
+
+bash model/pretrain/scripts/continual_virtual_only.sh --dry-run

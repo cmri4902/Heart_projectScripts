@@ -242,3 +242,48 @@ for name, root in datasets.items():
               f"{100*n/total:>9.2f}%")
 PY
 
+#### check overlap information 
+
+python - <<'PY'
+from pathlib import Path
+import csv
+
+root = Path(
+    "/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full"
+)
+
+all_ids = {"train": set(), "valid": set()}
+
+print(f"{'Shard':<15}{'Train':>8}{'Valid':>8}{'Valid %':>12}")
+
+for shard in sorted(root.glob("shard-*")):
+    counts = {}
+
+    for split in ["train", "valid"]:
+        with (shard / f"{split}_records.csv").open() as f:
+            rows = [
+                r for r in csv.DictReader(f)
+                if int(r["n_distinct_3d"]) > 5
+            ]
+
+        counts[split] = len(rows)
+
+        for r in rows:
+            mid = r["molecule_id"]
+            assert mid not in all_ids[split], mid
+            all_ids[split].add(mid)
+
+    total = counts["train"] + counts["valid"]
+    pct = 100 * counts["valid"] / total if total else 0
+
+    print(f"{shard.name:<15}"
+          f"{counts['train']:>8}"
+          f"{counts['valid']:>8}"
+          f"{pct:>11.2f}%")
+
+print("\nTrain:", len(all_ids["train"]))
+print("Valid:", len(all_ids["valid"]))
+print("Identity overlap:",
+      len(all_ids["train"] & all_ids["valid"]))
+PY
+

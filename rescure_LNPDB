@@ -1,0 +1,24 @@
+####
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+pwd
+
+ls -lh HEART_LNPDB_Adapter/
+
+####
+
+sacct -S 2026-12-01 -u "$USER" \
+  --format=JobID,JobName%45,State,Elapsed,ExitCode \
+  | grep -Ei 'lnpdb|rescue'
+
+####
+
+find /project/yli4/ypan -maxdepth 4 \
+  -iname '*lnpdb*'
+
+####
+grep -RInE \
+  'train_test_split|GroupShuffleSplit|canonical|dedup|shuffle|random_split|validation_fraction|valid_fraction' \
+  HEART_LNPDB_Adapter/ \
+  --include='*.py' | head -n 100

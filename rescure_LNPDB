@@ -65,6 +65,20 @@ sacct -j 1026196 -X \
 
 tail -n 8 "$R"/logs/*.out
 
+####
+
+grep -Ei 'written|success|failed|accepted|rejected|total|attempted|processed|skipped' "$R"/logs/*.out
+
+####
+
+find "$R" -type f \
+  \( -name '*.json' -o -name '*.csv' \
+  -o -name '*.tsv' \) | sort
+
+#####
+
+grep -h 'Recovery shard complete:' "$R"/logs/*.out | sort -k4,4n
+
 
 du -h --max-depth=2 "$D" | sort -h
 

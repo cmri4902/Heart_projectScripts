@@ -287,3 +287,38 @@ print("Identity overlap:",
       len(all_ids["train"] & all_ids["valid"]))
 PY
 
+#### conformer percentage limits test 
+
+python - <<'PY'
+from pathlib import Path
+import csv
+
+root = Path(
+    "/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_full"
+)
+
+rows = []
+for f in root.glob("shard-*/*_records.csv"):
+    with f.open() as h:
+        rows.extend(csv.DictReader(h))
+
+print("Min3D   Records   With2D%   FillSlots%")
+
+for t in range(1, 11):
+    r = [
+        x for x in rows
+        if int(x["n_distinct_3d"]) >= t
+    ]
+    if not r:
+        continue
+
+    p = [int(x["n_2d_filled"]) for x in r]
+
+    record_pct = 100 * sum(x > 0 for x in p) / len(r)
+    slot_pct = 100 * sum(p) / (10 * len(r))
+
+    print(f"{t:5d} {len(r):9d} "
+          f"{record_pct:9.3f} {slot_pct:11.3f}")
+PY
+
+

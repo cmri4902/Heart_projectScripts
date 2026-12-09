@@ -22,3 +22,28 @@ grep -RInE \
   'train_test_split|GroupShuffleSplit|canonical|dedup|shuffle|random_split|validation_fraction|valid_fraction' \
   HEART_LNPDB_Adapter/ \
   --include='*.py' | head -n 100
+
+####
+
+D=/project/yli4/ypan/lipid_library/lnpdb_heart
+
+find "$D" -type f \
+  \( -iname '*rescue*' \
+  -o -iname '*verification*' \
+  -o -iname '*summary*' \
+  -o -iname '*report*' \
+  -o -iname '*audit*' \) \
+  -printf '%TY-%Tm-%Td %TH:%TM %p\n' | sort
+
+####
+
+sacct -u "$USER" -S 2026-12-01 \
+  --format=JobID,JobName%45,State,Elapsed,ExitCode \
+  | grep -Ei 'lnpdb|rescue'
+
+####
+
+ls -lht "$D"
+
+du -h --max-depth=2 "$D" | sort -h
+

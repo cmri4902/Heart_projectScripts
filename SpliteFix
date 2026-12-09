@@ -117,5 +117,17 @@ for i, block in enumerate(np.array_split(np.arange(len(sizes)), 10)):
     print(i+1, "Observed:", observed, "Expected:", round(expected, 1))
 PY
 
+##
+
+RUN=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-v2-smoke
+
+cd "$RUN"
+ls -lah
+
+find "$RUN" -name "*.pt" -ls
+
+cat "$RUN/source_mixture_report.json"
+
+
 
 

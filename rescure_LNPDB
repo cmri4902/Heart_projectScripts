@@ -45,5 +45,26 @@ sacct -u "$USER" -S 2026-12-01 \
 
 ls -lht "$D"
 
+####
+
+R=/project/yli4/ypan/lipid_library/lnpdb_heart/recovery_round1_seed15_try50
+
+ls -lh "$R"
+
+find "$R" -maxdepth 3 -type f \
+  ! -name '*.lmdb' \
+  ! -name '*.out' \
+  ! -name '*.err'
+
+####
+
+sacct -j 1026196 -X \
+  --format=JobID,State,Elapsed,ExitCode
+
+####
+
+tail -n 8 "$R"/logs/*.out
+
+
 du -h --max-depth=2 "$D" | sort -h
 

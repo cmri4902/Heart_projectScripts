@@ -70,6 +70,10 @@ python lipid_library/create_ugi_molecular_split.py \
 
 bash model/pretrain/scripts/continual_virtual_only.sh --smoke 200
 
+CMRI_CONFIRM_SUBMIT=1 bash model/pretrain/scripts/continual_virtual_only.sh --smoke 200 --submit
+
+CMRI_CONFIRM_SUBMIT=1 bash model/pretrain/scripts/continual_virtual_only.sh --submit
+
 
 
 

@@ -179,4 +179,18 @@ git restore --worktree -- config/heart_v2.yaml
 git diff --stat
 git branch --show-current
 
+##
+
+(
+  for v in $(compgen -v SLURM_); do
+    unset "$v"
+  done
+
+  unset CUDA_VISIBLE_DEVICES
+
+  bash model/pretrain/scripts/continual_virtual_only.sh --dry-run
+)
+
+
+
 

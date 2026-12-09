@@ -75,5 +75,47 @@ CMRI_CONFIRM_SUBMIT=1 bash model/pretrain/scripts/continual_virtual_only.sh --sm
 CMRI_CONFIRM_SUBMIT=1 bash model/pretrain/scripts/continual_virtual_only.sh --submit
 
 
+## check if validation set is fully mix this time : 
+
+python - <<'PY'
+import json
+import numpy as np
+
+p = "/project/yli4/ypan/lipid_library/ugi_molecular_split_v2/molecular_split.json"
+
+with open(p) as f:
+    d = json.load(f)
+
+sizes = np.array([s["records"] for s in d["shards"]])
+valid = np.array(d["validation_ordinals"])
+total = sizes.sum()
+
+shard_ids = np.searchsorted(
+    np.cumsum(sizes), valid, side="right"
+)
+
+counts = np.bincount(
+    shard_ids, minlength=len(sizes)
+)
+
+print("Total records:", total)
+print("Training records:", d["n_train"])
+print("Validation records:", len(valid))
+print("Duplicate validation indices:", len(valid)-len(np.unique(valid)))
+print("Out-of-range indices:", np.sum((valid < 0) | (valid >= total)))
+print("Covered shards:", np.count_nonzero(counts), "/", len(sizes))
+print("Min per shard:", counts.min())
+print("Max per shard:", counts.max())
+print("Mean per shard:", counts.mean())
+print("SD per shard:", counts.std())
+print("Seed:", d["seed"])
+
+print("\nValidation distribution across 10 blocks:")
+for i, block in enumerate(np.array_split(np.arange(len(sizes)), 10)):
+    observed = counts[block].sum()
+    expected = sizes[block].sum() * len(valid) / total
+    print(i+1, "Observed:", observed, "Expected:", round(expected, 1))
+PY
+
 
 

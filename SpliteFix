@@ -191,6 +191,12 @@ git branch --show-current
   bash model/pretrain/scripts/continual_virtual_only.sh --dry-run
 )
 
+##
 
+bash model/pretrain/scripts/continual_virtual_only.sh --check
+
+CMRI_CONFIRM_SUBMIT=1 \
+bash model/pretrain/scripts/continual_virtual_only.sh \
+  --submit
 
 

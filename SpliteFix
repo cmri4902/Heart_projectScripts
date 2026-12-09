@@ -1,0 +1,27 @@
+
+##
+
+python - <<'PY'
+import json
+
+view = json.load(open(
+    '/project/yli4/ypan/audits/ugi_3d_final_view/final_dataset_view.json'
+))
+
+sp = json.load(open(
+    '/project/yli4/ypan/lipid_library/lmdb/splits.json'
+))
+
+rows = {r['lmdb'] for r in view['shards']}
+univ = set(sp['train']) | set(sp['valid'])
+
+print('View shards:', len(rows))
+print('Declared shards:', view.get('shard_count'))
+print('Splits.json shards:', len(univ))
+print('Missing from view:', sorted(univ - rows)[:10])
+print('Extra in view:', sorted(rows - univ)[:10])
+PY
+
+##
+
+

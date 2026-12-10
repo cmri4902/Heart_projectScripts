@@ -1,0 +1,32 @@
+###
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+module load miniconda3
+conda activate heart_gpu
+
+export CMRI_RUN_SUBDIR=arms
+
+###
+
+ls -l \
+model/unimol/tasks/unimol_contrastive_lipid_sources_ckpt.py \
+model/pretrain/scripts/continual_virtual_lnpdb_ckpt.sh \
+model/pretrain/tests/test_model_b_checkpointing.py
+
+###
+
+CMRI_CONFIRM_SUBMIT=1 bash \
+model/pretrain/scripts/continual_virtual_lnpdb_ckpt.sh \
+--smoke 200 --submit
+
+###
+
+squeue -u $USER
+
+###
+
+B3=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-ckpt-smoke
+
+ls -lh "$B3"
+

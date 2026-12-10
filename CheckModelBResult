@@ -52,4 +52,11 @@ grep 'gnorm' "$A/train-1026261.log" | tail -n 20
 
 grep -in -A 5 -B 2 'OOM:' "$B/train-1026295.log"
 
+## check if model A expeirnce OOM as well 
+
+A=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-v2
+
+grep -c 'OOM:' "$A/train-1026261.log"
+
+grep 'gnorm' "$A/train-1026261.log" | tail -n 5
 

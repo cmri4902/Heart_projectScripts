@@ -1,0 +1,29 @@
+### model B smoke test check 
+
+## check status 
+sacct -X -u "$USER" -S 2026-12-10 \
+--format=JobID,JobName%45,State,Elapsed,ExitCode
+
+
+## check output file 
+B=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-smoke
+
+ls -lh "$B"
+
+## check model deviate 
+
+cat "$B/source_mixture_report.json"
+
+## check training log 
+
+L=/project/yli4/ypan/runs/h200/CMRI_model/slurm
+
+ls -lht "$L"/*lnpdb*smoke* | head
+
+## 
+
+LOG=$(ls -t "$L"/*lnpdb*smoke*.out | head -n 1)
+
+tail -n 80 "$LOG"
+
+

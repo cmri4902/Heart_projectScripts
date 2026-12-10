@@ -149,3 +149,12 @@ B2=/project/yli4/ypan/runs/h200/CMRI_model/arms_memory_test/CMRI_model-continual
 
 grep -c 'OOM: Ran out' "$B2"/train-*.log
 
+##
+
+B2=/project/yli4/ypan/runs/h200/CMRI_model/arms_memory_test/CMRI_model-continual-ugi-lnpdb-v2-smoke
+
+grep -c 'OOM: Ran out' "$B2"/train-*.log
+
+tail -n 25 "$B2"/train-*.log
+
+

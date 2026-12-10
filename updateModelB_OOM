@@ -64,6 +64,13 @@ grep -A 5 'HEART_MODEL_B_ACTIVATION_CHECKPOINTING' "$B3"/train-*.log
 
 
 ####
+B=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-ckpt
+
+LOG="$B/train-1026301.log"
+
+grep -icE 'out of memory|CUDA OOM' "$LOG"
 
 grep -E 'INFO \| (train|valid[^ ]*) \|' "$LOG" | tail -15
+
+squeue -j 1026301 -o "%.10i %.10T %.12M %.12l %.20N"
 

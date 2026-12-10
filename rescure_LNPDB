@@ -356,4 +356,44 @@ ls -lh "$R"
 
 find "$R" -maxdepth 2 -type f
 
+####
+
+D=/project/yli4/ypan/lipid_library/lnpdb_heart
+
+ls -lh "$D/model_b_identity_cache_v2"
+
+### embed LNPDB & ugi 
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+D=/project/yli4/ypan/lipid_library/lnpdb_heart
+R="$D/reports/model_b_prepare_20261209T211931560791Z"
+
+export CMRI_LNPDB_SPLITS="$D/lmdb_qc_min6/splits.json"
+
+export CMRI_LNPDB_3D_VIEW="$D/lmdb_qc_min6/final_dataset_view.json"
+
+export CMRI_LNPDB_HOLDOUT="$R/lnpdb_internal_holdout.json"
+
+export CMRI_LNPDB_IDENTITIES=9709
+export CMRI_LNPDB_FRACTION=0.05
+
+#### check file 
+
+ls -lh "$CMRI_LNPDB_SPLITS" \
+       "$CMRI_LNPDB_3D_VIEW" \
+       "$CMRI_LNPDB_HOLDOUT"
+
+### model B smoke test
+
+CMRI_CONFIRM_SUBMIT=1 \
+bash model/pretrain/scripts/continual_virtual_lnpdb.sh \
+--smoke 200 --submit
+
+### submit test if smoke test work 
+
+CMRI_CONFIRM_SUBMIT=1 \
+bash model/pretrain/scripts/continual_virtual_lnpdb.sh \
+--submit
+
 

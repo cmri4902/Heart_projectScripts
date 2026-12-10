@@ -122,4 +122,16 @@ grep -RinE 'checkpoint_activations|activation_checkpoint|checkpoint_wrapper|torc
 model/unimol/ --include='*.py' | head -n 40
 
 
+##
+
+python -c "import torch; print(torch.__version__); print(torch.version.cuda)"
+
+##
+
+echo "${PYTORCH_CUDA_ALLOC_CONF:-NOT_SET}"
+
+##
+
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+
 

@@ -48,3 +48,8 @@ ls -lht "$A"/train-*.log
 
 grep 'gnorm' "$A/train-1026261.log" | tail -n 20
 
+## model checl OOM 
+
+grep -in -A 5 -B 2 'OOM:' "$B/train-1026295.log"
+
+

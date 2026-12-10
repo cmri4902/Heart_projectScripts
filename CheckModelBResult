@@ -134,4 +134,18 @@ echo "${PYTORCH_CUDA_ALLOC_CONF:-NOT_SET}"
 
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
+## model B memory test 
+
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+
+CMRI_RUN_SUBDIR=arms_memory_test \
+CMRI_CONFIRM_SUBMIT=1 \
+bash model/pretrain/scripts/continual_virtual_lnpdb.sh \
+--smoke 200 --submit
+
+## 
+
+B2=/project/yli4/ypan/runs/h200/CMRI_model/arms_memory_test/CMRI_model-continual-ugi-lnpdb-v2-smoke
+
+grep -c 'OOM: Ran out' "$B2"/train-*.log
 

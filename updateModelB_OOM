@@ -30,3 +30,14 @@ B3=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v
 
 ls -lh "$B3"
 
+### check OOM 
+
+B3=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-ckpt-smoke
+
+tail -f "$B3"/train-*.log
+
+grep -icE 'out of memory|CUDA OOM' "$B3"/train-*.log
+
+grep -inE -B 3 -A 5 'out of memory|CUDA OOM' "$B3"/train-*.log
+
+grep -A 5 'HEART_MODEL_B_ACTIVATION_CHECKPOINTING' "$B3"/train-*.log

@@ -40,4 +40,24 @@ grep -icE 'out of memory|CUDA OOM' "$B3"/train-*.log
 
 grep -inE -B 3 -A 5 'out of memory|CUDA OOM' "$B3"/train-*.log
 
+
+##
+
+grep 'HEART_MODEL_B_ACTIVATION_CHECKPOINTING' \
+"$B3"/train-1026300.log
+
+sacct -j 1026300 --format=JobID,State,ExitCode,Elapsed
+
+##
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+export CMRI_RUN_SUBDIR=arms
+
+CMRI_CONFIRM_SUBMIT=1 bash \
+model/pretrain/scripts/continual_virtual_lnpdb_ckpt.sh \
+--submit
+
+
+
 grep -A 5 'HEART_MODEL_B_ACTIVATION_CHECKPOINTING' "$B3"/train-*.log

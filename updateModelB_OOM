@@ -74,3 +74,20 @@ grep -E 'INFO \| (train|valid[^ ]*) \|' "$LOG" | tail -15
 
 squeue -j 1026301 -o "%.10i %.10T %.12M %.12l %.20N"
 
+##
+
+B=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-ckpt
+
+LOG="$B/train-1026301.log"
+
+tail -60 "$LOG"
+
+##
+
+grep -inE 'out of memory|CUDA OOM|Traceback|RuntimeError|Error|Killed' "$LOG" | tail -30
+
+##
+
+ls -lh "$B"/checkpoint*.pt
+
+

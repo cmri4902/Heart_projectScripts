@@ -113,3 +113,13 @@ grep 'gnorm' "$BLOG" | tail -n 5
 diff -u "$AS/matched_configuration.txt" \
 "$B/matched_configuration.txt"
 
+### check model B memory solution 
+
+grep -inE 'alloc_conf|checkpoint.activ|activation.checkpoint|fp16|bf16' \
+model/pretrain/scripts/continual_pretrain_heart-h200.sh
+
+grep -RinE 'checkpoint_activations|activation_checkpoint|checkpoint_wrapper|torch.utils.checkpoint' \
+model/unimol/ --include='*.py' | head -n 40
+
+
+

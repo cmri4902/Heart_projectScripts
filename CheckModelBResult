@@ -39,3 +39,12 @@ ls -lh "$A"/train-*.log
 
 grep -E 'OOM:|num_updates 200' "$A"/train-*.log
 
+
+### discover high graidance loss at smoke test A check the result 
+
+A=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-v2
+
+ls -lht "$A"/train-*.log
+
+grep 'gnorm' "$A/train-1026261.log" | tail -n 20
+

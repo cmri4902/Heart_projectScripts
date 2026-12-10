@@ -91,3 +91,15 @@ grep -inE 'out of memory|CUDA OOM|Traceback|RuntimeError|Error|Killed' "$LOG" | 
 ls -lh "$B"/checkpoint*.pt
 
 
+### fail at 400 update 
+
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:False
+
+CMRI_RUN_SUBDIR=arms_native_allocator_test \
+CMRI_CONFIRM_SUBMIT=1 bash \
+model/pretrain/scripts/continual_virtual_lnpdb_ckpt.sh \
+--smoke 2000 --submit
+
+grep 'HEART_MODEL_B_ACTIVATION_CHECKPOINTING' \
+"$B4"/train-*.log
+

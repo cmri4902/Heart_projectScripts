@@ -103,3 +103,26 @@ model/pretrain/scripts/continual_virtual_lnpdb_ckpt.sh \
 grep 'HEART_MODEL_B_ACTIVATION_CHECKPOINTING' \
 "$B4"/train-*.log
 
+
+### create new directoty to store 
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+cp -n model/pretrain/scripts/continual_virtual_lnpdb_ckpt.sh \
+model/pretrain/scripts/continual_virtual_lnpdb_native_test.sh
+
+###
+
+sed -i 's/CMRI_model-continual-ugi-lnpdb-v2-ckpt/CMRI_model-continual-ugi-lnpdb-v2-ckpt-native/g' \
+model/pretrain/scripts/continual_virtual_lnpdb_native_test.sh
+
+###
+
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:False
+export CMRI_RUN_SUBDIR=arms
+
+CMRI_CONFIRM_SUBMIT=1 bash \
+model/pretrain/scripts/continual_virtual_lnpdb_native_test.sh \
+--smoke 2000 --submit
+
+

@@ -61,3 +61,9 @@ model/pretrain/scripts/continual_virtual_lnpdb_ckpt.sh \
 
 
 grep -A 5 'HEART_MODEL_B_ACTIVATION_CHECKPOINTING' "$B3"/train-*.log
+
+
+####
+
+grep -E 'INFO \| (train|valid[^ ]*) \|' "$LOG" | tail -15
+

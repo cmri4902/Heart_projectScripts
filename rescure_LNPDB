@@ -325,4 +325,14 @@ PY
 
 python ~/prepare_lnpdb_model_b.py --submit
 
+###
+
+ERR=$(scontrol show job 1026271 | sed -n 's/^[[:space:]]*StdErr=//p')
+tail -n 100 "$ERR"
+
+
+###
+
+sacct -j 1026271 --format=JobID,JobName%30,State,Elapsed,MaxRSS,ExitCode
+
 

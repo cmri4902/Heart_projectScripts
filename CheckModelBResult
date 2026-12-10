@@ -39,6 +39,18 @@ ls -lh "$A"/train-*.log
 
 grep -E 'OOM:|num_updates 200' "$A"/train-*.log
 
+##
+
+grep -RnE 'class .*Transformer|for .* in self.layers' \
+model/unimol/ --include='*.py' | head -n 40
+
+##
+
+grep -RnE 'self.encoder|TransformerEncoder' \
+model/unimol/models/ --include='*.py' | head -n 40
+
+
+
 
 ### discover high graidance loss at smoke test A check the result 
 

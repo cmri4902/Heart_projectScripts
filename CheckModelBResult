@@ -169,4 +169,14 @@ grep -c 'OOM: Ran out' "$B2"/train-*.log
 
 tail -n 25 "$B2"/train-*.log
 
+## check transformer 
+
+grep -RnE 'class .*Transformer|for .* in self.layers' \
+model/unimol/ --include='*.py' | head -n 40
+
+##
+
+grep -RnE 'self.encoder|TransformerEncoder' \
+model/unimol/models/ --include='*.py' | head -n 40
+
 

@@ -27,3 +27,15 @@ LOG=$(ls -t "$L"/*lnpdb*smoke*.out | head -n 1)
 tail -n 80 "$LOG"
 
 
+##
+
+grep -c 'OOM:' "$B/train-1026295.log"
+
+cat "$B/memory-1026295.tsv"
+
+A=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-v2-smoke
+
+ls -lh "$A"/train-*.log
+
+grep -E 'OOM:|num_updates 200' "$A"/train-*.log
+

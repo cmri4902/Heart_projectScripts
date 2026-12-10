@@ -60,3 +60,56 @@ grep -c 'OOM:' "$A/train-1026261.log"
 
 grep 'gnorm' "$A/train-1026261.log" | tail -n 5
 
+## check memory usage stage 1 : set destination 
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+ROOT=/project/yli4/ypan/runs/h200/CMRI_model
+
+A="$ROOT/arms/CMRI_model-continual-ugi-v2"
+
+AS="$ROOT/arms/CMRI_model-continual-ugi-v2-smoke"
+
+B="$ROOT/arms/CMRI_model-continual-ugi-lnpdb-v2-smoke"
+
+ALOG="$A/train-1026261.log"
+
+BLOG="$B/train-1026295.log"
+
+## check if 2 task use the same gpu 
+
+sacct -X -j 1026257,1026261,1026295 \
+--format=JobID,NodeList,AllocTRES%60,State,Elapsed
+
+## check GPU alloction 
+
+for J in 1026261 1026295; do
+    echo "===== Job $J ====="
+    scontrol show job -d "$J" | \
+    grep -iE 'GRES|GPU|NodeList'
+done
+
+### check OOM 
+
+grep -in -B 3 -A 6 'OOM:' "$BLOG"
+
+### check if that skip batch 
+
+grep -inE 'skip|overflow|out of memory|OOM:' "$BLOG" | tail -n 40
+
+
+## check model A is fine 
+
+grep -inE 'skip|overflow|out of memory|OOM:' "$BLOG" | tail -n 40
+
+echo "===== Model A smoke ====="
+grep 'gnorm' "$AS/train-1026257.log" | tail -n 5
+
+echo "===== Model B smoke ====="
+grep 'gnorm' "$BLOG" | tail -n 5
+
+## check training data different 
+
+diff -u "$AS/matched_configuration.txt" \
+"$B/matched_configuration.txt"
+

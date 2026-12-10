@@ -335,4 +335,17 @@ tail -n 100 "$ERR"
 
 sacct -j 1026271 --format=JobID,JobName%30,State,Elapsed,MaxRSS,ExitCode
 
+####
+
+D=/project/yli4/ypan/lipid_library/lnpdb_heart
+
+R=$(ls -dt "$D"/reports/model_b_prepare_* | head -n 1)
+
+echo "$R"
+ls -lh "$R"
+
+####
+
+find "$R" -maxdepth 2 -type f
+
 

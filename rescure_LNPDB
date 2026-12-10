@@ -348,4 +348,12 @@ ls -lh "$R"
 
 find "$R" -maxdepth 2 -type f
 
+####
+
+R=/project/yli4/ypan/lipid_library/lnpdb_heart/reports/model_b_prepare_20261209T211931560791Z
+
+ls -lh "$R"
+
+find "$R" -maxdepth 2 -type f
+
 

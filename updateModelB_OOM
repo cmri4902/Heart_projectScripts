@@ -213,7 +213,19 @@ BD=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v
 tail -f "$BD"/train-*.log
 
 
+#### not sure about the problem in cuda check TorchScript
 
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+grep -RnE 'torch.jit|@jit|nvfuser|_jit_' \
+model/unimol \
+--include='*.py'
+
+#### 
+
+grep -RnE 'torch.jit|@jit|nvfuser|_jit_' \
+"$HOME/.conda/envs/heart_gpu/lib/python3.11/site-packages/unicore" \
+--include='*.py'
 
 
 

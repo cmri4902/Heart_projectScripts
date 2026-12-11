@@ -937,6 +937,29 @@ sacct -u "$USER" -S today \
 ROOT=/project/yli4/ypan/runs/h200/CMRI_model
 
 find "$ROOT/arms" -name 'train-*.log' \
--mmin -120
+-mmin -120\
+
+##
+
+ROOT=/project/yli4/ypan/runs/h200/CMRI_model
+
+ls -ldt "$ROOT"/arms/*smoke*
+
+## replace the part below B path with what every above 
+
+
+B=/完整的成功smoke目錄 
+
+ls -lh "$B"
+
+find "$B" -maxdepth 2 -type f \
+! -name '*.pt' | sort
+
+## 
+grep -Ein \
+'out of memory|overflow|skipping|skipped|nan|traceback|CUDA driver error|gaussian|HEART_MODEL_B|done training' \
+"$B"/train-*.log
+
+
 
 

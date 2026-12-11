@@ -285,3 +285,633 @@ model/unimol/tasks/unimol_contrastive_lipid_sources_ckpt.py \
 model/pretrain/scripts/continual_virtual_lnpdb_ckpt.sh \
 model/pretrain/tests/test_model_b_checkpointing.py
 
+## adjust for guassian size to prevent oversize 
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+module load miniconda3
+conda activate heart_gpu
+
+##
+
+# Run this using: python
+from pathlib import Path
+import ast
+import shutil
+import textwrap
+from datetime import datetime
+
+root = Path.cwd()
+
+task = root / (
+    "model/unimol/tasks/"
+    "unimol_contrastive_lipid_sources_ckpt.py"
+)
+
+launcher = root / (
+    "model/pretrain/scripts/"
+    "continual_virtual_lnpdb_ckpt.sh"
+)
+
+original_model = root / (
+    "model/unimol/models/unimol_contrastive.py"
+)
+
+for p in (task, launcher, original_model):
+    assert p.is_file(), f"Missing file: {p}"
+
+s = task.read_text()
+shell = launcher.read_text()
+
+assert "HEART_MODEL_B_GBF_V2" not in s, \
+    "Patch already applied"
+
+# Preserve original model forward implementation.
+# Replace only the Gaussian feature computation.
+source = original_model.read_text()
+tree = ast.parse(source)
+
+cls = next(
+    n for n in tree.body
+    if isinstance(n, ast.ClassDef)
+    and n.name == "UniMolModelContrastive"
+)
+
+forward = next(
+    n for n in cls.body
+    if isinstance(n, ast.FunctionDef)
+    and n.name == "forward"
+)
+
+forward_code = textwrap.dedent(
+    ast.get_source_segment(source, forward)
+    if forward.col_offset == 0
+    else "\n".join(
+        source.splitlines()[
+            forward.lineno - 1:forward.end_lineno
+        ]
+    )
+)
+
+old = (
+    "        gbf_feature = self.gbf(dist, et)\n"
+    "        gbf_result = self.gbf_proj(gbf_feature)"
+)
+
+new = (
+    "        gbf_result = "
+    "_chunked_gbf_projection(self, dist, et)"
+)
+
+assert forward_code.count(old) == 1, \
+    "Unexpected original Gaussian implementation"
+
+forward_code = forward_code.replace(old, new, 1)
+forward_code = forward_code.replace(
+    "def forward(", "def _model_b_forward(", 1
+)
+
+helpers = '''
+# HEART_MODEL_B_GBF_V2
+import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint
+
+# Limit the logical Gaussian tensor to 2**28 elements
+# per chunk (1 GiB dense FP32 equivalent).
+GBF_MAX_ELEMENTS = 2 ** 28
+
+
+def _disable_gpu_jit_fusion():
+    torch._C._jit_override_can_fuse_on_gpu(False)
+    enabled = torch._C._jit_can_fuse_on_gpu()
+
+    logger.info(
+        "HEART_MODEL_B_GPU_JIT_FUSION=%s", enabled
+    )
+
+    if enabled:
+        raise RuntimeError(
+            "Could not disable GPU JIT fusion"
+        )
+
+
+def _chunked_gbf_projection(model, dist, edge_type):
+    batch, length, _ = dist.shape
+    basis = model.gbf.K
+
+    elements_per_view = length * length * basis
+
+    chunk_size = max(
+        1,
+        GBF_MAX_ELEMENTS // elements_per_view
+    )
+    chunk_size = min(chunk_size, batch)
+
+    if elements_per_view > GBF_MAX_ELEMENTS:
+        raise RuntimeError(
+            "One molecular view exceeds GBF chunk limit"
+        )
+
+    def compute(d, e):
+        return model.gbf_proj(model.gbf(d, e))
+
+    if chunk_size == batch:
+        return compute(dist, edge_type)
+
+    outputs = []
+
+    for start in range(0, batch, chunk_size):
+        stop = min(start + chunk_size, batch)
+
+        d = dist[start:stop]
+        e = edge_type[start:stop]
+
+        if model.training and torch.is_grad_enabled():
+            result = checkpoint(
+                compute,
+                d,
+                e,
+                use_reentrant=False,
+                preserve_rng_state=True,
+            )
+        else:
+            result = compute(d, e)
+
+        outputs.append(result)
+
+    return torch.cat(outputs, dim=0)
+
+
+def _memory_report():
+    if not torch.cuda.is_available():
+        return {}
+
+    try:
+        stats = torch.cuda.memory_stats()
+        return {
+            "allocated_bytes":
+                torch.cuda.memory_allocated(),
+            "reserved_bytes":
+                torch.cuda.memory_reserved(),
+            "peak_allocated_bytes":
+                torch.cuda.max_memory_allocated(),
+            "allocation_retries":
+                stats.get("num_alloc_retries", 0),
+            "oom_events":
+                stats.get("num_ooms", 0),
+        }
+    except Exception as exc:
+        return {"memory_query_error": str(exc)}
+
+
+def _tensor_metadata(value):
+    if torch.is_tensor(value):
+        return {
+            "shape": list(value.shape),
+            "dtype": str(value.dtype),
+            "stride": list(value.stride()),
+            "device": str(value.device),
+        }
+
+    if isinstance(value, dict):
+        return {
+            str(k): _tensor_metadata(v)
+            for k, v in value.items()
+            if torch.is_tensor(v)
+            or isinstance(v, (dict, list, tuple))
+        }
+
+    if isinstance(value, (list, tuple)):
+        return [_tensor_metadata(v) for v in value]
+
+    return type(value).__name__
+
+
+'''
+
+marker = "@register_task(TASK_NAME)"
+assert s.count(marker) == 1
+
+s = s.replace(
+    marker,
+    helpers + forward_code + "\n\n" + marker,
+    1
+)
+
+old_builder = """    def build_model(self, args):
+        model = super().build_model(args)"""
+
+new_builder = """    def build_model(self, args):
+        _disable_gpu_jit_fusion()
+        model = super().build_model(args)
+
+        model.forward = MethodType(
+            _model_b_forward, model
+        )
+
+        logger.info(
+            "HEART_MODEL_B_GBF_V2 enabled: "
+            "max_elements=%d",
+            GBF_MAX_ELEMENTS,
+        )"""
+
+assert s.count(old_builder) == 1
+s = s.replace(old_builder, new_builder, 1)
+
+train_step = '''
+    def train_step(self, sample, *args, **kwargs):
+        metadata = _tensor_metadata(sample)
+        update = kwargs.get("update_num")
+
+        if update is None and len(args) >= 3:
+            update = args[2]
+
+        try:
+            return super().train_step(
+                sample, *args, **kwargs
+            )
+        except Exception:
+            logger.exception(
+                "HEART_MODEL_B_FAILURE "
+                "update=%s batch=%s memory=%s "
+                "gpu_jit_fusion=%s allocator=%s",
+                update,
+                metadata,
+                _memory_report(),
+                torch._C._jit_can_fuse_on_gpu(),
+                os.environ.get(
+                    "PYTORCH_CUDA_ALLOC_CONF",
+                    "NOT_SET"
+                ),
+            )
+            raise
+
+'''
+
+marker = "    def _build_train_source(self, split):"
+assert s.count(marker) == 1
+s = s.replace(marker, train_step + marker, 1)
+
+marker = '        report["task"] = TASK_NAME'
+assert s.count(marker) == 1
+
+s = s.replace(
+    marker,
+    marker + '''
+        report["model_b_memory_optimization"] = {
+            "version": "gbf-v2",
+            "gpu_jit_fusion": False,
+            "gbf_max_elements_per_chunk":
+                GBF_MAX_ELEMENTS,
+            "gbf_projection_checkpointing": True,
+        }
+''',
+    1
+)
+
+# Preserve previous smoke and failed production runs.
+
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+module load miniconda3
+conda activate heart_gpu
+
+## Run this using: python
+
+from pathlib import Path
+import ast
+import shutil
+import textwrap
+from datetime import datetime
+
+root = Path.cwd()
+
+task = root / (
+    "model/unimol/tasks/"
+    "unimol_contrastive_lipid_sources_ckpt.py"
+)
+
+launcher = root / (
+    "model/pretrain/scripts/"
+    "continual_virtual_lnpdb_ckpt.sh"
+)
+
+original_model = root / (
+    "model/unimol/models/unimol_contrastive.py"
+)
+
+for p in (task, launcher, original_model):
+    assert p.is_file(), f"Missing file: {p}"
+
+s = task.read_text()
+shell = launcher.read_text()
+
+assert "HEART_MODEL_B_GBF_V2" not in s, \
+    "Patch already applied"
+
+# Preserve original model forward implementation.
+# Replace only the Gaussian feature computation.
+source = original_model.read_text()
+tree = ast.parse(source)
+
+cls = next(
+    n for n in tree.body
+    if isinstance(n, ast.ClassDef)
+    and n.name == "UniMolModelContrastive"
+)
+
+forward = next(
+    n for n in cls.body
+    if isinstance(n, ast.FunctionDef)
+    and n.name == "forward"
+)
+
+forward_code = textwrap.dedent(
+    ast.get_source_segment(source, forward)
+    if forward.col_offset == 0
+    else "\n".join(
+        source.splitlines()[
+            forward.lineno - 1:forward.end_lineno
+        ]
+    )
+)
+
+old = (
+    "        gbf_feature = self.gbf(dist, et)\n"
+    "        gbf_result = self.gbf_proj(gbf_feature)"
+)
+
+new = (
+    "        gbf_result = "
+    "_chunked_gbf_projection(self, dist, et)"
+)
+
+assert forward_code.count(old) == 1, \
+    "Unexpected original Gaussian implementation"
+
+forward_code = forward_code.replace(old, new, 1)
+forward_code = forward_code.replace(
+    "def forward(", "def _model_b_forward(", 1
+)
+
+helpers = '''
+# HEART_MODEL_B_GBF_V2
+import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint
+
+# Limit the logical Gaussian tensor to 2**28 elements
+# per chunk (1 GiB dense FP32 equivalent).
+GBF_MAX_ELEMENTS = 2 ** 28
+
+
+def _disable_gpu_jit_fusion():
+    torch._C._jit_override_can_fuse_on_gpu(False)
+    enabled = torch._C._jit_can_fuse_on_gpu()
+
+    logger.info(
+        "HEART_MODEL_B_GPU_JIT_FUSION=%s", enabled
+    )
+
+    if enabled:
+        raise RuntimeError(
+            "Could not disable GPU JIT fusion"
+        )
+
+
+def _chunked_gbf_projection(model, dist, edge_type):
+    batch, length, _ = dist.shape
+    basis = model.gbf.K
+
+    elements_per_view = length * length * basis
+
+    chunk_size = max(
+        1,
+        GBF_MAX_ELEMENTS // elements_per_view
+    )
+    chunk_size = min(chunk_size, batch)
+
+    if elements_per_view > GBF_MAX_ELEMENTS:
+        raise RuntimeError(
+            "One molecular view exceeds GBF chunk limit"
+        )
+
+    def compute(d, e):
+        return model.gbf_proj(model.gbf(d, e))
+
+    if chunk_size == batch:
+        return compute(dist, edge_type)
+
+    outputs = []
+
+    for start in range(0, batch, chunk_size):
+        stop = min(start + chunk_size, batch)
+
+        d = dist[start:stop]
+        e = edge_type[start:stop]
+
+        if model.training and torch.is_grad_enabled():
+            result = checkpoint(
+                compute,
+                d,
+                e,
+                use_reentrant=False,
+                preserve_rng_state=True,
+            )
+        else:
+            result = compute(d, e)
+
+        outputs.append(result)
+
+    return torch.cat(outputs, dim=0)
+
+
+def _memory_report():
+    if not torch.cuda.is_available():
+        return {}
+
+    try:
+        stats = torch.cuda.memory_stats()
+        return {
+            "allocated_bytes":
+                torch.cuda.memory_allocated(),
+            "reserved_bytes":
+                torch.cuda.memory_reserved(),
+            "peak_allocated_bytes":
+                torch.cuda.max_memory_allocated(),
+            "allocation_retries":
+                stats.get("num_alloc_retries", 0),
+            "oom_events":
+                stats.get("num_ooms", 0),
+        }
+    except Exception as exc:
+        return {"memory_query_error": str(exc)}
+
+
+def _tensor_metadata(value):
+    if torch.is_tensor(value):
+        return {
+            "shape": list(value.shape),
+            "dtype": str(value.dtype),
+            "stride": list(value.stride()),
+            "device": str(value.device),
+        }
+
+    if isinstance(value, dict):
+        return {
+            str(k): _tensor_metadata(v)
+            for k, v in value.items()
+            if torch.is_tensor(v)
+            or isinstance(v, (dict, list, tuple))
+        }
+
+    if isinstance(value, (list, tuple)):
+        return [_tensor_metadata(v) for v in value]
+
+    return type(value).__name__
+
+
+'''
+
+marker = "@register_task(TASK_NAME)"
+assert s.count(marker) == 1
+
+s = s.replace(
+    marker,
+    helpers + forward_code + "\n\n" + marker,
+    1
+)
+
+old_builder = """    def build_model(self, args):
+        model = super().build_model(args)"""
+
+new_builder = """    def build_model(self, args):
+        _disable_gpu_jit_fusion()
+        model = super().build_model(args)
+
+        model.forward = MethodType(
+            _model_b_forward, model
+        )
+
+        logger.info(
+            "HEART_MODEL_B_GBF_V2 enabled: "
+            "max_elements=%d",
+            GBF_MAX_ELEMENTS,
+        )"""
+
+assert s.count(old_builder) == 1
+s = s.replace(old_builder, new_builder, 1)
+
+train_step = '''
+    def train_step(self, sample, *args, **kwargs):
+        metadata = _tensor_metadata(sample)
+        update = kwargs.get("update_num")
+
+        if update is None and len(args) >= 3:
+            update = args[2]
+
+        try:
+            return super().train_step(
+                sample, *args, **kwargs
+            )
+        except Exception:
+            logger.exception(
+                "HEART_MODEL_B_FAILURE "
+                "update=%s batch=%s memory=%s "
+                "gpu_jit_fusion=%s allocator=%s",
+                update,
+                metadata,
+                _memory_report(),
+                torch._C._jit_can_fuse_on_gpu(),
+                os.environ.get(
+                    "PYTORCH_CUDA_ALLOC_CONF",
+                    "NOT_SET"
+                ),
+            )
+            raise
+
+'''
+
+marker = "    def _build_train_source(self, split):"
+assert s.count(marker) == 1
+s = s.replace(marker, train_step + marker, 1)
+
+marker = '        report["task"] = TASK_NAME'
+assert s.count(marker) == 1
+
+s = s.replace(
+    marker,
+    marker + '''
+        report["model_b_memory_optimization"] = {
+            "version": "gbf-v2",
+            "gpu_jit_fusion": False,
+            "gbf_max_elements_per_chunk":
+                GBF_MAX_ELEMENTS,
+            "gbf_projection_checkpointing": True,
+        }
+''',
+    1
+)
+
+# Preserve previous smoke and failed production runs.
+old_name = (
+    "CMRI_RUN_NAME="
+    "CMRI_model-continual-ugi-lnpdb-v2-ckpt"
+)
+
+new_name = old_name + "-gbf-v2"
+
+assert shell.count(old_name + "\n") == 1
+shell = shell.replace(
+    old_name + "\n",
+    new_name + "\n",
+    1
+)
+
+# Validate Python before writing.
+compile(s, str(task), "exec")
+
+# Backup outside the active repository.
+backup = (
+    root.parent / "model_b_backups"
+    / datetime.now().strftime("%Y%m%d_%H%M%S")
+)
+
+backup.mkdir(parents=True, exist_ok=False)
+
+shutil.copy2(task, backup / task.name)
+shutil.copy2(launcher, backup / launcher.name)
+
+task.write_text(s)
+launcher.write_text(shell)
+
+print("PATCH SUCCESS")
+print("Backup:", backup)
+print("Updated:", task)
+print("Updated:", launcher)
+
+##
+
+python -m py_compile \
+model/unimol/tasks/unimol_contrastive_lipid_sources_ckpt.py
+
+bash -n \
+model/pretrain/scripts/continual_virtual_lnpdb_ckpt.sh
+
+
+### submit 2000 test 
+
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:False \
+CUDA_LAUNCH_BLOCKING=0 \
+CMRI_RUN_SUBDIR=arms \
+CMRI_CONFIRM_SUBMIT=1 bash \
+model/pretrain/scripts/continual_virtual_lnpdb_ckpt.sh \
+--smoke 2000 --submit
+
+##
+
+B=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-ckpt-gbf-v2-smoke
+
+grep -E 'HEART_MODEL_B_|num_updates|RuntimeError|out of memory|CUDA OOM|done training' \
+"$B"/train-*.log | tail -50
+

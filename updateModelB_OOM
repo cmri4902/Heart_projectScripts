@@ -240,5 +240,31 @@ grep -Rn 'set_jit_fusion_options' \
 "$U/unicore" "$U/unicore_cli" \
 --include='*.py'
 
+####
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+F=model/unimol/tasks/unimol_contrastive_lipid_sources_ckpt.py
+
+grep -A 25 'def build_model' "$F"
+
+
+
 torch._C._jit_override_can_fuse_on_gpu(False)
+
+####
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+F=model/unimol/tasks/unimol_contrastive_lipid_sources_ckpt.py
+
+grep -A 25 'def build_model' "$F"
+
+### change model B only 
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+F=model/unimol/tasks/unimol_contrastive_lipid_sources_ckpt.py
+
+grep -A 25 'def build_model' "$F"
 

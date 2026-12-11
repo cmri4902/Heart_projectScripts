@@ -915,3 +915,15 @@ B=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2
 grep -E 'HEART_MODEL_B_|num_updates|RuntimeError|out of memory|CUDA OOM|done training' \
 "$B"/train-*.log | tail -50
 
+## check status 
+
+B=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-ckpt-gbf-v2-smoke
+
+squeue -u "$USER"
+
+tail -20 "$B"/train-*.log
+
+grep -Ein 'HEART_MODEL_B_FAILURE|out of memory|CUDA OOM|RuntimeError|Traceback' "$B"/train-*.log
+
+tail -f "$B"/train-*.log
+

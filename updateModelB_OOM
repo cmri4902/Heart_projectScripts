@@ -125,4 +125,25 @@ CMRI_CONFIRM_SUBMIT=1 bash \
 model/pretrain/scripts/continual_virtual_lnpdb_native_test.sh \
 --smoke 2000 --submit
 
+#### 2000 itration still fail check status 
+
+B4=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-ckpt-native-smoke
+
+LOG="$B4/train-1026302.log"
+
+tail -30 "$LOG"
+
+#### check cuda error 
+
+grep -inE 'out of memory|CUDA OOM|CUDA driver error|RuntimeError' "$LOG"
+
+#### 
+
+grep 'num_updates' "$LOG" | tail -5
+
+
+
+
+
+
 

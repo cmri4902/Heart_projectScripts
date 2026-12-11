@@ -227,5 +227,18 @@ grep -RnE 'torch.jit|@jit|nvfuser|_jit_' \
 "$HOME/.conda/envs/heart_gpu/lib/python3.11/site-packages/unicore" \
 --include='*.py'
 
+#### is not the cuda and find acticate gpu/cpu from tourchScipt 
 
+U="$HOME/.conda/envs/heart_gpu/lib/python3.11/site-packages"
+
+sed -n '420,445p' "$U/unicore/utils.py"
+
+
+####
+
+grep -Rn 'set_jit_fusion_options' \
+"$U/unicore" "$U/unicore_cli" \
+--include='*.py'
+
+torch._C._jit_override_can_fuse_on_gpu(False)
 

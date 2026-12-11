@@ -167,6 +167,7 @@ model/pretrain/scripts/continual_virtual_lnpdb_cuda_debug.sh
 
 ####
 
+cd ~/heart_liver/model_train/heart-molecular-pretraining
 CUDA_LAUNCH_BLOCKING=1 \
 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:False \
 CMRI_RUN_SUBDIR=arms \

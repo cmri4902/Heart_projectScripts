@@ -927,3 +927,16 @@ grep -Ein 'HEART_MODEL_B_FAILURE|out of memory|CUDA OOM|RuntimeError|Traceback' 
 
 tail -f "$B"/train-*.log
 
+### check complete 2000 status 
+
+sacct -u "$USER" -S today \
+--format=JobID,JobName%40,State,ExitCode,Elapsed
+
+#### 
+
+ROOT=/project/yli4/ypan/runs/h200/CMRI_model
+
+find "$ROOT/arms" -name 'train-*.log' \
+-mmin -120
+
+

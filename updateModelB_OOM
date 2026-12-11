@@ -150,9 +150,36 @@ grep 'HEART_MODEL_B_ACTIVATION_CHECKPOINTING' "$LOG"
 
 grep -icE 'out of memory|CUDA OOM' "$LOG"
 
-####
+#### check exact error log 
 
 export CUDA_LAUNCH_BLOCKING=1
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+module load miniconda3
+conda activate heart_gpu
+
+cp -n model/pretrain/scripts/continual_virtual_lnpdb_native_test.sh \
+model/pretrain/scripts/continual_virtual_lnpdb_cuda_debug.sh
+
+sed -i 's/v2-ckpt-native/v2-ckpt-debug/g' \
+model/pretrain/scripts/continual_virtual_lnpdb_cuda_debug.sh
+
+####
+
+CUDA_LAUNCH_BLOCKING=1 \
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:False \
+CMRI_RUN_SUBDIR=arms \
+CMRI_CONFIRM_SUBMIT=1 bash \
+model/pretrain/scripts/continual_virtual_lnpdb_cuda_debug.sh \
+--smoke 600 --submit
+
+#### check where go wrong 
+
+BD=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-ckpt-debug-smoke
+
+tail -100 "$BD"/train-*.log
+
 
 
 

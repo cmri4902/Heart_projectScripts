@@ -181,6 +181,36 @@ BD=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v
 
 tail -100 "$BD"/train-*.log
 
+#### debug script 
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+cd model/pretrain/scripts
+
+cp -n continual_virtual_lnpdb_native_test.sh \
+continual_virtual_lnpdb_cuda_debug.sh
+
+sed -i 's/v2-ckpt-native/v2-ckpt-debug/g' \
+continual_virtual_lnpdb_cuda_debug.sh
+
+#### check run name 
+
+grep '^CMRI_RUN_NAME=' continual_virtual_lnpdb_cuda_debug.sh
+
+#### 
+
+CUDA_LAUNCH_BLOCKING=1 \
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:False \
+CMRI_RUN_SUBDIR=arms \
+CMRI_CONFIRM_SUBMIT=1 bash \
+continual_virtual_lnpdb_cuda_debug.sh \
+--smoke 600 --submit
+
+####
+
+BD=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-ckpt-debug-smoke
+
+tail -f "$BD"/train-*.log
 
 
 

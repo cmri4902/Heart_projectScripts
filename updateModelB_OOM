@@ -960,6 +960,13 @@ grep -Ein \
 'out of memory|overflow|skipping|skipped|nan|traceback|CUDA driver error|gaussian|HEART_MODEL_B|done training' \
 "$B"/train-*.log
 
+## 
+
+sacct -u "$USER" -S today \
+--format=JobID,JobName%45,State,ExitCode,Elapsed
+
+squeue -u "$USER"
+
 
 
 

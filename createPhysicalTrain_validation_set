@@ -1,0 +1,16 @@
+##
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+module load miniconda3
+conda activate heart_gpu
+
+sbatch \
+--job-name=heart-physical-split \
+--cpus-per-task=2 \
+--mem=16G \
+--time=2-00:00:00 \
+--output=physical-split-%j.log \
+--wrap="python model/pretrain/lipid_library/materialize_continual_splits.py"
+
+  

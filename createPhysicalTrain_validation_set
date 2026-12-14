@@ -14,3 +14,7 @@ sbatch \
 --wrap="python model/pretrain/lipid_library/materialize_continual_splits.py"
 
   
+##
+
+cat /project/yli4/ypan/lipid_library/exports/continual_physical_v2/verify-1030784.log
+

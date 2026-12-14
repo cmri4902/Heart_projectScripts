@@ -195,5 +195,17 @@ bash model/pretrain/scripts/evaluate_pretrained.sh ugi  ## 1030787
 bash model/pretrain/scripts/evaluate_pretrained.sh lnpdb ## 1030788
 
 
+##
+
+D=/project/yli4/ypan/evaluation/pretrained
+
+echo "===== GENERAL ====="
+cat "$D/general/1030786/comparison.csv"
+
+echo "===== UGI ====="
+cat "$D/ugi/1030787/comparison.csv"
+
+echo "===== LNPDB ====="
+cat "$D/lnpdb/1030788/comparison.csv"
 
 

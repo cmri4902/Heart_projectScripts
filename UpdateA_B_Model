@@ -131,4 +131,15 @@ sed -n '/^def main(/,/^def train(/p' \
 sed -n '/^    def load_checkpoint(/,/^    def /p' "$U/unicore/trainer.py"
 
 
+####  execution evaluation 
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+bash model/pretrain/scripts/evaluate_pretrained.sh lnpdb
+
+bash model/pretrain/scripts/evaluate_pretrained.sh ugi
+
+bash model/pretrain/scripts/evaluate_pretrained.sh general
+
+
 

@@ -114,4 +114,10 @@ which unicore-validate
 
 unicore-validate --help
 
+##
+
+U=$HOME/heart_liver/model_train/third_party/Uni-Core
+
+sed -n '/^def validate(/,/^def /p' "$U/unicore_cli/train.py"
+
 

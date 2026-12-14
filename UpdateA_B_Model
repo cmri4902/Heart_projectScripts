@@ -189,10 +189,10 @@ grep '^RESULT' /project/yli4/ypan/evaluation/pretrained/slurm/heart-eval-general
 cd ~/heart_liver/model_train/heart-molecular-pretraining
 
 
-bash model/pretrain/scripts/evaluate_pretrained.sh general
+bash model/pretrain/scripts/evaluate_pretrained.sh general ## 1030786
 
-bash model/pretrain/scripts/evaluate_pretrained.sh ugi
-bash model/pretrain/scripts/evaluate_pretrained.sh lnpdb
+bash model/pretrain/scripts/evaluate_pretrained.sh ugi  ## 1030787
+bash model/pretrain/scripts/evaluate_pretrained.sh lnpdb ## 1030788
 
 
 

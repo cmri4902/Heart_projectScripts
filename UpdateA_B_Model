@@ -167,3 +167,7 @@ sed -i \
 model/pretrain/scripts/evaluate_pretrained.sh
 
 bash model/pretrain/scripts/evaluate_pretrained.sh lnpdb
+
+bash model/pretrain/scripts/evaluate_pretrained.sh ugi
+
+bash model/pretrain/scripts/evaluate_pretrained.sh general ### make sure the contiouns not loss the information of gnreal molecule 

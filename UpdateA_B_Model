@@ -156,6 +156,6 @@ sed -i \
 's/CMRI_model_continual-ugi-lnpdb-v2-ckpt-gbf-v2/CMRI_model-continual-ugi-lnpdb-v2-ckpt-gbf-v2/g' \
 model/pretrain/tools/evaluate_pretrained.py
 
-bash model/pretrain/scripts/evaluate_pretrained.sh lnpdb
+bash model/pretrain/scripts/evaluate_pretrained.sh lnpdb ### 1030779
 
 

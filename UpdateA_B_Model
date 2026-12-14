@@ -135,6 +135,7 @@ sed -n '/^    def load_checkpoint(/,/^    def /p' "$U/unicore/trainer.py"
 
 cd ~/heart_liver/model_train/heart-molecular-pretraining
 
+## job ID 1030777
 bash model/pretrain/scripts/evaluate_pretrained.sh lnpdb
 
 bash model/pretrain/scripts/evaluate_pretrained.sh ugi

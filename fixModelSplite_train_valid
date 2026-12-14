@@ -81,4 +81,22 @@ tail -f physical-resume-1030778.log
 
 ls -lh /project/yli4/ypan/lipid_library/exports/continual_physical_v2/
 
+### check if the generated data match the actual training and validation data we test 
+
+D=/project/yli4/ypan/lipid_library/exports/continual_physical_v2
+
+cat "$D/dataset_manifest.json"
+cat "$D/checksums.sha256"
+
+### varification 
+
+sbatch \
+  --job-name=heart-verify-data \
+  --cpus-per-task=2 \
+  --mem=8G \
+  --time=04:00:00 \
+  --chdir="$D" \
+  --output=verify-%j.log \
+  --wrap="sha256sum -c checksums.sha256"
+
 

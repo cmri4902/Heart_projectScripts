@@ -101,7 +101,7 @@ sbatch \
 
 ####
 
-D=/project/yli4/ypan/lipid_library/exports/continual_physical_v2
+D=/project/yli4/ypan/lipid_library/exports/continual_physical_v2 ### 1030784
 
 sbatch \
   --job-name=heart-verify-data \

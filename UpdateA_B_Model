@@ -33,3 +33,7 @@ for LOG in "$A/train-1026261.log" "$B/train-1026689.log"; do
     }' "$LOG"
 done
 
+####
+
+cat /project/yli4/ypan/lipid_library/lnpdb_heart/recovery_round1_seed15_try50/recovery_summary.json
+

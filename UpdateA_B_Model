@@ -166,8 +166,8 @@ sed -i \
 's|exec python -u|exec "$HOME/.conda/envs/heart_gpu/bin/python" -u|' \
 model/pretrain/scripts/evaluate_pretrained.sh
 
-bash model/pretrain/scripts/evaluate_pretrained.sh lnpdb
+bash model/pretrain/scripts/evaluate_pretrained.sh lnpdb ## 1030780
 
-bash model/pretrain/scripts/evaluate_pretrained.sh ugi
+bash model/pretrain/scripts/evaluate_pretrained.sh ugi ## 1030781
 
-bash model/pretrain/scripts/evaluate_pretrained.sh general ### make sure the contiouns not loss the information of gnreal molecule 
+bash model/pretrain/scripts/evaluate_pretrained.sh general ### 1030782 make sure the contiouns not loss the information of gnreal molecule ## 

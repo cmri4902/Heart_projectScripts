@@ -171,3 +171,13 @@ bash model/pretrain/scripts/evaluate_pretrained.sh lnpdb ## 1030780
 bash model/pretrain/scripts/evaluate_pretrained.sh ugi ## 1030781
 
 bash model/pretrain/scripts/evaluate_pretrained.sh general ### 1030782 make sure the contiouns not loss the information of gnreal molecule ## 
+
+#### checkresult for ugi and general 
+
+E=/project/yli4/ypan/evaluation/pretrained
+
+cat "$E/ugi/1030781/comparison.csv"
+
+cat "$E/general/1030782/comparison.csv"
+
+

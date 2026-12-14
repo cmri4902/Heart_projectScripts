@@ -158,4 +158,12 @@ model/pretrain/tools/evaluate_pretrained.py
 
 bash model/pretrain/scripts/evaluate_pretrained.sh lnpdb ### 1030779
 
+####
 
+python -c "import sys, torch, tokenizers; print(sys.executable); print(torch.__version__)"
+
+sed -i \
+'s|exec python -u|exec "$HOME/.conda/envs/heart_gpu/bin/python" -u|' \
+model/pretrain/scripts/evaluate_pretrained.sh
+
+bash model/pretrain/scripts/evaluate_pretrained.sh lnpdb

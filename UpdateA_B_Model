@@ -184,4 +184,16 @@ cat "$E/general/1030782/comparison.csv"
 
 grep '^RESULT' /project/yli4/ypan/evaluation/pretrained/slurm/heart-eval-general-1030782.log
 
+####
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+
+bash model/pretrain/scripts/evaluate_pretrained.sh general
+
+bash model/pretrain/scripts/evaluate_pretrained.sh ugi
+bash model/pretrain/scripts/evaluate_pretrained.sh lnpdb
+
+
+
 

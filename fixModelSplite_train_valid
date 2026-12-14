@@ -77,4 +77,8 @@ squeue -u "$USER" #### 1030778
 
 tail -f physical-resume-1030778.log
 
+#### the job 1030778 complete check result 
+
+ls -lh /project/yli4/ypan/lipid_library/exports/continual_physical_v2/
+
 

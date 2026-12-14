@@ -143,4 +143,11 @@ bash model/pretrain/scripts/evaluate_pretrained.sh ugi
 bash model/pretrain/scripts/evaluate_pretrained.sh general
 
 
+#### check error log of 1030777
+
+sacct -j 1030777 -X --format=JobID,WorkDir%150,StdOut%150,StdErr%150
+
+tail -n 80 實際的log路徑
+
+
 

@@ -52,3 +52,8 @@ model/pretrain/lipid_library/materialize_continual_splits.py
 du -ah --max-depth=2 \
 /project/yli4/ypan/lipid_library/exports/continual_physical_v2.partial/
 
+####
+
+python model/pretrain/lipid_library/materialize_continual_splits.py --resume
+
+

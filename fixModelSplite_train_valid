@@ -62,4 +62,19 @@ sacct -j 1027370 --batch-script
 
 sacct -j 1027370 -X --format=JobID,NodeList,SubmitLine%300
 
+####
+
+sbatch \
+  --job-name=heart-physical-resume \
+  --cpus-per-task=2 \
+  --mem=16G \
+  --time=2-00:00:00 \
+  --output=physical-resume-%j.log \
+  --wrap="python model/pretrain/lipid_library/materialize_continual_splits.py --resume"
+
+
+squeue -u "$USER"
+
+tail -f physical-resume-<JOBID>.log
+
 

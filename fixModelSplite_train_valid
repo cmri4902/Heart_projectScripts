@@ -30,3 +30,12 @@ for k, v in d.items():
         print(k, v)
 PY
 
+#### fix the path 
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+####
+
+sed -i "s/view\['shard_count'\]/view.get('shard_count', len(view['shards']))/g" \
+model/pretrain/lipid_library/materialize_continual_splits.py
+

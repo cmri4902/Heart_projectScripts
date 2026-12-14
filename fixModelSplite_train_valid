@@ -1,0 +1,6 @@
+##
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+tail -n 80 physical-split-1027370.log
+

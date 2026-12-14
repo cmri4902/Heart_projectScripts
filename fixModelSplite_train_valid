@@ -4,3 +4,14 @@ cd ~/heart_liver/model_train/heart-molecular-pretraining
 
 tail -n 80 physical-split-1027370.log
 
+### ugi like pass but can't find the shard for LNPDB 
+
+python - <<'PY'
+import json
+p = "/project/yli4/ypan/lipid_library/lnpdb_heart/final_dataset_view.json"
+with open(p) as f:
+    d = json.load(f)
+print(list(d.keys()))
+PY
+
+ls -lahR /project/yli4/ypan/lipid_library/exports/continual_physical_v2/

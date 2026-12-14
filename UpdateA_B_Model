@@ -128,5 +128,7 @@ inner_logging_outputs = trainer.valid_step(sample)
 sed -n '/^def main(/,/^def train(/p' \
 "$U/unicore_cli/train.py"
 
+sed -n '/^    def load_checkpoint(/,/^    def /p' "$U/unicore/trainer.py"
+
 
 

@@ -15,3 +15,18 @@ print(list(d.keys()))
 PY
 
 ls -lahR /project/yli4/ypan/lipid_library/exports/continual_physical_v2/
+
+####
+
+
+python - <<'PY'
+import json
+with open("final_dataset_view.json") as f:
+    d = json.load(f)
+for k, v in d.items():
+    if isinstance(v, (list, dict)):
+        print(k, type(v).__name__, len(v))
+    else:
+        print(k, v)
+PY
+

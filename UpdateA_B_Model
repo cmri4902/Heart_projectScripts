@@ -37,3 +37,46 @@ done
 
 cat /project/yli4/ypan/lipid_library/lnpdb_heart/recovery_round1_seed15_try50/recovery_summary.json
 
+####
+
+cd /project/yli4/ypan/lipid_library/lnpdb_heart/recovery_round1_seed15_try50
+
+python - <<'PY'
+import pandas as pd
+from pathlib import Path
+
+files = sorted(Path("lmdb").glob("shard-*/*_records.csv"))
+
+df = pd.concat(
+    [pd.read_csv(f).assign(
+        shard=f.parent.name,
+        split=f.name.replace("_records.csv", "")
+    ) for f in files],
+    ignore_index=True
+)
+
+print("Shards:", df["shard"].nunique())
+print("CSV files:", len(files))
+print("Recovered molecules:", len(df))
+print("Recovery rate:", len(df)/1776*100, "%")
+
+print("\nTrain/Validation:")
+print(df["split"].value_counts())
+
+print("\nAvailable columns:")
+print(df.columns.tolist())
+
+for col in ["n_3d_success", "n_distinct_3d", "n_2d_filled"]:
+    if col in df.columns:
+        print(f"\n===== {col} =====")
+        print(df[col].value_counts().sort_index())
+        print("Total:", df[col].sum())
+        print("Mean:", df[col].mean())
+
+if "n_3d_success" in df.columns:
+    n = (df["n_3d_success"] >= 6).sum()
+    print("\nMolecules with >=6 successful 3D:", n)
+    print("QC pass rate:", n/len(df)*100, "%")
+    print("Effective recovery rate:", n/1776*100, "%")
+PY
+

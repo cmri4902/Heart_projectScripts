@@ -73,8 +73,8 @@ sbatch \
   --wrap="python model/pretrain/lipid_library/materialize_continual_splits.py --resume"
 
 
-squeue -u "$USER"
+squeue -u "$USER" #### 1030778
 
-tail -f physical-resume-<JOBID>.log
+tail -f physical-resume-1030778.log
 
 

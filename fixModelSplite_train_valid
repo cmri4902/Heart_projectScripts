@@ -56,4 +56,10 @@ du -ah --max-depth=2 \
 
 python model/pretrain/lipid_library/materialize_continual_splits.py --resume
 
+####
+
+sacct -j 1027370 --batch-script
+
+sacct -j 1027370 -X --format=JobID,NodeList,SubmitLine%300
+
 

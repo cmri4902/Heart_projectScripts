@@ -99,4 +99,17 @@ sbatch \
   --output=verify-%j.log \
   --wrap="sha256sum -c checksums.sha256"
 
+####
+
+D=/project/yli4/ypan/lipid_library/exports/continual_physical_v2
+
+sbatch \
+  --job-name=heart-verify-data \
+  --cpus-per-task=2 \
+  --mem=8G \
+  --time=04:00:00 \
+  --chdir="$D" \
+  --output=verify-%j.log \
+  --wrap="sha256sum -c checksums.sha256"
+
 

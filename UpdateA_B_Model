@@ -180,4 +180,8 @@ cat "$E/ugi/1030781/comparison.csv"
 
 cat "$E/general/1030782/comparison.csv"
 
+###
+
+grep '^RESULT' /project/yli4/ypan/evaluation/pretrained/slurm/heart-eval-general-1030782.log
+
 

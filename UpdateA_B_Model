@@ -80,3 +80,11 @@ if "n_3d_success" in df.columns:
     print("Effective recovery rate:", n/1776*100, "%")
 PY
 
+##
+
+G=/project/yli4/ypan/runs/h200/full/heart-h200-b448-v1
+
+ls -lh "$G"/*.log
+
+grep -E 'valid on.*subset|checkpoint_best.pt' "$G"/*.log | tail -20
+

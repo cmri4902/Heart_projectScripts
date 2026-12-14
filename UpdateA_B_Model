@@ -14,11 +14,6 @@ tail -50 "$B/train-1026689.log"
 
 ####
 
-ROOT=/project/yli4/ypan/runs/h200/CMRI_model/arms
-
-A=$ROOT/CMRI_model-continual-ugi-v2
-B=$ROOT/CMRI_model-continual-ugi-lnpdb-v2-ckpt
-
 for LOG in "$A/train-1026261.log" "$B/train-1026689.log"; do
     echo "========== $LOG =========="
     awk '
@@ -37,5 +32,4 @@ for LOG in "$A/train-1026261.log" "$B/train-1026689.log"; do
         else print "Best checkpoint save event not found"
     }' "$LOG"
 done
-
 

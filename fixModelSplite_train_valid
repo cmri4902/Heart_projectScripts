@@ -112,4 +112,9 @@ sbatch \
   --output=verify-%j.log \
   --wrap="sha256sum -c checksums.sha256"
 
+###
+
+sacct -j 1030778,1030780,1030781,1030782 \
+--format=JobID,JobName%32,State,Elapsed,ExitCode
+
 

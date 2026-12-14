@@ -88,3 +88,30 @@ ls -lh "$G"/*.log
 
 grep -E 'valid on.*subset|checkpoint_best.pt' "$G"/*.log | tail -20
 
+
+
+##
+
+D=/project/yli4/ypan/lipid_library/lnpdb_heart/lmdb_qc_min6
+
+##
+
+ROOT=/project/yli4/ypan/runs/h200
+
+G=$ROOT/full/heart-h200-b448-v1/checkpoint_best.pt
+
+A=$ROOT/CMRI_model/arms/CMRI_model-continual-ugi-v2/checkpoint_best.pt
+
+B=$ROOT/CMRI_model/arms/CMRI_model_continual-ugi-lnpdb-v2-ckpt-gbf-v2/checkpoint_best.pt
+
+##
+
+conda activate heart_gpu
+
+which unicore-validate
+
+##
+
+unicore-validate --help
+
+

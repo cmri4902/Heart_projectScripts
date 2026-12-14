@@ -11,3 +11,31 @@ tail -50 "$A/train-1026261.log"
 
 tail -50 "$B/train-1026689.log"
 
+
+####
+
+ROOT=/project/yli4/ypan/runs/h200/CMRI_model/arms
+
+A=$ROOT/CMRI_model-continual-ugi-v2
+B=$ROOT/CMRI_model-continual-ugi-lnpdb-v2-ckpt
+
+for LOG in "$A/train-1026261.log" "$B/train-1026689.log"; do
+    echo "========== $LOG =========="
+    awk '
+    /\| train_inner \|/ {train=$0}
+    /valid on .*subset/ && /loss/ {
+        validation=validation $0 "\n"
+    }
+    /checkpoint_best.pt/ && tolower($0) ~ /sav|cop/ {
+        best=train "\n" validation $0
+    }
+    /checkpoint_last.pt/ && tolower($0) ~ /sav|cop/ {
+        validation=""
+    }
+    END {
+        if (best != "") print best
+        else print "Best checkpoint save event not found"
+    }' "$LOG"
+done
+
+

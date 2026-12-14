@@ -39,3 +39,11 @@ cd ~/heart_liver/model_train/heart-molecular-pretraining
 sed -i "s/view\['shard_count'\]/view.get('shard_count', len(view['shards']))/g" \
 model/pretrain/lipid_library/materialize_continual_splits.py
 
+#### check if we continous the task 
+
+du -ah --max-depth=2 \
+/project/yli4/ypan/lipid_library/exports/continual_physical_v2/
+
+sed -n '325,382p' \
+model/pretrain/lipid_library/materialize_continual_splits.py
+

@@ -150,4 +150,12 @@ sacct -j 1030777 -X --format=JobID,WorkDir%150,StdOut%150,StdErr%150
 tail -n 80 實際的log路徑
 
 
+### update the path for LNPDB was incorrect 
+
+sed -i \
+'s/CMRI_model_continual-ugi-lnpdb-v2-ckpt-gbf-v2/CMRI_model-continual-ugi-lnpdb-v2-ckpt-gbf-v2/g' \
+model/pretrain/tools/evaluate_pretrained.py
+
+bash model/pretrain/scripts/evaluate_pretrained.sh lnpdb
+
 

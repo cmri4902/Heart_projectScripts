@@ -1,0 +1,13 @@
+### set root for model A  B 
+
+ROOT=/project/yli4/ypan/runs/h200/CMRI_model/arms
+
+A=$ROOT/CMRI_model-continual-ugi-v2
+B=$ROOT/CMRI_model-continual-ugi-lnpdb-v2-ckpt
+
+#### 
+
+tail -50 "$A/train-1026261.log"
+
+tail -50 "$B/train-1026689.log"
+

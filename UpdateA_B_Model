@@ -237,3 +237,8 @@ diff -u "$A/evaluation_config.json" \
 cat "$A/model_b_batches.json"
 cat "$B/model_b_batches.json"
 
+##
+
+grep -Ei 'hydrogen|only_polar|max_atoms' \
+    "$A/evaluation_config.json"
+

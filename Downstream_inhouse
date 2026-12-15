@@ -279,4 +279,55 @@ for n, count in sorted(distribution.items()):
     print(f"{n:2d} conformers: {count:4d} structures")
 PY
 
+### check data 
+
+ROOT=/project/yli4/ypan/lipid_library/inhouse_finetune_v1
+
+cat "$ROOT/manifest.json"
+
+####
+column -s, -t < "$ROOT/coverage.csv"
+
+
+####
+
+$HOME/.conda/envs/heart_gpu/bin/python - <<'PY'
+from pathlib import Path
+from collections import Counter
+import numpy as np
+import json
+
+root = Path("/project/yli4/ypan/lipid_library/inhouse_finetune_v1/records")
+
+dist = Counter()
+sources = Counter()
+conformers = Counter()
+
+for p in root.glob("*.npz"):
+    if p.name.endswith(".tmp.npz"):
+        continue
+    with np.load(p, allow_pickle=False) as d:
+        m = json.loads(d["metadata"].item())
+        n = len(d["coordinates"])
+        dist[n] += 1
+        sources[m["source"]] += 1
+        conformers[m["source"]] += n
+
+print("===== FINAL RESULTS =====")
+print("Total structures:", sum(dist.values()))
+print("Successful structures:", sum(dist.values()) - dist[0])
+print("Failed structures:", dist[0])
+print("Total conformers:", sum(conformers.values()))
+
+print("\n===== SOURCE BREAKDOWN =====")
+for s in sources:
+    print(s, ":", sources[s], "structures,",
+          conformers[s], "conformers")
+
+print("\n===== CONFORMER DISTRIBUTION =====")
+for n, count in sorted(dist.items()):
+    print(f"{n} conformers: {count} structures")
+PY
+
+
 

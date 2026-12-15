@@ -209,4 +209,74 @@ else:
     print("No valid conformer records available yet.")
 PY
 
+#### check recovery process 
+
+$HOME/.conda/envs/heart_gpu/bin/python - <<'PY'
+from pathlib import Path
+import numpy as np
+import json
+from collections import Counter
+
+root = Path(
+    "/project/yli4/ypan/lipid_library/inhouse_finetune_v1/records"
+)
+
+total = 1452
+ready = 0
+failed = 0
+conformers = 0
+sources = Counter()
+source_conformers = Counter()
+distribution = Counter()
+unreadable = 0
+
+for path in sorted(root.glob("*.npz")):
+    if path.name.endswith(".tmp.npz"):
+        continue
+
+    try:
+        with np.load(path, allow_pickle=False) as data:
+            meta = json.loads(data["metadata"].item())
+            n = len(data["coordinates"])
+            source = meta["source"]
+
+            conformers += n
+            sources[source] += 1
+            source_conformers[source] += n
+            distribution[n] += 1
+
+            if n > 0:
+                ready += 1
+            else:
+                failed += 1
+
+    except Exception:
+        unreadable += 1
+
+processed = ready + failed
+
+print("===== RECOVERY PROGRESS =====")
+print(f"Total structures:    {total}")
+print(f"Processed:           {processed}")
+print(f"Successful:          {ready}")
+print(f"Failed:              {failed}")
+print(f"Remaining:           {total - processed}")
+print(f"Unreadable records:  {unreadable}")
+print(f"Total conformers:    {conformers}")
+print(f"Progress:            {processed / total:.2%}")
+print(f"Overall coverage:    {ready / total:.2%}")
+
+if processed:
+    print(f"Success rate:        {ready / processed:.2%}")
+
+print("\n===== SOURCE BREAKDOWN =====")
+for source, count in sources.items():
+    print(f"{source}: {count} structures, "
+          f"{source_conformers[source]} conformers")
+
+print("\n===== CONFORMER DISTRIBUTION =====")
+for n, count in sorted(distribution.items()):
+    print(f"{n:2d} conformers: {count:4d} structures")
+PY
+
 

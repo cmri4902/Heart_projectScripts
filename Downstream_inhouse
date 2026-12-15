@@ -1,0 +1,10 @@
+## create conformor for our inhoust dataset 
+
+bash model/pretrain/scripts/inhouse_benchmark.sh prepare
+
+## Run GPU evaluation if the previous step works 
+
+bash model/pretrain/scripts/inhouse_benchmark.sh eval 256 1
+
+bash model/pretrain/scripts/inhouse_benchmark.sh eval 400 1
+

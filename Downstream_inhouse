@@ -98,3 +98,34 @@ git diff --cached --name-status
 echo "===== UNTRACKED FILES ====="
 git ls-files --others --exclude-standard
 
+##
+
+TARGET=origin/inhouse-evaluation-finetuning
+
+for f in \
+model/pretrain/lipid_library/build_inhouse_library.py \
+model/pretrain/lipid_library/materialize_continual_splits.py \
+model/pretrain/scripts/continual_virtual_lnpdb_ckpt.sh \
+model/pretrain/scripts/evaluate_pretrained.sh \
+model/pretrain/scripts/inhouse_benchmark.sh \
+model/pretrain/tests/test_model_b_checkpointing.py \
+model/pretrain/tools/evaluate_inhouse.py \
+model/pretrain/tools/evaluate_pretrained.py \
+model/unimol/tasks/unimol_contrastive_lipid_sources_ckpt.py
+do
+    if [ ! -f "$f" ]; then
+        echo "MISSING   $f"
+        continue
+    fi
+
+    LOCAL=$(git hash-object "$f")
+    REMOTE=$(git rev-parse "$TARGET:$f" 2>/dev/null)
+
+    if [ "$LOCAL" = "$REMOTE" ]; then
+        echo "IDENTICAL $f"
+    else
+        echo "DIFFERENT $f"
+    fi
+done
+
+

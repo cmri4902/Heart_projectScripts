@@ -149,3 +149,26 @@ model/pretrain/configs/continual_pretrain.yaml \
 model/pretrain/scripts/continual_pretrain_heart-h200.sh
 
 ##
+
+cd model/finetune/recovery
+
+unzip -n heart_conformer_recovery_v1.zip
+
+ls -lh
+
+###
+
+PY=$HOME/.conda/envs/heart_gpu/bin/python
+
+$PY -m unittest -v test_recovery
+
+##
+
+$PY prepare_recovery.py inventory \
+    --excel /project/yli4/ypan/lipid_library/input/inhouse_lipids_1056_log2.xlsx
+
+##
+
+sbatch recover.sbatch
+
+squeue -u "$USER"

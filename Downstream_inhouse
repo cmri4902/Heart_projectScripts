@@ -352,19 +352,19 @@ PY=$HOME/.conda/envs/heart_gpu/bin/python
 $PY -m unittest -v test_recovery
 
 
-####
+#### submit job for v2 
 
 sbatch recover.sbatch
 
 squeue -u "$USER"
 
-####
+#### 
 
 ROOT=/project/yli4/ypan/lipid_library/inhouse_finetune_v2
 
 cat "$ROOT/manifest.json"
 
-####
+#### check current conformer construction layout show how many confocal with each one 
 
 $HOME/.conda/envs/heart_gpu/bin/python - <<'PY'
 from pathlib import Path

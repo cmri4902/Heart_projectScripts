@@ -222,4 +222,18 @@ find /project/yli4/ypan/evaluation/inhouse \
 find /project/yli4/ypan/evaluation/inhouse \
     -name "*.json" | sort
 
+##
+
+D=/project/yli4/ypan/evaluation/inhouse
+
+A=$D/atoms256/seed1/inhouse/1032251
+B=$D/atoms400/seed1/inhouse/1032252
+
+diff -u "$A/evaluation_config.json" \
+        "$B/evaluation_config.json"
+
+##
+
+cat "$A/model_b_batches.json"
+cat "$B/model_b_batches.json"
 

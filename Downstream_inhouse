@@ -329,5 +329,41 @@ for n, count in sorted(dist.items()):
     print(f"{n} conformers: {count} structures")
 PY
 
+### the previous version only check if the it can create at this one confomer this test below will check if the maximum cacpityty for it 
+
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining/model/finetune/recovery
+
+### back up v1 
+
+mkdir -p ~/heart_recovery_v1_backup
+
+cp -n prepare_recovery.py recover.sbatch \
+    test_recovery.py README.md \
+    ~/heart_recovery_v1_backup/
+
+unzip -o heart_conformer_reconstruction_v2.zip
+
+
+####
+
+PY=$HOME/.conda/envs/heart_gpu/bin/python
+
+$PY -m unittest -v test_recovery
+
+
+####
+
+sbatch recover.sbatch
+
+squeue -u "$USER"
+
+####
+
+ROOT=/project/yli4/ypan/lipid_library/inhouse_finetune_v2
+
+cat "$ROOT/manifest.json"
+
+
 
 

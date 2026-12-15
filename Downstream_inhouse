@@ -34,3 +34,36 @@ print("\n=== Heavy atom count ===")
 print(df["heavy_atoms"].describe())
 PY
 
+##
+
+python - <<'PY'
+import pandas as pd
+
+p = "/mnt/project/yli4/ypan/lipid_library/inhouse_representation_v1/quality.csv"
+df = pd.read_csv(p)
+
+print("=== Failure reasons ===")
+print(df.groupby(["status", "reason"], dropna=False).size())
+
+df["tier"] = pd.cut(
+    df["n_3d"],
+    bins=[-1, 0, 5, 10],
+    labels=["Zero_3D", "Partial_3D", "Accepted"]
+)
+
+df["TT"] = df["code"].str.extract(r"(TT\d+)$")
+df["A"] = df["code"].str.extract(r"^(A\d+)")
+
+print("\n=== QC by Aldehyde ===")
+print(pd.crosstab(df["TT"], df["tier"]))
+
+print("\n=== QC by Anhydride ===")
+print(pd.crosstab(df["A"], df["tier"]))
+
+print("\n=== Heavy atoms by QC tier ===")
+print(df.groupby("tier", observed=True)["heavy_atoms"].describe())
+
+print("\n=== Total atoms by QC tier ===")
+print(df.groupby("tier", observed=True)["total_atoms"].describe())
+PY
+

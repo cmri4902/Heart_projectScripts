@@ -404,5 +404,39 @@ for k in range(11):
 PY
 
 
+### check output confomor
+
+$HOME/.conda/envs/heart_gpu/bin/python - <<'PY'
+from pathlib import Path
+import numpy as np
+import json
+
+root = Path("/project/yli4/ypan/lipid_library/inhouse_finetune_v2")
+
+for p in root.glob("records/*.npz"):
+    if p.name.endswith(".tmp.npz"):
+        continue
+
+    with np.load(p, allow_pickle=False) as d:
+        coords = d["coordinates"]
+        if len(coords) == 0:
+            continue
+
+        m = json.loads(d["metadata"].item())
+
+        print("File:", p.name)
+        print("Fields:", d.files)
+        print("Conformers:", len(coords))
+        print("Total atoms:", len(d["atoms"]))
+        print("Coordinate shape:", coords.shape)
+        print("First 5 atom types:", d["atoms"][:5])
+        print("First conformer XYZ:")
+        print(coords[0, :5])
+        print("Status:", m["status"])
+        break
+else:
+    print("No valid records available yet.")
+PY
+
 
 

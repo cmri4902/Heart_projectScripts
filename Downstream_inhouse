@@ -128,4 +128,24 @@ do
     fi
 done
 
+##
 
+TARGET=origin/inhouse-evaluation-finetuning
+
+for f in \
+model/pretrain/scripts/continual_virtual_lnpdb_ckpt.sh \
+model/pretrain/scripts/evaluate_pretrained.sh \
+model/unimol/tasks/unimol_contrastive_lipid_sources_ckpt.py
+do
+    echo "===== $f ====="
+    git show "$TARGET:$f" | diff -u - "$f"
+done
+
+##
+
+git diff -- \
+config/heart_v2.yaml \
+model/pretrain/configs/continual_pretrain.yaml \
+model/pretrain/scripts/continual_pretrain_heart-h200.sh
+
+##

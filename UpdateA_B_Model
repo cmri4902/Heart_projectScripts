@@ -208,4 +208,13 @@ cat "$D/ugi/1030787/comparison.csv"
 echo "===== LNPDB ====="
 cat "$D/lnpdb/1030788/comparison.csv"
 
+#### check outer result performance 
+
+find /project/yli4/ypan/evaluation/inhouse \
+    -name "comparison.csv" \
+    -exec sh -c 'echo; echo "$1"; cat "$1"' _ {} \;
+
+find /project/yli4/ypan/evaluation/inhouse \
+    -type f | sort
+
 

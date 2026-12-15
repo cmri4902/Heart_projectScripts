@@ -12,3 +12,25 @@ bash model/pretrain/scripts/inhouse_benchmark.sh eval 256 1
 bash model/pretrain/scripts/inhouse_benchmark.sh eval 400 1
 
 tail -n 10 "$(ls -t /project/yli4/ypan/evaluation/inhouse/slurm/heart-inhouse-prepare-*.log | head -1)"
+
+##
+
+python - <<'PY'
+import pandas as pd
+
+p = "/mnt/project/yli4/ypan/lipid_library/inhouse_representation_v1/quality.csv"
+df = pd.read_csv(p)
+
+print("=== Conformer count by QC status ===")
+print(pd.crosstab(df["n_3d"], df["status"]))
+
+print("\n=== Distinct conformers ===")
+print(df["n_distinct"].value_counts().sort_index())
+
+print("\n=== Total successful 3D conformers ===")
+print(df["n_3d"].sum())
+
+print("\n=== Heavy atom count ===")
+print(df["heavy_atoms"].describe())
+PY
+

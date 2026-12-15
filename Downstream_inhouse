@@ -1,3 +1,6 @@
+## download necessray package 
+$HOME/.conda/envs/heart_gpu/bin/python -m pip install openpyxl
+
 ## create conformor for our inhoust dataset 
 
 bash model/pretrain/scripts/inhouse_benchmark.sh prepare

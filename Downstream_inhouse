@@ -364,6 +364,45 @@ ROOT=/project/yli4/ypan/lipid_library/inhouse_finetune_v2
 
 cat "$ROOT/manifest.json"
 
+####
+
+$HOME/.conda/envs/heart_gpu/bin/python - <<'PY'
+from pathlib import Path
+from collections import Counter
+import numpy as np
+
+root = Path(
+    "/project/yli4/ypan/lipid_library/inhouse_finetune_v2/records"
+)
+
+dist = Counter()
+
+for p in sorted(root.glob("*.npz")):
+    if p.name.endswith(".tmp.npz"):
+        continue
+    with np.load(p, allow_pickle=False) as d:
+        dist[len(d["coordinates"])] += 1
+
+n = sum(dist.values())
+total = sum(k*v for k,v in dist.items())
+
+print("===== LIVE V2 RESULTS =====")
+print("Processed:", n, "/ 1452")
+print("Remaining:", 1452-n)
+print("Zero conformers:", dist[0])
+print("Single conformer:", dist[1])
+print("Multiple conformers:", n-dist[0]-dist[1])
+print("Total conformers:", total)
+
+if n:
+    print(f"Success rate: {(n-dist[0])/n:.2%}")
+    print(f"Mean conformers: {total/n:.2f}")
+
+print("\n===== DISTRIBUTION =====")
+for k in range(11):
+    print(f"{k:2d} conformers: {dist[k]} structures")
+PY
+
 
 
 

@@ -172,3 +172,41 @@ $PY prepare_recovery.py inventory \
 sbatch recover.sbatch
 
 squeue -u "$USER"
+
+##
+
+$HOME/.conda/envs/heart_gpu/bin/python - <<'PY'
+from pathlib import Path
+import numpy as np
+import json
+
+root = Path(
+    "/project/yli4/ypan/lipid_library/inhouse_finetune_v1"
+)
+
+for path in root.glob("records/*.npz"):
+    if path.name.endswith(".tmp.npz"):
+        continue
+
+    with np.load(path, allow_pickle=False) as data:
+        coords = data["coordinates"]
+
+        if len(coords) == 0:
+            continue
+
+        metadata = json.loads(data["metadata"].item())
+
+        print("File:", path.name)
+        print("Atoms:", data["atoms"][:10])
+        print("Coordinate shape:", coords.shape)
+        print("Conformer count:", len(coords))
+        print("Source:", metadata["source"])
+        print("Status:", metadata["status"])
+        print("First 5 atomic coordinates:")
+        print(coords[0, :5, :])
+        break
+else:
+    print("No valid conformer records available yet.")
+PY
+
+

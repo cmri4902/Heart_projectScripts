@@ -67,3 +67,34 @@ print("\n=== Total atoms by QC tier ===")
 print(df.groupby("tier", observed=True)["total_atoms"].describe())
 PY
 
+##
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+echo "===== CURRENT BRANCH ====="
+git branch --show-current
+
+echo "===== REMOTE ====="
+git remote -v
+
+echo "===== LOCAL STATUS ====="
+git status --short
+
+echo "===== FETCH REMOTE ====="
+git fetch origin
+
+echo "===== UNPUSHED COMMITS ====="
+git log --oneline origin/inhouse-evaluation-finetuning..HEAD
+
+echo "===== COMMITTED DIFFERENCES ====="
+git diff --name-status origin/inhouse-evaluation-finetuning HEAD
+
+echo "===== UNCOMMITTED DIFFERENCES ====="
+git diff --name-status
+
+echo "===== STAGED DIFFERENCES ====="
+git diff --cached --name-status
+
+echo "===== UNTRACKED FILES ====="
+git ls-files --others --exclude-standard
+

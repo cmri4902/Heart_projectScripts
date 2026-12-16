@@ -1,0 +1,49 @@
+sacct -j 1033041 \
+    --format=JobID,JobName%25,State,Elapsed,ExitCode,MaxRSS
+
+
+### check final script 
+
+ROOT=/project/yli4/ypan/lipid_library/inhouse_finetune_v2
+
+cat "$ROOT/manifest.json"
+
+### Verify output files
+
+ls -lh "$ROOT"
+
+for f in "$ROOT"/*.csv; do
+    printf "%-30s %s rows\n" \
+        "$(basename "$f")" \
+        "$(($(wc -l < "$f") - 1))"
+done
+
+find "$ROOT/records" -maxdepth 1 \
+    -name "*.npz" -type f | wc -l
+
+### Check final conformer distribution
+
+$HOME/.conda/envs/heart_gpu/bin/python - <<'PY'
+import pandas as pd
+
+root = "/project/yli4/ypan/lipid_library/inhouse_finetune_v2"
+df = pd.read_csv(f"{root}/structures.csv")
+n = df["n_valid_3d"]
+
+print("===== FINAL CONFORMER QC =====")
+print("Structures:", len(df))
+print("Unique IDs:", df["structure_id"].nunique())
+print("Total conformers:", n.sum())
+print("Mean conformers:", n.mean())
+print("Median conformers:", n.median())
+print("Coverage (%):", 100 * (n > 0).mean())
+print("Full 10 (%):", 100 * (n == 10).mean())
+
+print("\n===== CONFORMER DISTRIBUTION =====")
+print(n.value_counts().reindex(range(11), fill_value=0))
+
+print("\n===== STATUS =====")
+print(df["status"].value_counts())
+PY
+
+### 

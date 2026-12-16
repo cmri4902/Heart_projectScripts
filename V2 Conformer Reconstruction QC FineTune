@@ -209,5 +209,42 @@ find /project/yli4/ypan/ -maxdepth 5 -type f \
   -o -iname "*dataloader*.py" \) \
   2>/dev/null
 
+####
+
+python - <<'PY'
+import pandas as pd
+
+df = pd.read_csv("all_products.csv")
+
+print("Product counts:")
+print(df.groupby("sample_id").size().value_counts())
+
+print("\nWeight distribution:")
+print(df["product_loss_weight"].value_counts())
+
+print("\nWeight sum per sample:")
+print(df.groupby("sample_id")["product_loss_weight"]
+        .sum().value_counts())
+
+print("\nRole distribution:")
+print(df["role"].value_counts())
+
+print("\nValid conformer counts:")
+print(df["n_valid_3d"].value_counts().sort_index())
+
+print("\nLabels per sample:")
+print(df.groupby("sample_id")["target_log2"]
+        .nunique().value_counts())
+PY
+
+####
+
+find /project/yli4/ypan/PaperPretrainingModel \
+-type f \
+\( -iname "*shard*.py" \
+-o -iname "*dataset*.py" \
+-o -iname "*collate*.py" \
+-o -iname "*finetune*.py" \)
+
 
 

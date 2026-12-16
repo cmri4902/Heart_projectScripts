@@ -114,6 +114,46 @@ print("\nPASS: CONFORMER LIBRARY ACCEPTED")
 print("READY FOR FINE-TUNING DATASET PREPARATION")
 PY
 
+### check 
+
+from pathlib import Path
+import pandas as pd
+import numpy as np
+
+root = Path(
+    "/project/yli4/ypan/lipid_library/inhouse_finetune_v2"
+)
+
+for name in [
+    "samples.csv",
+    "structures.csv",
+    "sample_products.csv",
+    "primary_only.csv",
+    "all_products.csv"
+]:
+    df = pd.read_csv(root / name)
+
+    print(f"\n{name}")
+    print("Shape:", df.shape)
+    print("Columns:", df.columns.tolist())
+
+files = sorted((root / "records").glob("*.npz"))
+
+print("\nNPZ count:", len(files))
+
+if files:
+    with np.load(files[0], allow_pickle=False) as data:
+        for key in data.files:
+            try:
+                arr = data[key]
+                print(key, arr.shape, arr.dtype)
+            except ValueError:
+                print(key, "Object array")
+
+
+
+
+
 
 find "$ROOT/records" -maxdepth 1 -type f -name "*.npz" ! -name "*.tmp.npz" | wc -l
 

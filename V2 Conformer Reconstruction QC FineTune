@@ -284,4 +284,15 @@ find model/finetune model/pretrain bin \
 -not -path '*/__pycache__/*' \
 | grep -Ei 'shard|dataset|lmdb|finetune|train|collate'
 
+##### upload git 
+
+find model/finetune model/pretrain bin \
+-type f -name "*.py" \
+-not -path '*/__pycache__/*' \
+| grep -Ei 'shard|dataset|lmdb|finetune|train|collate'
+
+####
+
+git diff --stat
+git diff --cached --stat
 

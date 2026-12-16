@@ -237,14 +237,27 @@ print(df.groupby("sample_id")["target_log2"]
         .nunique().value_counts())
 PY
 
+
+#####
+
+find scripts model bin -type f \
+\( -iname "*shard*" \
+-o -iname "*dataset*" \
+-o -iname "*collate*" \
+-o -iname "*finetune*" \
+-o -iname "*dataloader*" \)
+
+#####
+
+ls -lh scripts/
+ls -lh model/
+ls -lh config/
+
 ####
 
-find /project/yli4/ypan/PaperPretrainingModel \
--type f \
-\( -iname "*shard*.py" \
--o -iname "*dataset*.py" \
--o -iname "*collate*.py" \
--o -iname "*finetune*.py" \)
+find /project/yli4/ypan/evaluation/inhouse \
+-maxdepth 4 -type f \
+\( -name "*.py" -o -name "*.sh" -o -name "*.yaml" \)
 
 
 

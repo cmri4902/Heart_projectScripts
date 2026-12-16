@@ -157,3 +157,57 @@ if files:
 
 find "$ROOT/records" -maxdepth 1 -type f -name "*.npz" ! -name "*.tmp.npz" | wc -l
 
+###
+
+cd /project/yli4/ypan/lipid_library/inhouse_finetune_v2
+pwd
+ls -lh
+
+python - <<'PY'
+from pathlib import Path
+import pandas as pd
+import numpy as np
+
+root = Path.cwd()
+
+for name in [
+    "samples.csv",
+    "structures.csv",
+    "sample_products.csv",
+    "primary_only.csv",
+    "all_products.csv"
+]:
+    path = root / name
+    if not path.exists():
+        print(f"\nMissing: {name}")
+        continue
+
+    df = pd.read_csv(path)
+    print(f"\n{name}")
+    print("Shape:", df.shape)
+    print("Columns:", df.columns.tolist())
+
+files = sorted((root / "records").rglob("*.npz"))
+print("\nTotal NPZ files:", len(files))
+
+if files:
+    with np.load(files[0], allow_pickle=False) as data:
+        print("\nNPZ schema:")
+        for key in data.files:
+            try:
+                arr = data[key]
+                print(key, arr.shape, arr.dtype)
+            except ValueError:
+                print(key, "Object array")
+PY
+
+find /project/yli4/ypan/ -maxdepth 5 -type f \
+  \( -iname "*shard*.py" \
+  -o -iname "*dataset*.py" \
+  -o -iname "*collate*.py" \
+  -o -iname "*finetune*.py" \
+  -o -iname "*dataloader*.py" \) \
+  2>/dev/null
+
+
+

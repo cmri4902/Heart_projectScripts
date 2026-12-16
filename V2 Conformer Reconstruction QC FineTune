@@ -295,3 +295,11 @@ git branch --show-current
 git diff --stat
 git diff --cached --stat
 
+##### compare with new branch 
+
+git fetch origin inhouse-evaluation-finetuning
+git diff --stat FETCH_HEAD
+git diff --name-status FETCH_HEAD
+git ls-files --others --exclude-standard
+
+

@@ -321,5 +321,39 @@ git diff --cached --stat
 
 git commit -m "Preserve latest HPC implementation and in-house conformer recovery pipeline"
 
-git push -u origin inhouse-finetuning-hpc-v2
+#### splite dataset for all model 
+
+conda activate heart_gpu
+
+python -c "import numpy, sklearn, lmdb; print('OK')"
+
+#### set path 
+
+SRC=/project/yli4/ypan/lipid_library/inhouse_finetune_v2
+
+OUT=/project/yli4/ypan/lipid_library/inhouse_benchmark_v2
+
+REPO=$PWD
+
+#### dry run 
+
+python model/finetune/prepare_benchmark_dataset_v2.py \
+    --source "$SRC" \
+    --out "$OUT" \
+    --repo "$REPO" \
+    --test-fraction 0.2 \
+    --seed 42 \
+    --check-only
+
+#### 
+
+python model/finetune/prepare_benchmark_dataset_v2.py \
+    --source "$SRC" \
+    --out "$OUT" \
+    --repo "$REPO" \
+    --test-fraction 0.2 \
+    --seed 42 \
+    --shard-size 256
+
+
 

@@ -1,0 +1,15 @@
+##
+
+find /project/yli4/ypan/runs \
+~/heart_liver/model_train/runs \
+/project/yli4/ypan/evaluation \
+-type f \
+\( -name '*.pt' -o -name '*.pth' -o -name '*.ckpt' \) \
+2>/dev/null | sort
+
+##
+
+grep -inE 'checkpoint|restore|dictionary|dict_path|pretrained|shard|lmdb' \
+config/heart_v2.yaml \
+model/pretrain/configs/*.yaml
+

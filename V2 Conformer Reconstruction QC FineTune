@@ -48,5 +48,72 @@ PY
 
 ### 
 
+sacct -j 1033041 --format=JobID,State,Elapsed,ExitCode
+
+$HOME/.conda/envs/heart_gpu/bin/python - <<'PY'
+from pathlib import Path
+import json
+import pandas as pd
+
+root = Path("/project/yli4/ypan/lipid_library/inhouse_finetune_v2")
+m = json.loads((root / "manifest.json").read_text())
+
+expected = {
+    "samples": 1056,
+    "unique_structures": 1452,
+    "total_conformers": 14520,
+    "primary_ready": 1056,
+    "secondary_ready": 396,
+    "samples_3d_ready": 1056,
+    "geometry_rechecked": True,
+    "all_attempted": True,
+    "all_samples_3d_ready": True
+}
+
+print("===== FINAL VALIDATION =====")
+
+for key, value in expected.items():
+    actual = m.get(key)
+    assert actual == value, (key, actual, value)
+    print(f"PASS: {key} = {actual}")
+
+s = pd.read_csv(root / "structures.csv")
+p = pd.read_csv(root / "primary_only.csv")
+a = pd.read_csv(root / "all_products.csv")
+
+assert len(s) == s.structure_id.nunique() == 1452
+assert len(p) == p.sample_id.nunique() == 1056
+assert len(a) == 1452
+assert a.sample_id.nunique() == 1056
+assert (s.n_valid_3d == 10).all()
+
+assert set(a.structure_id) == set(s.structure_id)
+assert set(p.sample_id) == set(a.sample_id)
+
+assert all(
+    (root / f).is_file() for f in s.record_path
+)
+
+print("\n===== TT1-TT11 VALIDATION =====")
+
+summary = a.groupby("aldehyde").agg(
+    samples=("sample_id", "nunique"),
+    structures=("structure_id", "nunique"),
+    conformers=("n_valid_3d", "sum"),
+    min_conformers=("n_valid_3d", "min")
+).reindex([f"TT{i}" for i in range(1, 12)])
+
+print(summary.to_string())
+
+assert (summary.samples == 96).all()
+assert (summary.structures == 132).all()
+assert (summary.conformers == 1320).all()
+assert (summary.min_conformers == 10).all()
+
+print("\nPASS: CONFORMER LIBRARY ACCEPTED")
+print("READY FOR FINE-TUNING DATASET PREPARATION")
+PY
+
+
 find "$ROOT/records" -maxdepth 1 -type f -name "*.npz" ! -name "*.tmp.npz" | wc -l
 

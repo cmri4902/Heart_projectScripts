@@ -260,4 +260,28 @@ find /project/yli4/ypan/evaluation/inhouse \
 \( -name "*.py" -o -name "*.sh" -o -name "*.yaml" \)
 
 
+#### check finetune code 
+
+find model/finetune -type f -not -path '*/__pycache__/*'
+
+####
+
+find model/pretrain bin -type f \
+-not -path '*/__pycache__/*' \
+| grep -Ei 'shard|dataset|lmdb|convert|build|prepare|train'
+
+####
+
+grep -RlnE 'lmdb\.open|ShardWriter|shard_size|samples_per_shard' \
+model/pretrain model/finetune bin \
+--include='*.py'
+
+#####
+
+
+find model/finetune model/pretrain bin \
+-type f -name "*.py" \
+-not -path '*/__pycache__/*' \
+| grep -Ei 'shard|dataset|lmdb|finetune|train|collate'
+
 

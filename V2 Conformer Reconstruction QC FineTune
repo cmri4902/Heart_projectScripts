@@ -303,3 +303,23 @@ git diff --name-status FETCH_HEAD
 git ls-files --others --exclude-standard
 
 
+#### 
+git switch -c inhouse-finetuning-hpc-v2
+
+git add -u
+
+git add model/pretrain/lipid_library/*.py
+git add model/pretrain/tools/*.py
+git add model/pretrain/scripts/*.sh
+git add model/unimol/tasks/*.py
+
+git add model/finetune/recovery/*.py
+git add model/finetune/recovery/*.sbatch
+git add model/finetune/recovery/README.md
+
+git diff --cached --stat
+
+git commit -m "Preserve latest HPC implementation and in-house conformer recovery pipeline"
+
+git push -u origin inhouse-finetuning-hpc-v2
+

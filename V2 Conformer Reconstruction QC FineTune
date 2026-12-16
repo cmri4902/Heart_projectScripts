@@ -286,10 +286,9 @@ find model/finetune model/pretrain bin \
 
 ##### upload git 
 
-find model/finetune model/pretrain bin \
--type f -name "*.py" \
--not -path '*/__pycache__/*' \
-| grep -Ei 'shard|dataset|lmdb|finetune|train|collate'
+git status --short
+git remote -v
+git branch --show-current
 
 ####
 

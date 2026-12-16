@@ -439,4 +439,40 @@ else:
 PY
 
 
+###
+
+$HOME/.conda/envs/heart_gpu/bin/python - <<'PY'
+import pandas as pd
+from pathlib import Path
+
+root = Path("/project/yli4/ypan/lipid_library/inhouse_finetune_v2")
+
+df = pd.read_csv(root / "all_products.csv")
+
+summary = df.groupby("aldehyde").agg(
+    structures=("structure_id", "size"),
+    total_conformers=("n_valid_3d", "sum"),
+    mean=("n_valid_3d", "mean"),
+    median=("n_valid_3d", "median"),
+    failed=("n_valid_3d", lambda x: (x == 0).sum()),
+    only_one=("n_valid_3d", lambda x: (x == 1).sum()),
+    full_ten=("n_valid_3d", lambda x: (x == 10).sum())
+)
+
+summary["coverage_pct"] = (
+    1 - summary["failed"] / summary["structures"]
+) * 100
+
+summary = summary.reindex(
+    [f"TT{i}" for i in range(1, 12)]
+)
+
+print(summary.round(2).to_string())
+
+print("\n===== OVERALL DISTRIBUTION =====")
+print(df["n_valid_3d"].value_counts().sort_index())
+
+print("\nTotal conformers:", df["n_valid_3d"].sum())
+PY
+
 

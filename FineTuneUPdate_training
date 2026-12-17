@@ -110,3 +110,142 @@ print("\nALL 15 FOLDS VERIFIED")
 print("Results saved to:", root.parent)
 PY
 
+###
+
+conda activate heart_gpu
+
+python - <<'PY'
+from pathlib import Path
+import pandas as pd
+import numpy as np
+from sklearn.linear_model import LinearRegression, Ridge
+from scipy.stats import pearsonr, spearmanr
+
+root = Path(
+    "/project/yli4/ypan/lipid_library/inhouse_benchmark_v2"
+)
+
+samples = pd.read_csv(root / "sample_index.csv")
+
+cols = ["anhydride", "alcohol", "aldehyde"]
+
+X = pd.get_dummies(
+    samples[cols].astype(str),
+    dtype=float
+)
+
+X_tt = pd.get_dummies(
+    samples["aldehyde"].astype(str),
+    dtype=float
+)
+
+X_inter = X.copy()
+
+for i, a in enumerate(cols):
+    for b in cols[i+1:]:
+        interaction = (
+            samples[a].astype(str) + "_" +
+            samples[b].astype(str)
+        )
+        encoded = pd.get_dummies(
+            interaction,
+            prefix=f"{a}_{b}",
+            dtype=float
+        )
+        X_inter = pd.concat(
+            [X_inter, encoded], axis=1
+        )
+
+y = samples["target_log2"].to_numpy()
+
+rows = []
+
+for fold in range(1, 6):
+
+    split = pd.read_csv(
+        root / "splits" / f"fold_{fold:02d}.csv"
+    )
+
+    train = samples.sample_id.isin(
+        split.loc[split.split == "train", "sample_id"]
+    ).to_numpy()
+
+    val = samples.sample_id.isin(
+        split.loc[
+            split.split.isin(["validation", "val"]),
+            "sample_id"
+        ]
+    ).to_numpy()
+
+    assert train.sum() in [675, 676]
+    assert val.sum() in [168, 169]
+    assert not (train & val).any()
+
+    models = {
+        "mean": (None, None),
+        "TT_only": (LinearRegression(), X_tt),
+        "additive": (LinearRegression(), X),
+        "interaction": (Ridge(alpha=1.0), X_inter)
+    }
+
+    for name, (model, features) in models.items():
+
+        actual = y[val]
+
+        if model is None:
+            pred = np.full(
+                val.sum(), y[train].mean()
+            )
+        else:
+            model.fit(features.loc[train], y[train])
+            pred = model.predict(features.loc[val])
+
+        top = np.argsort(actual)[
+            -int(np.ceil(len(actual) * 0.25)):
+        ]
+
+        def corr(a, b, fn):
+            if np.ptp(a) == 0 or np.ptp(b) == 0:
+                return np.nan
+            return fn(a, b)[0]
+
+        rows.append({
+            "model": name,
+            "fold": fold,
+            "pearson": corr(actual, pred, pearsonr),
+            "spearman": corr(actual, pred, spearmanr),
+            "rmse": np.sqrt(np.mean((actual-pred)**2)),
+            "mae": np.mean(np.abs(actual-pred)),
+            "top25_pearson": corr(
+                actual[top], pred[top], pearsonr
+            )
+        })
+
+df = pd.DataFrame(rows)
+
+metrics = [
+    "pearson", "spearman", "rmse",
+    "mae", "top25_pearson"
+]
+
+summary = df.groupby("model")[metrics].agg(
+    ["mean", "std"]
+)
+
+print("\n=== Statistical Baseline ===")
+print(summary.round(4).to_string())
+
+output = Path(
+    "/project/yli4/ypan/runs/h200/finetune/heart-ft-v1"
+)
+
+df.to_csv(
+    output / "statistical_baseline_folds.csv",
+    index=False
+)
+
+summary.to_csv(
+    output / "statistical_baseline_summary.csv"
+)
+PY
+

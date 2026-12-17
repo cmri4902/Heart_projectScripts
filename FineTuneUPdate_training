@@ -289,3 +289,15 @@ grep -nE 'replay.only|REPLAY_ONLY|holdout' \
     model/finetune/*.py \
     model/finetune/*.sh
 
+####
+
+RUN=/project/yli4/ypan/runs/h200/finetune/heart-ft-v1
+
+find "$RUN" -path '*/holdout_test_*/*' \
+    -type f | sort
+
+####
+
+find "$RUN" -path '*/holdout_test_*/test_summary.csv' \
+    -print -exec cat {} \;
+

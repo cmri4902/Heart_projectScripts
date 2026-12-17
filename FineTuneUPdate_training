@@ -1,0 +1,29 @@
+####
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+conda activate heart_gpu
+
+ls -lh model/finetune/
+
+###
+
+python model/finetune/prepare_benchmark_dataset_v2.py
+
+##### check output 
+
+ls -lh /project/yli4/ypan/lipid_library/inhouse_benchmark_v2/
+
+ls -lh /project/yli4/ypan/lipid_library/inhouse_benchmark_v2/splits/
+
+####
+
+bash model/finetune/submit_heart_finetune.sh heart-ft-v1
+
+####
+
+squeue -u "$USER"
+
+####
+
+tail -f /project/yli4/ypan/runs/h200/finetune/heart-ft-v1/logs/smoke-*.log

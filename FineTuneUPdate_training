@@ -259,3 +259,10 @@ sbatch model/finetune/submit_heart_test.sh replay
 
 sbatch model/finetune/submit_heart_test.sh test
 
+####
+
+find "$RUN" \
+  \( -name "test_summary.csv" \
+  -o -name "validation_replay.json" \) \
+  -print -exec cat {} \;
+

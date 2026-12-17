@@ -261,6 +261,10 @@ sbatch model/finetune/submit_heart_test.sh test
 
 ####
 
+RUN=/project/yli4/ypan/runs/h200/finetune/heart-ft-v1
+
+ls -ltr "$RUN"
+
 find "$RUN" \
   \( -name "test_summary.csv" \
   -o -name "validation_replay.json" \) \

@@ -301,3 +301,49 @@ find "$RUN" -path '*/holdout_test_*/*' \
 find "$RUN" -path '*/holdout_test_*/test_summary.csv' \
     -print -exec cat {} \;
 
+####
+
+cd /project/yli4/ypan/lipid_library/inhouse_benchmark_v2
+
+python - <<'PY'
+import pandas as pd
+
+df = pd.read_csv("sample_index.csv")
+ids = pd.read_csv("splits/train_ids.csv")
+
+df = df[df["sample_id"].isin(ids["sample_id"])].copy()
+
+y = "target_log2"
+g = "aldehyde"
+
+print("\n=== Development dataset ===")
+print("Samples:", len(df))
+
+print("\n=== TT activity distribution ===")
+summary = df.groupby(g)[y].agg(
+    ["count", "mean", "std", "median", "min", "max"]
+)
+print(summary.sort_values("mean", ascending=False).round(4))
+
+overall = df[y].mean()
+group_mean = df.groupby(g)[y].transform("mean")
+
+ss_total = ((df[y] - overall)**2).sum()
+ss_between = ((group_mean - overall)**2).sum()
+ss_within = ((df[y] - group_mean)**2).sum()
+
+print("\n=== Variance decomposition ===")
+print("Between-TT fraction:", round(ss_between / ss_total, 4))
+print("Within-TT fraction: ", round(ss_within / ss_total, 4))
+
+df["top25"] = df[y] >= df[y].quantile(0.75)
+
+print("\n=== High-activity enrichment by TT ===")
+print(
+    df.groupby(g)["top25"]
+      .agg(["sum", "count", "mean"])
+      .sort_values("mean", ascending=False)
+      .round(4)
+)
+PY
+

@@ -27,3 +27,21 @@ squeue -u "$USER"
 ####
 
 tail -f /project/yli4/ypan/runs/h200/finetune/heart-ft-v1/logs/smoke-*.log
+
+####
+
+RUN=/project/yli4/ypan/runs/h200/finetune/heart-ft-v1
+
+find "$RUN/cv" -name "checkpoint_best.pt" | wc -l
+
+find "$RUN/cv" -name "complete.json" | wc -l
+
+find "$RUN/cv" -name "history.jsonl" \
+  -exec wc -l {} \;
+
+####
+
+tail -n 5 "$RUN/cv/general/fold_1/history.jsonl"
+
+cat "$RUN/cv/general/fold_1/complete.json"
+

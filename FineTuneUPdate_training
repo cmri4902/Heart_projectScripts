@@ -270,3 +270,12 @@ find "$RUN" \
   -o -name "validation_replay.json" \) \
   -print -exec cat {} \;
 
+##
+
+RUN=/project/yli4/ypan/runs/h200/finetune/heart-ft-v1/holdout_replay_1033123
+
+ls -lh "$RUN"
+
+find "$RUN" -name "test_summary.csv" \
+  -print -exec cat {} \;
+

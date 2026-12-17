@@ -249,3 +249,13 @@ summary.to_csv(
 )
 PY
 
+###
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+sbatch model/finetune/submit_heart_test.sh replay
+
+###
+
+sbatch model/finetune/submit_heart_test.sh test
+

@@ -279,3 +279,13 @@ ls -lh "$RUN"
 find "$RUN" -name "test_summary.csv" \
   -print -exec cat {} \;
 
+####
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+ls -lh model/finetune/
+
+grep -nE 'replay.only|REPLAY_ONLY|holdout' \
+    model/finetune/*.py \
+    model/finetune/*.sh
+

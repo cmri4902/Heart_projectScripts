@@ -45,3 +45,68 @@ tail -n 5 "$RUN/cv/general/fold_1/history.jsonl"
 
 cat "$RUN/cv/general/fold_1/complete.json"
 
+####
+
+conda activate heart_gpu
+
+python - <<'PY'
+import json
+from pathlib import Path
+import pandas as pd
+
+root = Path(
+    "/project/yli4/ypan/runs/h200/finetune/heart-ft-v1/cv"
+)
+
+rows = []
+
+for model in ["general", "model_a", "model_b"]:
+    for fold in range(1, 6):
+        path = root / model / f"fold_{fold}"
+
+        with open(path / "history.jsonl") as f:
+            history = [
+                json.loads(line)
+                for line in f if line.strip()
+            ]
+
+        assert len(history) == 32, path
+        assert (path / "checkpoint_best.pt").is_file(), path
+        assert (path / "complete.json").is_file(), path
+
+        best = min(history, key=lambda x: x["rmse"])
+
+        rows.append({
+            "model": model,
+            "fold": fold,
+            "best_epoch": best["epoch"],
+            "train_mse": best["train_mse"],
+            "rmse": best["rmse"],
+            "mae": best["mae"],
+            "pearson": best["pearson"],
+            "spearman": best["spearman"],
+            "top25_pearson": best["top25_pearson"]
+        })
+
+df = pd.DataFrame(rows)
+
+print("\n=== Individual Fold Results ===")
+print(df.round(4).to_string(index=False))
+
+metrics = [
+    "pearson", "spearman", "rmse",
+    "mae", "top25_pearson"
+]
+
+summary = df.groupby("model")[metrics].agg(["mean", "std"])
+
+print("\n=== Model Comparison ===")
+print(summary.round(4).to_string())
+
+df.to_csv(root.parent / "cv_fold_results.csv", index=False)
+summary.to_csv(root.parent / "cv_summary.csv")
+
+print("\nALL 15 FOLDS VERIFIED")
+print("Results saved to:", root.parent)
+PY
+

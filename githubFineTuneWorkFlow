@@ -61,5 +61,11 @@ ls model/finetune/experiments/exp_01/
 
 ##
 
-git merge-base --is-ancestor fe4a183 HEAD && echo "Previous commit included"
+cd model/finetune/experiments/exp_01
 
+python -m pytest test_interaction_ridge_holdout.py -v -rs
+
+
+python -u interaction_ridge_holdout.py \
+  --dataset /project/yli4/ypan/lipid_library/inhouse_benchmark_v2 \
+  --output /project/yli4/ypan/runs/h200/finetune/experiments/exp_01

@@ -37,4 +37,16 @@ ls model/finetune/experiments/exp_01/
 
 ##
 
+git ls-tree -r --name-only 'stash@{0}^3' | while IFS= read -r f; do
+    if [ ! -e "$f" ]; then
+        echo "MISSING: $f"
+    elif git show "stash@{0}^3:$f" | cmp -s - "$f"; then
+        echo "IDENTICAL: $f"
+    else
+        echo "DIFFERENT: $f"
+    fi
+done
+
+##
+
 git pull --ff-only

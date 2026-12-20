@@ -69,3 +69,33 @@ python -m pytest test_interaction_ridge_holdout.py -v -rs
 python -u interaction_ridge_holdout.py \
   --dataset /project/yli4/ypan/lipid_library/inhouse_benchmark_v2 \
   --output /project/yli4/ypan/runs/h200/finetune/experiments/exp_01
+
+## test exprince 2 
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+git pull --ff-only
+
+##
+cd model/finetune/experiments/exp_02
+
+python -m pytest test_within_tt_diagnostics.py -q
+
+##
+
+PROJECT=/project/yli4/ypan
+BASE="$PROJECT/runs/h200/finetune"
+RUN="$BASE/heart-ft-v1"
+
+python -u within_tt_diagnostics.py \
+  --dataset "$PROJECT/lipid_library/inhouse_benchmark_v2" \
+  --ridge-run "$BASE/experiments/exp_01" \
+  --molecular-run "$RUN" \
+  --holdout-run "$RUN/holdout_test_1033136" \
+  --output "$BASE/experiments/exp_02"
+
+## check completeness 
+
+cat "$BASE/experiments/exp_02/complete.json"
+
+ls "$BASE/experiments/exp_02"

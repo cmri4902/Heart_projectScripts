@@ -50,3 +50,12 @@ done
 ##
 
 git pull --ff-only
+
+##
+
+git show 'stash@{0}^3:model/finetune/finetune_heart.py' | diff -u - model/finetune/finetune_heart.py
+
+git branch --show-current
+git log -1 --oneline
+ls model/finetune/experiments/exp_01/
+

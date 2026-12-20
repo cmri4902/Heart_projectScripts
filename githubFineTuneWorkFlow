@@ -59,3 +59,7 @@ git branch --show-current
 git log -1 --oneline
 ls model/finetune/experiments/exp_01/
 
+##
+
+git merge-base --is-ancestor fe4a183 HEAD && echo "Previous commit included"
+

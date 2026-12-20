@@ -20,3 +20,11 @@ git pull --ff-only
 git log -1 --oneline
 ls model/finetune/experiments/exp_01/
 
+##
+
+git stash push -u -m "HPC local files before development sync"
+
+git stash list
+git stash show --include-untracked --stat stash@{0}
+git status --short
+

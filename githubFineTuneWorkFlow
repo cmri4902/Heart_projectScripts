@@ -28,3 +28,13 @@ git stash list
 git stash show --include-untracked --stat stash@{0}
 git status --short
 
+##
+
+git switch -c development/finetuning-experiments --track origin/development/finetuning-experiments
+
+git log -1 --oneline
+ls model/finetune/experiments/exp_01/
+
+##
+
+git pull --ff-only

@@ -99,3 +99,8 @@ python -u within_tt_diagnostics.py \
 cat "$BASE/experiments/exp_02/complete.json"
 
 ls "$BASE/experiments/exp_02"
+
+## 
+
+cat "$BASE/experiments/exp_02/centered_metrics.csv"
+cat "$BASE/experiments/exp_02/paired_error_comparisons.json"

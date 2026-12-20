@@ -1,0 +1,22 @@
+###
+
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+git status --short
+git branch --show-current
+
+##
+
+git fetch origin development/finetuning-experiments
+
+##
+
+git switch -c development/finetuning-experiments --track origin/development/finetuning-experiments
+
+git switch development/finetuning-experiments
+git pull --ff-only
+
+git log -1 --oneline
+ls model/finetune/experiments/exp_01/
+

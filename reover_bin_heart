@@ -211,3 +211,26 @@ check UGI smoke test
     exit "$result"
 )
 
+#### find the ugi geneate from it
+
+ROOT="${PYTEST_DEBUG_TEMPROOT:-$(python -c 'import tempfile; print(tempfile.gettempdir())')}/pytest-of-$(id -un)"
+
+RUN=$(readlink -f "$ROOT/pytest-current")
+
+echo "===== PYTEST OUTPUT DIRECTORY ====="
+echo "$RUN"
+
+ls -lah "$RUN"
+du -sh "$RUN"
+
+#### remove it one it make sure is correct location 
+
+if [[ "$RUN" =~ /pytest-of-ypan/pytest-[0-9]+$ ]] \
+    && [ -d "$RUN/v2lib0" ]; then
+    du -sh "$RUN"
+    rm -rI -- "$RUN"
+else
+    echo "STOP: Ugi test directory not confirmed"
+fi
+
+### 

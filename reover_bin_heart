@@ -263,5 +263,49 @@ do
     fi
 done
 
-####
+#### smoke test for model A
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+git status --short
+git fetch origin
+git switch --detach e953858
+
+git log -1 --oneline
+
+### actual dry run 
+
+conda activate heart_gpu
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining/model/pretrain
+
+bash scripts/continual_virtual_only.sh --smoke 10 --dry-run
+
+#### make sure nothing in there 
+
+ls -ld /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-v2-smoke
+
+## if nothing in there 
+
+CMRI_CONFIRM_SUBMIT=1 \
+bash scripts/continual_virtual_only.sh --smoke 10 --submit
+
+squeue -u "$USER"
+
+A=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-v2-smoke
+
+ls -lh "$A"
+tail -n 60 "$A"/train-*.log
+
+### model b dry test 
+
+bash scripts/continual_virtual_lnpdb_ckpt.sh --smoke 10 --dry-run
+
+###
+
+ls -ld /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-ckpt-gbf-v2-smoke
+
+
+
+
 

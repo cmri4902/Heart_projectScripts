@@ -1,0 +1,46 @@
+###
+
+cd ../exp_04
+
+python -m pytest test_lototo_splits.py \
+    test_lototo_analysis.py \
+    test_lototo_runtime.py -q
+
+### check all require package
+
+python -c "import rdkit, sklearn, scipy, matplotlib; print('All dependencies OK'); print('RDKit:', rdkit.__version__)"
+
+### set up path 
+
+export EXP04_REPO="$EXP03_REPO"
+export EXP04_UNICORE="$EXP03_UNICORE"
+export EXP04_DATA="$EXP03_DATA"
+export EXP04_REFERENCE_RUN="$EXP03_REFERENCE_RUN"
+export EXP04_DICT="$EXP03_DICT"
+
+export EXP04_OUTBASE=/project/yli4/ypan/runs/h200/finetune/experiments/exp_04
+
+export EXP04_SPLITS="$EXP04_OUTBASE/splits_lototo_v1"
+
+export EXP04_CKPT_GENERAL="$EXP03_CONFIG_CHECKPOINT"
+
+export EXP04_CKPT_MODEL_A=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-v2/checkpoint_best.pt
+
+export EXP04_CKPT_MODEL_B=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-ckpt-gbf-v2/checkpoint_best.pt
+
+export EXP04_EXP03_VALIDATION="$RUN03"
+export EXP04_CONDA_ENV="$CONDA_PREFIX"
+export EXP04_GRES="gpu:h200:1"
+
+unset EXP04_MAX_ATOMS
+
+###
+
+bash submit_exp04.sh splits
+
+squeue -u "$USER"
+
+cat "$EXP04_SPLITS/complete.json"
+cat "$EXP04_SPLITS/group_index.csv"
+cat "$EXP04_SPLITS/structure_overlap.json"
+

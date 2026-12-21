@@ -121,3 +121,10 @@ ls "$RUN03"/cv/random_init/fold_*/complete.json
 bash submit_exp03.sh eval exp03-scratch-v2 replay
 
 bash submit_exp03.sh eval exp03-scratch-v2 test
+
+####
+
+tail -n 100 "$RUN03"/logs/replay-*.log
+
+tail -n 100 "$(ls -t "$RUN03"/logs/replay-*.log | head -1)"
+

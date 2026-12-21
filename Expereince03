@@ -1,0 +1,58 @@
+### expereince 3 test 
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining/model/finetune/experiments/exp_03
+
+export PYTHONPATH="$HOME/heart_liver/model_train/third_party/Uni-Core:${PYTHONPATH:-}"
+
+python -m pytest test_random_init_control.py -v
+
+### smoke test expereince 3 
+
+export EXP03_REPO=/home/ypan/heart_liver/model_train/heart-molecular-pretraining
+export EXP03_UNICORE=$HOME/heart_liver/model_train/third_party/Uni-Core
+export EXP03_DATA=/project/yli4/ypan/lipid_library/inhouse_benchmark_v2
+export EXP03_CONFIG_CHECKPOINT=/project/yli4/ypan/runs/h200/full/heart-h200-b448-v1/checkpoint_best.pt
+export EXP03_OUTBASE=/project/yli4/ypan/runs/h200/finetune/experiments/exp_03
+export EXP03_REFERENCE_RUN=/project/yli4/ypan/runs/h200/finetune/heart-ft-v1/cv/general/fold_1
+export EXP03_DICT=/project/yli4/ypan/UniMolReference/ligand_data/ligands/dict.txt
+
+export EXP03_MAX_ATOMS=$(python -c "import json,os; v=json.load(open(os.environ['EXP03_REFERENCE_RUN']+'/run_config.json'))['settings']['max_atoms']; print('' if v is None else v)")
+
+export RUN03=$EXP03_OUTBASE/exp03-scratch-v1
+
+bash submit_exp03.sh smoke exp03-scratch-v1
+squeue -u "$USER"
+
+## check smoke test result 
+
+tail -n 60 "$RUN03"/logs/smoke-*.log
+cat "$RUN03/smoke/parity.json"
+cat "$RUN03/smoke/ALL_PASSED"
+
+## 5 fole training 
+
+export EXP03_CONCURRENCY=2
+
+bash submit_exp03.sh cv exp03-scratch-v1
+squeue -u "$USER"
+
+### validation replay 
+
+bash submit_exp03.sh eval exp03-scratch-v1 replay
+squeue -u "$USER"
+
+### check validation result 
+
+tail -n 60 "$RUN03"/logs/replay-*.log
+
+#### hold out evalutation 
+
+bash submit_exp03.sh eval exp03-scratch-v1 test
+squeue -u "$USER"
+
+### prediction result check 
+
+cat "$RUN03"/holdout_test_*/test_summary.csv
+
+
+

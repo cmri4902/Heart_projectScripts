@@ -23,6 +23,18 @@ export RUN03=$EXP03_OUTBASE/exp03-scratch-v1
 bash submit_exp03.sh smoke exp03-scratch-v1
 squeue -u "$USER"
 
+
+## smoke test fail no module name suspend different virtual environment 
+echo "$CONDA_PREFIX"
+echo "${EXP03_CONDA_ENV:-not_set}"
+which python
+
+python -c "import sys; print(sys.executable); print(sys.prefix)"
+
+python -m pip show tokenizers
+
+python -c "from unicore.data import Dictionary; print('Uni-Core OK')"
+
 ## check smoke test result 
 
 tail -n 60 "$RUN03"/logs/smoke-*.log

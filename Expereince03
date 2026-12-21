@@ -36,7 +36,21 @@ python -m pytest test_random_init_control.py -v
 
 ### smoke test expereince 3 
 
+export EXP03_GRES="gpu:h200:1"
+export EXP04_GRES="gpu:h200:1"
 
+unset EXP03_MAX_ATOMS EXP04_MAX_ATOMS
+
+cd model/finetune/experiments/exp_03
+
+bash submit_exp03.sh smoke exp03-scratch-v2
+
+
+export RUN03="$EXP03_OUTBASE/exp03-scratch-v2"
+
+squeue -u "$USER"
+
+tail -n 80 "$RUN03"/logs/smoke-*.log
 
 
 

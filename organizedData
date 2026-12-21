@@ -124,6 +124,12 @@ git rev-parse HEAD
 git ls-remote origin \
     refs/heads/development/finetuning-experiments
 
+#### check lipid library 
+
+ls -lah /home/ypan/heart_liver/model_train/lipid_library
+ls -lah /home/ypan/heart_liver/model_train/runs
+
+
     
 
 

@@ -110,3 +110,29 @@ PYTHONNOUSERSITE=1 python tools/heart_env_check.py \
 
 echo "ENV_EXIT_CODE=$?"
 
+### recover step 5 
+
+(
+    cd "${TEST_REPO:?TEST_REPO is not set}" || exit 1
+
+    case "$(pwd -P)" in
+        /tmp/heart-rec001.*) ;;
+        *) echo "ERROR: Not the test repository"; exit 1 ;;
+    esac
+
+    git fetch origin maintenance/project-consolidation || exit 1
+
+    git checkout --detach 50dff31e60bf89eafe167d9f378dce63d97a83d1 || exit 1
+
+    git log -1 --oneline
+
+    echo "===== REC-005 TRACKED FILES ====="
+
+    git ls-files .gitattributes .gitignore runs/slurm/.gitkeep
+
+    echo "===== BASELINE VERIFICATION ====="
+
+    bin/heart --json baseline
+    echo "BASELINE_EXIT_CODE=$?"
+)
+

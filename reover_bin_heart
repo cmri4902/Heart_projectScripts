@@ -187,20 +187,7 @@ echo "ENV_EXIT_CODE=$?"
 
 ## clean up afterward if sucess 
 
-(
-    ROOT=$(realpath -e /project/yli4/ypan/runs/h200/smoke) || exit 1
-
-    read -r -p "Enter completed smoke run path: " INPUT
-    RUN=$(realpath -e "$INPUT") || exit 1
-
-    if [[ -d "$RUN" && "$(dirname "$RUN")" == "$ROOT" \
-          && "$(basename "$RUN")" == heart-smoke-test-* ]]; then
-        du -sh "$RUN"
-        ls -lah "$RUN"
-        rm -rI -- "$RUN"
-    else
-        echo "REFUSED: Not a recognized General smoke directory"
-    fi
-)
+git -C "$TEST_REPO" grep -nE \
+'hpc_lipid_scripts_backup|model_b_backups|heart-molecular-pretraining-v2|heart-molecular-pretraining-v3'
 
 ##

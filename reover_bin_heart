@@ -170,3 +170,18 @@ echo "ENV_EXIT_CODE=$?"
     HEART_DRY_RUN=1 bash model/pretrain/scripts/pretrain_smoke.sh
 )
 
+##
+
+(
+    cd "$TEST_REPO/model/pretrain" || exit 1
+
+    unset RESUME_DIR HEART_EXTRA_ARGS HEART_TRAIN_ENTRY
+
+    HEART_REPO="$TEST_REPO" \
+    HEART_DRY_RUN=0 \
+    MAX_UPDATE=10 \
+    BATCH_SIZE=4 \
+    NUM_WORKERS=0 \
+    bash scripts/pretrain_smoke.sh
+)
+

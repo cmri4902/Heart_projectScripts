@@ -18,3 +18,38 @@ find /project/yli4/ypan/evaluation/pretrained \
 -type f -name "comparison.csv" \
 -print -exec cat {} \;
 
+####
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+git branch --show-current
+git rev-parse HEAD
+git status --short
+
+####
+
+for path in \
+    bin \
+    docs \
+    config/general_baseline_manifest.json \
+    environment.yml \
+    requirements.txt \
+    pyproject.toml
+do
+    if [ -e "$path" ]; then
+        echo "FOUND: $path"
+    else
+        echo "MISSING: $path"
+    fi
+done
+
+####
+
+git ls-files --others --exclude-standard |
+    grep -E '\.(py|sh|sbatch|yaml|yml|json|md|toml|txt)$'
+
+####
+
+git ls-files --others --ignored --exclude-standard |
+    grep -E '\.(py|sh|sbatch|yaml|yml|toml)$'
+

@@ -58,3 +58,19 @@ cat "$EXP04_SPLITS/structure_overlap.json"
 python -m pytest test_lototo_splits.py -x -v --tb=short
 
 python -m pytest test_lototo_splits.py::TestPreparation::test_cli_succeeds_and_marks_completion -v --tb=short
+
+##
+
+cd "$EXP03_REPO"
+
+git pull --ff-only
+git log -1 --oneline
+
+cd model/finetune/experiments/exp_04
+
+python -m pytest \
+  test_lototo_splits.py \
+  test_lototo_analysis.py \
+  test_lototo_runtime.py -q
+
+  

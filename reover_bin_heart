@@ -58,3 +58,22 @@ export HEART_PYTHON="$(command -v python)"
     echo "PASSED: $passed / 6"
     echo "FAILED: $failed / 6"
 )
+
+## revoer step 2
+
+(
+    cd "$TEST_REPO" || exit 1
+
+    git fetch origin maintenance/project-consolidation &&
+    git switch --detach 74b7ef6f5c73c5fd56c3bcf5b4ad0ceb625ca0c4 || exit 1
+
+    git log -1 --oneline
+
+    export HEART_PYTHON="$(command -v python)"
+
+    sha256sum config/general_baseline_manifest.json
+
+    bin/heart --json baseline
+    echo "BASELINE_EXIT_CODE=$?"
+)
+

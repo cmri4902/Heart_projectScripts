@@ -147,3 +147,18 @@ echo "ENV_EXIT_CODE=$?"
     echo "BASELINE_EXIT_CODE=$?"
 )
 
+### protect notebook 
+
+(
+    cd "${TEST_REPO:?TEST_REPO is not set}" || exit 1
+    [[ "$(pwd -P)" == /tmp/heart-rec001.* ]] || exit 1
+
+    git fetch origin maintenance/project-consolidation || exit 1
+    git switch --detach e9538586c4e5850b58aa818c1ed0bb4e69ac6d83 || exit 1
+    git log -1 --oneline
+
+    export HEART_PYTHON="$(command -v python)"
+    bin/heart --json baseline
+    echo "BASELINE_EXIT_CODE=$?"
+)
+

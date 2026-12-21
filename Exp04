@@ -57,3 +57,4 @@ cat "$EXP04_SPLITS/structure_overlap.json"
 
 python -m pytest test_lototo_splits.py -x -v --tb=short
 
+python -m pytest test_lototo_splits.py::TestPreparation::test_cli_succeeds_and_marks_completion -v --tb=short

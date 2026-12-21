@@ -162,3 +162,11 @@ echo "ENV_EXIT_CODE=$?"
     echo "BASELINE_EXIT_CODE=$?"
 )
 
+## check general training setting 
+
+(
+    cd "${TEST_REPO:?TEST_REPO not set}" || exit 1
+    export HEART_REPO="$PWD"
+    HEART_DRY_RUN=1 bash model/pretrain/scripts/pretrain_smoke.sh
+)
+

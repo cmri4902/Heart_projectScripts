@@ -77,3 +77,36 @@ export HEART_PYTHON="$(command -v python)"
     echo "BASELINE_EXIT_CODE=$?"
 )
 
+#### recover step3 
+
+cd "$TEST_REPO"
+
+git fetch origin maintenance/project-consolidation
+
+git checkout --detach be457d357dca38989549ad3e5289bfc96ff17270
+
+git log -1 --oneline
+
+export HEART_PYTHON="$(command -v python)"
+
+bin/heart --json baseline
+echo "BASELINE_EXIT_CODE=$?"
+
+#### fix data 
+
+cd "$TEST_REPO/model"
+
+python -m pytest pretrain/tests/test_fixture_data.py -v
+
+#####
+
+cd "$TEST_REPO/model/pretrain"
+
+PYTHONNOUSERSITE=1 python tools/heart_env_check.py \
+  --env-prefix /home/ypan/.conda/envs/heart_gpu \
+  --requirements requirements-heart.txt \
+  --unicore-src /home/ypan/heart_liver/model_train/third_party/Uni-Core \
+  --unicore-commit ace6fae1c8479a9751f2bb1e1d6e4047427bc134
+
+echo "ENV_EXIT_CODE=$?"
+

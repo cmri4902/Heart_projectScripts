@@ -86,3 +86,44 @@ du -sh evidence figures_for_slides \
     logs maintenance notebooks scripts slurm
 
 
+
+
+#####
+
+
+BASE=/home/ypan/heart_liver/model_train
+
+find "$BASE" -maxdepth 6 \
+    -type d \( \
+        -name .git -o \
+        -name third_party -o \
+        -name __pycache__ -o \
+        -name .ipynb_checkpoints -o \
+        -name '.venv*' \
+    \) -prune -o \
+    -type f \( \
+        -path "*/bin/heart" -o \
+        -name "general_baseline_manifest.json" -o \
+        -name "environment.yml" -o \
+        -name "environment.yaml" -o \
+        -name "requirements.txt" -o \
+        -name "pyproject.toml" -o \
+        -name "GENERAL_BASELINE_INTEGRITY.md" -o \
+        -name "LIBRARY_QUALITY_CRITERIA.md" -o \
+        -name "CODE_AUDIT.md" \
+    \) -print
+
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+git grep -n -E \
+'bin/heart|general_baseline_manifest|docs/|environment.yml|requirements.txt|pyproject.toml'
+
+git rev-parse HEAD
+
+git ls-remote origin \
+    refs/heads/development/finetuning-experiments
+
+    
+
+

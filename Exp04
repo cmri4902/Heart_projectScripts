@@ -53,3 +53,7 @@ cat "$EXP04_SPLITS/complete.json"
 cat "$EXP04_SPLITS/group_index.csv"
 cat "$EXP04_SPLITS/structure_overlap.json"
 
+###
+
+python -m pytest test_lototo_splits.py -x -v --tb=short
+

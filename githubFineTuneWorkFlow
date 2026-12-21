@@ -104,3 +104,21 @@ ls "$BASE/experiments/exp_02"
 
 cat "$BASE/experiments/exp_02/centered_metrics.csv"
 cat "$BASE/experiments/exp_02/paired_error_comparisons.json"
+
+## check if the private affect to HPC 
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+git status --short
+git branch --show-current
+git ls-remote origin HEAD
+
+## if private still work 
+
+git pull --ff-only
+git log -3 --oneline
+
+
+
+
+

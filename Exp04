@@ -6,6 +6,15 @@ python -m pytest test_lototo_splits.py \
     test_lototo_analysis.py \
     test_lototo_runtime.py -q
 
+
+####
+python -c "import importlib.util as u; \
+print({m: u.find_spec(m) is not None for m in \
+['numpy','torch','tokenizers','sklearn','scipy','matplotlib','rdkit','pandas','lmdb']})"
+
+### once previous job complete 
+python -m pip install --dry-run scikit-learn
+
 ### check all require package
 
 python -c "import rdkit, sklearn, scipy, matplotlib; print('All dependencies OK'); print('RDKit:', rdkit.__version__)"

@@ -53,3 +53,25 @@ git ls-files --others --exclude-standard |
 git ls-files --others --ignored --exclude-standard |
     grep -E '\.(py|sh|sbatch|yaml|yml|toml)$'
 
+####
+
+git log --all --oneline -- \
+    bin/ \
+    docs/ \
+    config/general_baseline_manifest.json \
+    environment.yml \
+    requirements.txt \
+    pyproject.toml
+
+####
+
+cd -
+pwd
+ls -lah
+
+####
+
+find . -type f -name "*.ipynb" \
+    ! -path "*/.ipynb_checkpoints/*" | sort
+
+    

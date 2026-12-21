@@ -136,3 +136,14 @@ echo "ENV_EXIT_CODE=$?"
     echo "BASELINE_EXIT_CODE=$?"
 )
 
+### recovery step 6 
+
+(
+    cd "$TEST_REPO" || exit 1
+    git fetch origin maintenance/project-consolidation
+    git checkout --detach 6005b4f
+    git log -1 --oneline
+    bin/heart --json baseline
+    echo "BASELINE_EXIT_CODE=$?"
+)
+

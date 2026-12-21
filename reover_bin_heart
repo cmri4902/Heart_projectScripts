@@ -285,11 +285,11 @@ echo "SLURM_JOB_ID=${SLURM_JOB_ID:-none}"
 
 bash scripts/continual_virtual_only.sh --smoke 10 --dry-run
 
-#### make sure nothing in there 
+export CMRI_RUN_SUBDIR=smoke-recovery-20261221-e953858
 
-ls -ld /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-v2-smoke
+git rev-parse --short HEAD
 
-## if nothing in there 
+bash scripts/continual_virtual_only.sh --smoke 10 --dry-run
 
 CMRI_CONFIRM_SUBMIT=1 \
 bash scripts/continual_virtual_only.sh --smoke 10 --submit

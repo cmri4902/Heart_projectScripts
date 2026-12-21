@@ -213,15 +213,11 @@ check UGI smoke test
 
 #### find the ugi geneate from it
 
-ROOT="${PYTEST_DEBUG_TEMPROOT:-$(python -c 'import tempfile; print(tempfile.gettempdir())')}/pytest-of-$(id -un)"
-
-RUN=$(readlink -f "$ROOT/pytest-current")
-
-echo "===== PYTEST OUTPUT DIRECTORY ====="
-echo "$RUN"
-
-ls -lah "$RUN"
-du -sh "$RUN"
+find /tmp/pytest-of-ypan/ \
+    -maxdepth 3 \
+    -type d \
+    -name "v2lib*" \
+    -print
 
 #### remove it one it make sure is correct location 
 
@@ -233,4 +229,37 @@ else
     echo "STOP: Ugi test directory not confirmed"
 fi
 
-### 
+### check model A smoke test 
+
+export TEST_REPO=/tmp/heart-rec001.nvMmnf
+export ACTIVE_REPO=/home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+echo "===== TEST REPO ====="
+git -C "$TEST_REPO" log -1 --oneline
+
+echo "===== ACTIVE REPO ====="
+git -C "$ACTIVE_REPO" log -1 --oneline
+git -C "$ACTIVE_REPO" status --short
+
+echo "===== ACTIVE JOBS ====="
+squeue -u "$USER"
+
+#### 
+
+P=/project/yli4/ypan
+
+for f in \
+ "$P/runs/h200/full/heart-h200-b448-v1/checkpoint_best.pt" \
+ "$P/lipid_library/lmdb/splits.json" \
+ "$P/lipid_library/ugi_molecular_split_v2/molecular_split.json" \
+ "$P/audits/ugi_3d_final_view/final_dataset_view.json"
+do
+    if [ -r "$f" ]; then
+        echo "PASS: $f"
+    else
+        echo "MISSING: $f"
+    fi
+done
+
+####
+

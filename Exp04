@@ -59,14 +59,36 @@ python -m pytest test_lototo_splits.py -x -v --tb=short
 
 python -m pytest test_lototo_splits.py::TestPreparation::test_cli_succeeds_and_marks_completion -v --tb=short
 
-##
+## reload from here with updated test4 
 
-cd "$EXP03_REPO"
+module load miniconda3
+module load git
 
+source "$(conda info --base)/etc/profile.d/conda.sh"
+conda activate heart_gpu
+
+unset PYTHONHOME PYTHONSTARTUP
+
+export PYTHONPATH="/home/ypan/heart_liver/model_train/third_party/Uni-Core"
+export PYTHONNOUSERSITE=1
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONUNBUFFERED=1
+
+####
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+git status --short
+git branch --show-current
 git pull --ff-only
 git log -1 --oneline
 
-cd model/finetune/experiments/exp_04
+### check numpy and rdkit 
+
+python -c "import numpy, torch, rdkit; print(numpy.__version__, torch.__version__, rdkit.__version__)"
+
+### run test 4 
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining/model/finetune/experiments/exp_04
 
 python -m pytest \
   test_lototo_splits.py \

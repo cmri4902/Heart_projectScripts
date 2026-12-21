@@ -112,3 +112,12 @@ print(np.mean(results, axis=0))
 print("SD:")
 print(np.std(results, axis=0, ddof=1))
 PY
+
+
+###
+
+ls "$RUN03"/cv/random_init/fold_*/complete.json
+
+bash submit_exp03.sh eval exp03-scratch-v2 replay
+
+bash submit_exp03.sh eval exp03-scratch-v2 test

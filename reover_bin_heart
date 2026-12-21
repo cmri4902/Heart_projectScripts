@@ -246,6 +246,8 @@ squeue -u "$USER"
 
 #### 
 
+git -C "$ACTIVE_REPO" remote -v
+
 P=/project/yli4/ypan
 
 for f in \

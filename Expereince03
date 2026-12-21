@@ -65,3 +65,50 @@ bash submit_exp03.sh cv exp03-scratch-v2
 
 squeue -u "$USER"
 
+### check 5 fold result 
+
+cd "$EXP03_REPO/model/finetune/experiments/exp_03"
+
+export RUN03="$EXP03_OUTBASE/exp03-scratch-v2"
+
+for i in {1..5}; do
+    echo "===== Fold $i ====="
+    cat "$RUN03/cv/random_init/fold_$i/complete.json"
+done
+
+### 
+
+python - <<'PY'
+import os
+import csv
+import numpy as np
+from pathlib import Path
+from scipy.stats import pearsonr, spearmanr
+
+root = Path(os.environ["RUN03"]) / "cv/random_init"
+results = []
+
+for i in range(1, 6):
+    path = root / f"fold_{i}/validation_predictions.csv"
+    with path.open() as f:
+        rows = list(csv.DictReader(f))
+
+    y = np.array([float(r["actual_log2"]) for r in rows])
+    p = np.array([float(r["predicted_log2"]) for r in rows])
+
+    metrics = [
+        pearsonr(y, p)[0],
+        spearmanr(y, p)[0],
+        np.sqrt(np.mean((y-p)**2)),
+        np.mean(np.abs(y-p))
+    ]
+    results.append(metrics)
+    print(f"Fold {i}: Pearson={metrics[0]:.4f}, "
+          f"Spearman={metrics[1]:.4f}, "
+          f"RMSE={metrics[2]:.4f}, MAE={metrics[3]:.4f}")
+
+print("\nMean [Pearson, Spearman, RMSE, MAE]:")
+print(np.mean(results, axis=0))
+print("SD:")
+print(np.std(results, axis=0, ddof=1))
+PY

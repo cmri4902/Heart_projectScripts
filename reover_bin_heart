@@ -191,3 +191,23 @@ git -C "$TEST_REPO" grep -nE \
 'hpc_lipid_scripts_backup|model_b_backups|heart-molecular-pretraining-v2|heart-molecular-pretraining-v3'
 
 ##
+
+check UGI smoke test 
+
+(
+    cd "$TEST_REPO/model" || exit 1
+
+    echo "===== UGI SMOKE TEST ====="
+    git rev-parse HEAD
+
+    python -m pytest \
+      pretrain/tests/test_ugi_reaction.py \
+      pretrain/tests/integration/test_v2_library_pipeline.py::test_pool_library_is_complete_ready_and_production_shaped \
+      pretrain/tests/test_ugi_molecular_split_v2.py \
+      -v
+
+    result=$?
+    echo "UGI_SMOKE_EXIT_CODE=$result"
+    exit "$result"
+)
+

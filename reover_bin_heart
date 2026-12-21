@@ -344,6 +344,24 @@ JOB=XXXXXXX
 
 tail -f "$ROOT/slurm/$RUN-$JOB.out"
 
+#### siwtch back branch 
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+git status --short
+git branch --show-current
+git log -1 --oneline
+
+####
+
+git fetch origin
+git switch maintenance/project-consolidation
+
+#####
+
+git branch --show-current
+git log -1 --oneline
+git status --short
 
 
 

@@ -310,6 +310,31 @@ bash scripts/continual_virtual_lnpdb_ckpt.sh --smoke 10 --dry-run
 ls -ld /project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-ckpt-gbf-v2-smoke
 
 
+#### test smoke test model B 
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining/model/pretrain
+
+unset CMRI_RUN_SUBDIR
+
+SMOKE_SCRIPT=$(mktemp "$PWD/scripts/.model-b-smoke.XXXXXX.sh")
+
+sed 's/^CMRI_RUN_NAME=CMRI_model-continual-ugi-lnpdb-v2-ckpt-gbf-v2$/CMRI_RUN_NAME=CMRI_model-continual-ugi-lnpdb-v2-ckpt-gbf-v2-recovery-20261221/' \
+    scripts/continual_virtual_lnpdb_ckpt.sh > "$SMOKE_SCRIPT"
+
+diff -u scripts/continual_virtual_lnpdb_ckpt.sh "$SMOKE_SCRIPT"
+
+## dry run 
+
+bash "$SMOKE_SCRIPT" --smoke 10 --dry-run
+
+## 
+
+CMRI_CONFIRM_SUBMIT=1 \
+bash "$SMOKE_SCRIPT" --smoke 10 --submit
+
+
+
+
 
 
 

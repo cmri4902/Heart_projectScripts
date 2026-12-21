@@ -1,0 +1,20 @@
+##
+
+ls -ld /home/ypan/heart_liver/model_train/valid* \
+       /home/ypan/heart_liver/model_train/vald*
+
+###
+
+find \
+/project/yli4/ypan/runs/h200/full/heart-h200-b448-v1 \
+/project/yli4/ypan/runs/h200/CMRI_model/arms \
+-maxdepth 3 -type f \
+\( -name "*.log" -o -name "*.csv" -o -name "*.json" \) \
+| sort
+
+####
+
+find /project/yli4/ypan/evaluation/pretrained \
+-type f -name "comparison.csv" \
+-print -exec cat {} \;
+

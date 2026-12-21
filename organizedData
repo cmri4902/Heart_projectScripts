@@ -74,4 +74,15 @@ ls -lah
 find . -type f -name "*.ipynb" \
     ! -path "*/.ipynb_checkpoints/*" | sort
 
-    
+#### find evidence
+
+find evidence figures_for_slides \
+    -maxdepth 3 -type d | sort
+
+find scripts maintenance \
+    -maxdepth 2 -type f | sort
+
+du -sh evidence figures_for_slides \
+    logs maintenance notebooks scripts slurm
+
+

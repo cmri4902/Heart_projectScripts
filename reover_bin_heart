@@ -332,6 +332,18 @@ bash "$SMOKE_SCRIPT" --smoke 10 --dry-run
 CMRI_CONFIRM_SUBMIT=1 \
 bash "$SMOKE_SCRIPT" --smoke 10 --submit
 
+####
+
+ROOT=/project/yli4/ypan/runs/h200/CMRI_model
+
+RUN=CMRI_model-continual-ugi-lnpdb-v2-ckpt-gbf-v2-recovery-20261221-smoke
+
+D="$ROOT/arms/$RUN"
+
+JOB=XXXXXXX
+
+tail -f "$ROOT/slurm/$RUN-$JOB.out"
+
 
 
 

@@ -52,5 +52,16 @@ squeue -u "$USER"
 
 tail -n 80 "$RUN03"/logs/smoke-*.log
 
+##
 
+cat "$RUN03/smoke/parity.json"
+cat "$RUN03/smoke/ALL_PASSED"
+
+## if pass run the actual test 
+
+export EXP03_CONCURRENCY=2
+
+bash submit_exp03.sh cv exp03-scratch-v2
+
+squeue -u "$USER"
 

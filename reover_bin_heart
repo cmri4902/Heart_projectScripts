@@ -1,0 +1,60 @@
+## step 1 
+REPO=/home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+git -C "$REPO" fetch origin maintenance/project-consolidation
+
+## step 2
+
+TEST_REPO=$(mktemp -d /tmp/heart-rec001.XXXXXX)
+
+git -C "$REPO" worktree add --detach "$TEST_REPO" \
+61a34808cbbee5c6407cfab4824135d6b27918b4
+
+## step 3
+
+cd "$TEST_REPO"
+
+git log -1 --oneline
+
+ls -l bin/heart
+
+sha256sum bin/heart
+
+## step 4 
+
+conda activate heart_gpu
+
+export HEART_PYTHON="$(command -v python)"
+
+(
+    cd "$TEST_REPO" || exit 1
+
+    passed=0
+    failed=0
+
+    run_test() {
+        echo
+        echo "========== $1 =========="
+        shift
+
+        if "$@"; then
+            echo "RESULT: PASS"
+            passed=$((passed + 1))
+        else
+            echo "RESULT: FAIL"
+            failed=$((failed + 1))
+        fi
+    }
+
+    run_test T01 bash -n bin/heart
+    run_test T02 bin/heart --help
+    run_test T03 bin/heart library --help
+    run_test T04 bin/heart continual --help
+    run_test T05 bin/heart render continual
+    run_test T06 bin/heart render lipid_01
+
+    echo
+    echo "========== FINAL SUMMARY =========="
+    echo "PASSED: $passed / 6"
+    echo "FAILED: $failed / 6"
+)

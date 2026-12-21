@@ -275,9 +275,13 @@ git log -1 --oneline
 
 ### actual dry run 
 
+module load git
 conda activate heart_gpu
 
 cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining/model/pretrain
+
+git rev-parse --short HEAD
+echo "SLURM_JOB_ID=${SLURM_JOB_ID:-none}"
 
 bash scripts/continual_virtual_only.sh --smoke 10 --dry-run
 

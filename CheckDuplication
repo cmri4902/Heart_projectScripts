@@ -1,0 +1,22 @@
+### check duplication result 
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+git ls-tree -r HEAD | awk -F '\t' '
+{
+    split($1,a," ")
+    h=a[3]
+    count[h]++
+    paths[h]=paths[h] "\n    " $2
+}
+END {
+    for(h in count)
+        if(count[h]>1)
+            print h, paths[h]
+}'
+
+## chek if any out of date
+
+git grep -nE \
+'250cpu|production_now|HEART_LNPDB_Adapter|cuda_debug|native_test|continual_pilot|submit_heart_pilot|materialize_continual_splits'
+

@@ -44,3 +44,27 @@ python -m pytest \
   pretrain/tests/test_ugi_molecular_split_v2.py \
   -v --tb=short
 
+#### regression test 
+
+cd model
+
+python -m pytest \
+  pretrain/tests/test_continual_scripts.py \
+  pretrain/tests/test_continual_loader.py \
+  pretrain/tests/integration/test_v2_continual_integration.py \
+  -v --tb=short
+
+
+#### general based line 
+
+python -m pytest \
+  pretrain/tests/integration/test_v2_general_baseline.py \
+  -v --tb=short
+
+###
+
+cd "$(git rev-parse --show-toplevel)"
+
+git status --short
+git diff e953858 --stat
+git diff e953858 --name-status

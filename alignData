@@ -124,5 +124,23 @@ git add model/pretrain/tests/integration/test_v2_slurm_config.py
 git commit -m "test: correct Slurm workflow scope and environment isolation"
 
 
-  
+#### remove redudent test for model B 
+
+git rm \
+  model/pretrain/scripts/continual_virtual_lnpdb_cuda_debug.sh \
+  model/pretrain/scripts/continual_virtual_lnpdb_native_test.sh
+
+git diff --cached --name-status
+
+####
+
+git commit -m "cleanup: remove redundant Model B debug launchers"
+
+####
+
+git status --short
+git diff --name-status e953858
+git log --oneline e953858..HEAD
+
+
   

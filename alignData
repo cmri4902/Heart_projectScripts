@@ -266,6 +266,13 @@ git merge --ff-only origin/maintenance/project-consolidation
 
 git merge --ff-only maintenance/cleanup-audit
 
+### 
+git diff --name-status origin/maintenance/project-consolidation..HEAD
+
+git log --oneline origin/maintenance/project-consolidation..HEAD
+
+
+
 ### psuh to github 
 
 git push origin maintenance/project-consolidation

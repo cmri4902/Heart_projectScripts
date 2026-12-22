@@ -91,5 +91,23 @@ git status --short
 git diff --name-status e953858
 git log --oneline e953858..HEAD
 
+####
 
+git diff -- model/pretrain/tests/integration/test_v2_slurm_config.py
+
+####
+
+CUDA_VISIBLE_DEVICES=-1 python -c \
+"import torch; print(torch.cuda.is_available())"
+
+### if false run 
+
+cd model
+
+CUDA_VISIBLE_DEVICES=-1 python -m pytest \
+  pretrain/tests/test_continual_scripts.py \
+  -k "resume_with_different_lipid_splits or dry_run_checks_the_checkpoint or dry_run_refuses_an_incompatible_architecture" \
+  -v --tb=short
+
+  
   

@@ -1,0 +1,10 @@
+####
+
+cd "$(git rev-parse --show-toplevel)"
+
+find model/pretrain/scripts -type f \
+  \( -name "*.bak" -o -name "*.old" -o -name "*.backup" \) \
+  -print
+
+git ls-files '*.bak' '*.old' '*.backup'
+

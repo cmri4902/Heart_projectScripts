@@ -83,4 +83,15 @@ sed -i 's/^#SBATCH --job-name=cmri-model-h200-continual$/#SBATCH --job-name=hear
 model/pretrain/scripts/continual_pretrain_heart-h200.sh
 
 
+### check if the bak is after this : 
+
+HASH=$(git hash-object \
+  model/pretrain/scripts/lipid_library/05_finalize.sh.bak)
+
+git rev-list --objects --all | grep "^$HASH "
+
+###
+
+rm -i model/pretrain/scripts/lipid_library/05_finalize.sh.bak
+
 

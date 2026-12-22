@@ -109,5 +109,20 @@ CUDA_VISIBLE_DEVICES=-1 python -m pytest \
   -k "resume_with_different_lipid_splits or dry_run_checks_the_checkpoint or dry_run_refuses_an_incompatible_architecture" \
   -v --tb=short
 
+####
+
+python -m pytest \
+  pretrain/tests/integration/test_v2_slurm_config.py \
+  -v --tb=short
+
+####
+
+cd "$(git rev-parse --show-toplevel)"
+
+git add model/pretrain/tests/integration/test_v2_slurm_config.py
+
+git commit -m "test: correct Slurm workflow scope and environment isolation"
+
+
   
   

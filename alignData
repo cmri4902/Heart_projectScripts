@@ -289,5 +289,11 @@ git rev-parse origin/maintenance/project-consolidation
 
 git branch -d maintenance/cleanup-audit
 
+####
+
+cd ~/heart_liver/model_train
+
+find hpc_lipid_scripts_backup model_b_backups -type f
+
 
 

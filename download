@@ -1,0 +1,57 @@
+#####
+
+bash <<'BASH'
+set -e
+shopt -s nullglob
+
+ROOT=/project/yli4/ypan/runs/h200
+OUT=$(mktemp -d /project/yli4/ypan/onedrive_backup_20261222.XXXXXX)
+
+backup_model() (
+    NAME="$1"
+    cd "$2"
+
+    # Required checkpoints
+    test -f checkpoint_best.pt
+    test -f checkpoint_last.pt
+
+    ARCHIVE="$OUT/${NAME}.tar"
+
+    # Include actual checkpoint contents, even if symlinked
+    tar -chf "$ARCHIVE" \
+        checkpoint_best.pt checkpoint_last.pt
+
+    # Supporting research evidence
+    for f in \
+        train-*.log \
+        memory-*.tsv \
+        tsb \
+        provenance \
+        continual_init_report.json \
+        source_mixture_report.json \
+        mixture_report.json \
+        continual_stage.json
+    do
+        if [ -e "$f" ]; then
+            tar -rf "$ARCHIVE" "$f"
+        fi
+    done
+
+    echo "Completed: $NAME"
+    ls -lh "$ARCHIVE"
+)
+
+backup_model General \
+    "$ROOT/full/heart-h200-b448-v1"
+
+backup_model Model_A \
+    "$ROOT/CMRI_model/arms/CMRI_model-continual-ugi-v2"
+
+backup_model Model_B \
+    "$ROOT/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-ckpt-gbf-v2"
+
+echo "Backup location: $OUT"
+ls -lh "$OUT"
+BASH
+
+  

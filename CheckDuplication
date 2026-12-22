@@ -20,3 +20,18 @@ END {
 git grep -nE \
 '250cpu|production_now|HEART_LNPDB_Adapter|cuda_debug|native_test|continual_pilot|submit_heart_pilot|materialize_continual_splits'
 
+###
+
+cd ~/heart_liver/model_train
+
+grep -rInE \
+  --include="*.py" \
+  --include="*.sh" \
+  --include="*.sbatch" \
+  --include="*.ipynb" \
+  --include="*.yaml" \
+  --exclude-dir=".git" \
+  '250cpu|production_now|cuda_debug|native_test' \
+  validation heart_evaluation
+
+  

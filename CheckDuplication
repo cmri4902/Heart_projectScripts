@@ -34,4 +34,24 @@ grep -rInE \
   '250cpu|production_now|cuda_debug|native_test' \
   validation heart_evaluation
 
-  
+#### remove redundent 
+
+git rm \
+  model/pretrain/scripts/lipid_library/04_conformers_250cpu.sbatch \
+  model/pretrain/scripts/lipid_library/smoke_lipid_250cpu.sh \
+  model/pretrain/scripts/lipid_library/submit_lipid_library_250cpu.sh \
+  model/pretrain/scripts/lipid_library/submit_lipid_library_production_now.sh
+
+git diff --cached --name-status
+
+cd model
+
+python -m pytest \
+  pretrain/tests/test_ugi_reaction.py \
+  pretrain/tests/integration/test_v2_library_pipeline.py \
+  pretrain/tests/integration/test_v2_slurm_config.py \
+  pretrain/tests/test_ugi_molecular_split_v2.py \
+  -v
+
+
+

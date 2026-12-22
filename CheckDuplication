@@ -139,3 +139,17 @@ git commit -m "cleanup: remove four superseded Ugi launchers"
 git status --short
 git log -1 --oneline
 
+####
+
+git branch -m maintenance/cleanup-audit
+
+####
+
+cd model/pretrain/scripts
+
+diff -u continual_virtual_lnpdb_ckpt.sh \
+  continual_virtual_lnpdb_cuda_debug.sh
+
+diff -u continual_virtual_lnpdb_ckpt.sh \
+  continual_virtual_lnpdb_native_test.sh
+

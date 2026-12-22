@@ -8,3 +8,22 @@ find model/pretrain/scripts -type f \
 
 git ls-files '*.bak' '*.old' '*.backup'
 
+####
+
+mv -i \
+  model/pretrain/scripts/lipid_library/06_verify_library.sh.bak \
+  ../hpc_lipid_scripts_backup/20261222/
+
+####
+
+ls -lh ../hpc_lipid_scripts_backup/20261222/
+
+####
+
+cd model
+
+python -m pytest \
+  pretrain/tests/integration/test_v2_slurm_config.py::test_no_other_lipid_or_continual_script_declares_resources \
+  -v
+
+  

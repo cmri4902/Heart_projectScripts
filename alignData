@@ -68,3 +68,19 @@ cd "$(git rev-parse --show-toplevel)"
 git status --short
 git diff e953858 --stat
 git diff e953858 --name-status
+
+
+#### continous training 
+
+hostname
+echo "${SLURM_JOB_ID:-none}"
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining/model
+
+### check necessary test 
+python -m pytest \
+  pretrain/tests/test_continual_scripts.py \
+  -k "resume_with_different_lipid_splits or dry_run_checks_the_checkpoint or dry_run_refuses_an_incompatible_architecture" \
+  -v --tb=short
+
+  

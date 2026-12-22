@@ -27,3 +27,9 @@ python -m pytest \
   -v
 
   
+####
+
+monkeypatch.setenv("SLURM_JOB_ID", "1")
+monkeypatch.setenv("SLURMD_NODENAME", "cmri-gpu04")
+monkeypatch.setenv("SLURM_JOB_PARTITION", "gpu")
+

@@ -83,4 +83,13 @@ python -m pytest \
   -k "resume_with_different_lipid_splits or dry_run_checks_the_checkpoint or dry_run_refuses_an_incompatible_architecture" \
   -v --tb=short
 
+###
+
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+git status --short
+git diff --name-status e953858
+git log --oneline e953858..HEAD
+
+
   

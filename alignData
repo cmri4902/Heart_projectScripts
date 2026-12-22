@@ -245,5 +245,42 @@ CUDA_VISIBLE_DEVICES=-1 python -m pytest \
   pretrain/tests/integration/test_v2_continual_integration.py \
   pretrain/tests/test_continual_loader.py \
   pretrain/tests/test_continual_scripts.py \
-  -q --tb=short
+   -q --tb=short
+
+### check expect repo 
+
+cd "$(git rev-parse --show-toplevel)"
+
+git status --short
+git branch --show-current
+git diff --stat e953858
+git log --oneline e953858..HEAD
+
+#### Merge back into the official branch
+
+git fetch origin --prune
+
+git switch maintenance/project-consolidation
+
+git merge --ff-only origin/maintenance/project-consolidation
+
+git merge --ff-only maintenance/cleanup-audit
+
+### psuh to github 
+
+git push origin maintenance/project-consolidation
+
+### verification 
+
+git status
+git log -1 --oneline
+
+git rev-parse HEAD
+git rev-parse origin/maintenance/project-consolidation
+
+#### remove tempary branch 
+
+git branch -d maintenance/cleanup-audit
+
+
 

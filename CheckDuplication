@@ -153,3 +153,15 @@ diff -u continual_virtual_lnpdb_ckpt.sh \
 diff -u continual_virtual_lnpdb_ckpt.sh \
   continual_virtual_lnpdb_native_test.sh
 
+#### check the debug process on yaml 
+
+cd "$(git rev-parse --show-toplevel)"
+
+git branch --show-current
+git status --short
+
+sed -i \
+  's/^#SBATCH --job-name=cmri-model-h200-continual$/#SBATCH --job-name=heart-h200-continual/' \
+  model/pretrain/scripts/continual_pretrain_heart-h200.sh
+
+git diff -- model/pretrain/scripts/continual_pretrain_heart-h200.sh

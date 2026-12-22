@@ -73,5 +73,14 @@ git worktree add --detach "$BASE" e953858
 )
 
 
+cd ~/heart_liver/model_train/heart-molecular-pretraining
+
+diff -u \
+  model/pretrain/scripts/lipid_library/05_finalize.sh \
+  model/pretrain/scripts/lipid_library/05_finalize.sh.bak
+
+sed -i 's/^#SBATCH --job-name=cmri-model-h200-continual$/#SBATCH --job-name=heart-h200-continual/' \
+model/pretrain/scripts/continual_pretrain_heart-h200.sh
+
 
 

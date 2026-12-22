@@ -165,3 +165,23 @@ sed -i \
   model/pretrain/scripts/continual_pretrain_heart-h200.sh
 
 git diff -- model/pretrain/scripts/continual_pretrain_heart-h200.sh
+
+
+###
+
+cd model
+
+python -m pytest \
+  pretrain/tests/integration/test_v2_slurm_config.py::test_config_is_valid_and_every_sbatch_header_equals_its_profile \
+  -v
+
+### check if the old path still being use 
+cd "$(git rev-parse --show-toplevel)"
+
+git grep -n 'cmri-model-h200-continual'
+
+### 
+git add model/pretrain/scripts/continual_pretrain_heart-h200.sh
+
+git commit -m "fix: align continual Slurm job name with configuration"
+

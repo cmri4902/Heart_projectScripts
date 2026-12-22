@@ -178,4 +178,44 @@ CUDA_VISIBLE_DEVICES=-1 python -m pytest \
   pretrain/tests/test_continual_scripts.py \
   -q --tb=short
 
+#### test updated condition and see if it work 
+
+python - <<'PY'
+from pathlib import Path
+
+p = Path("pretrain/tests/test_continual_scripts.py")
+s = p.read_text()
+
+changes = [
+    (
+        '"time": "2-00:00:00"',
+        '"time": "7-00:00:00"'
+    ),
+    (
+        'for k in ("nodes", "ntasks-per-node", "cpus-per-task", "mem", "gres", "partition", "time", "signal"):',
+        'assert general["time"] == "2-00:00:00"\n'
+        '    for k in ("nodes", "ntasks-per-node", "cpus-per-task", "mem", "gres", "partition", "signal"):'
+    ),
+    (
+        """assert 'save_dir="$OUTPUT_ROOT/continual/$run_name"' in text""",
+        """assert 'run_subdir="${HEART_RUN_SUBDIR:-continual}"' in text
+    assert 'save_dir="$OUTPUT_ROOT/$run_subdir/$run_name"' in text"""
+    )
+]
+
+for old, new in changes:
+    assert s.count(old) == 1, old
+    s = s.replace(old, new)
+
+p.write_text(s)
+print("Updated two legacy test assertions.")
+PY
+
+##### 
+
+CUDA_VISIBLE_DEVICES=-1 python -m pytest \
+  pretrain/tests/test_continual_scripts.py \
+  -k "launcher_has_the_proven_h200_allocation or launcher_paths_and_output_isolation" \
+  -v --tb=short
+
 

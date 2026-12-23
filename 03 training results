@@ -1,0 +1,15 @@
+###
+
+V=/home/ypan/heart_liver/model_train/validation
+
+du -sh "$V/evidence/general" \
+       "$V/evidence/lnpdb"
+
+find "$V/evidence/general" \
+     "$V/evidence/lnpdb" \
+     -maxdepth 4 -type f | sort
+
+####
+
+find "$V/notebooks" -type f -name "*.ipynb"
+

@@ -4,3 +4,101 @@ cd /project/yli4/ypan/runs/h200/finetune/experiments/exp_03/exp03-scratch-v2
 
 find . -path "./holdout_test_*/test_summary.csv" \
     -print -exec cat {} \;
+
+#### finetune 04  step by step 
+
+module load miniconda3
+
+source "$(conda info --base)/etc/profile.d/conda.sh"
+
+conda activate heart_gpu
+
+unset PYTHONHOME PYTHONSTARTUP
+
+export PYTHONNOUSERSITE=1
+export PYTHONPATH=/home/ypan/heart_liver/model_train/third_party/Uni-Core
+export OMP_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export PYTHONUNBUFFERED=1
+
+#### confirm package 
+
+python - <<'PY'
+import sys
+import numpy
+import torch
+import sklearn
+import scipy
+import matplotlib
+import pandas
+import rdkit
+import tokenizers
+from unicore.data import Dictionary
+
+print("Python:", sys.executable)
+print("NumPy:", numpy.__version__)
+print("PyTorch:", torch.__version__)
+print("Scikit-learn:", sklearn.__version__)
+print("RDKit:", rdkit.__version__)
+print(torch.from_numpy(numpy.array([1.0])))
+print("Environment PASSED")
+PY
+
+#### set up path for exp04
+
+export EXP04_REPO=/home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+export EXP04_UNICORE=/home/ypan/heart_liver/model_train/third_party/Uni-Core
+
+export EXP04_DATA=/project/yli4/ypan/lipid_library/inhouse_benchmark_v2
+
+export EXP04_OUTBASE=/project/yli4/ypan/runs/h200/finetune/experiments/exp_04
+
+export EXP04_SPLITS="$EXP04_OUTBASE/splits_lototo_v1"
+
+export EXP04_REFERENCE_RUN=/project/yli4/ypan/runs/h200/finetune/heart-ft-v1/cv/general/fold_1
+
+export EXP04_CKPT_GENERAL=/project/yli4/ypan/runs/h200/full/heart-h200-b448-v1/checkpoint_best.pt
+
+export EXP04_CKPT_MODEL_A=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-v2/checkpoint_best.pt
+
+export EXP04_CKPT_MODEL_B=/project/yli4/ypan/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-ckpt-gbf-v2/checkpoint_best.pt
+
+export EXP04_DICT=/project/yli4/ypan/UniMolReference/ligand_data/ligands/dict.txt
+
+export EXP04_EXP03_VALIDATION=/project/yli4/ypan/runs/h200/finetune/experiments/exp_03/exp03-scratch-v2
+
+export EXP04_CONDA_ENV="$CONDA_PREFIX"
+export EXP04_GRES="gpu:h200:1"
+export EXP04_CONCURRENCY=2
+
+unset EXP04_MAX_ATOMS
+unset EXP04_EPOCHS EXP04_BATCH EXP04_ACCUM EXP04_VIEWS EXP04_LR
+
+cd "$EXP04_REPO/model/finetune/experiments/exp_04"
+
+#### vereified input file 
+
+ls -lh \
+"$EXP04_DATA/manifest.json" \
+"$EXP04_REFERENCE_RUN/run_config.json" \
+"$EXP04_REFERENCE_RUN/signature.json" \
+"$EXP04_CKPT_GENERAL" \
+"$EXP04_CKPT_MODEL_A" \
+"$EXP04_CKPT_MODEL_B" \
+"$EXP04_DICT" \
+submit_exp04.sh
+
+#### data spliting 
+
+bash submit_exp04.sh splits
+
+#### check after complete 
+
+ls -lh "$EXP04_SPLITS"
+
+cat "$EXP04_SPLITS/complete.json"
+
+cat "$EXP04_SPLITS/structure_overlap.json"
+
+

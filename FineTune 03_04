@@ -1,0 +1,6 @@
+### chck finetune03 results 
+
+cd /project/yli4/ypan/runs/h200/finetune/experiments/exp_03/exp03-scratch-v2
+
+find . -path "./holdout_test_*/test_summary.csv" \
+    -print -exec cat {} \;

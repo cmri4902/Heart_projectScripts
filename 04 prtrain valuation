@@ -1,0 +1,15 @@
+###
+
+P=/project/yli4/ypan
+V=/home/ypan/heart_liver/model_train/validation
+
+OUT=$(mktemp -d "$P/evaluation_backup_20261223.XXXXXX")
+
+tar -cf "$OUT/04_Pretrained_Evaluation.tar" \
+    -C "$P/evaluation" pretrained \
+    -C "$V/evidence" general
+
+ls -lh "$OUT/04_Pretrained_Evaluation.tar"
+
+###
+

@@ -124,14 +124,38 @@ bash submit_exp04.sh evaluate exp04-lototo-v1 model_b replay full
 
 bash submit_exp04.sh evaluate exp04-lototo-v1 random_init replay full
 
-cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining/model/finetune/experiments/exp_04
+### full evaluation 
+sacct -j 1035343,1035344,1035345,1035346 --format=JobID,State,ExitCode
+
+bash submit_exp04.sh evaluate exp04-lototo-v1 general test full
+
+bash submit_exp04.sh evaluate exp04-lototo-v1 model_a test full
+
+bash submit_exp04.sh evaluate exp04-lototo-v1 model_b test full
+
+bash submit_exp04.sh evaluate exp04-lototo-v1 random_init test full
+
+#### check progress
+
+squeue -u "$USER"
 
 bash submit_exp04.sh status exp04-lototo-v1
+
+#### full analysis 
+bash submit_exp04.sh analyze exp04-lototo-v1 full
+
+#### generate figure 
+
+bash submit_exp04.sh figures exp04-lototo-v1 full
+
+#### review final result 
 
 cd /project/yli4/ypan/runs/h200/finetune/experiments/exp_04/exp04-lototo-v1/analysis/full
 
 ls -lh
+
 cat coverage.json
 
-cut -d, -f1,4-10 per_tt_metrics.csv | column -s, -t
+column -s, -t per_tt_metrics.csv
 
+ls -lh /project/yli4/ypan/runs/h200/finetune/experiments/exp_04/exp04-lototo-v1/figures/full

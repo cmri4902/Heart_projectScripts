@@ -114,3 +114,16 @@ head -n 1 overall_metrics.csv
 grep ',common,' overall_metrics.csv
 
 
+####
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining/model/finetune/experiments/exp_04
+
+bash submit_exp04.sh status exp04-lototo-v1
+
+cd /project/yli4/ypan/runs/h200/finetune/experiments/exp_04/exp04-lototo-v1/analysis/full
+
+ls -lh
+cat coverage.json
+
+cut -d, -f1,4-10 per_tt_metrics.csv | column -s, -t
+

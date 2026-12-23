@@ -1,0 +1,19 @@
+####
+
+find /project/yli4/ypan/lipid_library \
+     /home/ypan/heart_liver/model_train \
+     -maxdepth 4 -type f \
+     \( -iname "*.xlsx" -o -iname "*.xls" -o -iname "*.csv" \) \
+     -exec du -h {} +
+
+find "$P/lipid_library" \
+     -maxdepth 5 -type f \
+     \( -name "splits.json" \
+        -o -name "molecular_split.json" \
+        -o -name "dataset_manifest.json" \
+        -o -name "checksums.sha256" \) \
+     -exec ls -lh {} +
+
+ls -lh \
+"$P/UniMolReference/ligand_data/ligands/dict.txt"
+

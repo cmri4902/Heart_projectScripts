@@ -101,4 +101,16 @@ cat "$EXP04_SPLITS/complete.json"
 
 cat "$EXP04_SPLITS/structure_overlap.json"
 
+### display tt1 tt2 reulst 
+
+cd /project/yli4/ypan/runs/h200/finetune/experiments/exp_04/exp04-lototo-v1/analysis/pilot
+
+head -n 1 per_tt_metrics.csv
+grep -E ',TT[12],' per_tt_metrics.csv
+
+### overall comparison 
+
+head -n 1 overall_metrics.csv
+grep ',common,' overall_metrics.csv
+
 

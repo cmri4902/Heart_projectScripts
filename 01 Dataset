@@ -1,10 +1,16 @@
 ####
 
-find /project/yli4/ypan/lipid_library \
+P=/project/yli4/ypan
+
+find "$P/lipid_library" \
      /home/ypan/heart_liver/model_train \
-     -maxdepth 4 -type f \
-     \( -iname "*.xlsx" -o -iname "*.xls" -o -iname "*.csv" \) \
-     -exec du -h {} +
+     -maxdepth 5 -type f \
+     \( -iname "*.xlsx" \
+        -o -iname "*.xls" \
+        -o -iname "*.csv" \) \
+     -printf '%12s  %p\n' | sort -n
+
+
 
 find "$P/lipid_library" \
      -maxdepth 5 -type f \
@@ -16,4 +22,6 @@ find "$P/lipid_library" \
 
 ls -lh \
 "$P/UniMolReference/ligand_data/ligands/dict.txt"
+
+
 

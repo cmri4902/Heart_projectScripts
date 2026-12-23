@@ -24,4 +24,49 @@ ls -lh \
 "$P/UniMolReference/ligand_data/ligands/dict.txt"
 
 
+####
+
+bash <<'BASH'
+set -eu
+
+P=/project/yli4/ypan
+L="$P/lipid_library"
+
+OUT=$(mktemp -d "$P/dataset_backup_20261223.XXXXXX")
+D="$OUT/01_Datasets"
+
+mkdir -p "$D"/{General,Virtual_Ugi,LNPDB,Inhouse_HEART/Processed_v2}
+
+# General
+cp "$P/UniMolReference/ligand_data/ligands/dict.txt" \
+   "$D/General/"
+
+# Virtual Ugi
+cp "$L/input/LUMI_virtual_library_training_lipidLike.xlsx" \
+   "$L/bb/building_blocks.csv" \
+   "$D/Virtual_Ugi/"
+
+# LNPDB
+cp "$L/input/LNPDB.csv" \
+   "$L/lnpdb_heart/prepared/lnpdb_unique_prepared.csv" \
+   "$D/LNPDB/"
+
+# Original in-house dataset
+cp "$L/input/inhouse_lipids_1056_log2.xlsx" \
+   "$D/Inhouse_HEART/"
+
+# Processed in-house dataset
+cp "$L/inhouse_finetune_v2/"{samples,structures,sample_products}.csv \
+   "$D/Inhouse_HEART/Processed_v2/"
+
+# Package
+tar -cf "$OUT/01_Datasets.tar" \
+    -C "$OUT" 01_Datasets
+
+echo "Download location:"
+ls -lh "$OUT/01_Datasets.tar"
+
+echo "Archive contents:"
+tar -tf "$OUT/01_Datasets.tar"
+BASH
 

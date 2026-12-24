@@ -17,3 +17,27 @@ mkdir -p /project/yli4/ypan/runs/h200/finetune/notebooks
 
 cp -n model/finetune/notebooks/HEART_EXP01-04_Research_Review.ipynb \
 /project/yli4/ypan/runs/h200/finetune/notebooks/
+
+#### fix exp02 entire block 
+
+center = load(EXP / 'exp_02/centered_metrics.csv')
+
+center['model'] = center['model'].replace({
+    'ridge': 'interaction_ridge'
+})
+
+show(center[['scope', 'scheme', 'role', 'model',
+             'pearson', 'spearman', 'rmse', 'n_eligible']])
+
+within = center.loc[
+    center.scheme.eq('holdout_tt')
+].set_index('model')
+
+assert within.index.is_unique
+assert set(within.index) == set(hold.index)
+
+show(hold[['pearson']].join(
+    within[['pearson', 'rmse']],
+    lsuffix='_overall',
+    rsuffix='_centered'
+))

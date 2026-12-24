@@ -1,0 +1,35 @@
+#### check current 
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+git fetch origin
+
+git status --short --branch
+git diff --name-status origin/exp05-lumi-benchmark
+
+#### compare hpc and github 
+
+find model/finetune -iname "*exp01*04*"
+
+git switch --track origin/exp05-lumi-benchmark
+
+####
+
+git add model/finetune/notebooks/HEART_EXP01-04_Research_Review.ipynb
+
+git diff --cached --stat
+git status --short --branch
+
+####
+
+git commit -m "Add EXP01-04 research review notebook"
+
+git push origin HEAD:exp05-lumi-benchmark
+
+#### once complete update at local 
+
+git switch exp05-lumi-benchmark
+git pull --ff-only
+git status --short --branch
+
+

@@ -22,3 +22,52 @@ mv -n checkpoint_best.pt.partial checkpoint_best.pt
 
 ls -lh checkpoint_best.pt
 
+### check checkpoint information 
+
+python - <<'PY'
+import torch
+
+path = "/project/yli4/ypan/runs/h200/finetune/reference/lumi/checkpoint_best.pt"
+
+ckpt = torch.load(
+    path,
+    map_location="cpu",
+    weights_only=True
+)
+
+print("Checkpoint keys:", list(ckpt.keys()))
+
+args = ckpt.get("args", {})
+if not isinstance(args, dict):
+    args = vars(args)
+
+print("\n=== Architecture ===")
+
+for key in [
+    "arch",
+    "encoder_layers",
+    "encoder_embed_dim",
+    "encoder_ffn_embed_dim",
+    "encoder_attention_heads",
+    "max_atoms",
+    "max_seq_len",
+    "activation_fn",
+    "only_polar",
+    "dict_name"
+]:
+    print(f"{key}: {args.get(key, 'Not available')}")
+
+state = ckpt.get("model", ckpt)
+tensors = {
+    k: v for k, v in state.items()
+    if torch.is_tensor(v)
+}
+
+print("\n=== Model tensors ===")
+print("Tensor count:", len(tensors))
+print("Total elements:", sum(v.numel() for v in tensors.values()))
+
+for key, value in tensors.items():
+    if key.startswith(("embed_tokens.", "gbf.", "gbf_proj.", "proj_head.")):
+        print(key, tuple(value.shape))
+PY

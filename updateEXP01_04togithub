@@ -36,3 +36,10 @@ git switch exp05-lumi-benchmark
 git pull --ff-only
 git status --short --branch
 
+### update to HPC where we can output the Heart exp01-04 
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+git status --short --branch
+git pull --ff-only
+

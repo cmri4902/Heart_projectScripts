@@ -1,0 +1,19 @@
+####
+
+module load git
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+git branch --show-current
+git status --short
+
+####
+
+git pull --ff-only origin maintenance/project-consolidation
+
+### 
+
+mkdir -p /project/yli4/ypan/runs/h200/finetune/notebooks
+
+cp -n model/finetune/notebooks/HEART_EXP01-04_Research_Review.ipynb \
+/project/yli4/ypan/runs/h200/finetune/notebooks/

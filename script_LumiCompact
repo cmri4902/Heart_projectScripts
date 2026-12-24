@@ -205,3 +205,78 @@ for name, names in keys.items():
     print("Extra vs LUMI:", sorted(names - ref))
 PY
 
+### check tensor shape 
+
+python - <<'PY'
+import zipfile
+import pickletools
+from pathlib import Path
+
+root = Path("/project/yli4/ypan/runs/h200")
+
+paths = {
+    "General": root / "full/heart-h200-b448-v1/checkpoint_best.pt",
+    "Model A": root / "CMRI_model/arms/CMRI_model-continual-ugi-v2/checkpoint_best.pt",
+    "Model B": root / "CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-ckpt-gbf-v2/checkpoint_best.pt",
+    "LUMI": root / "finetune/reference/lumi/checkpoint_best.pt"
+}
+
+prefixes = ("encoder.", "embed_tokens.", "gbf.", "gbf_proj.")
+
+def get_shapes(path):
+    with zipfile.ZipFile(path) as z:
+        name = next(n for n in z.namelist()
+                    if n.endswith("/data.pkl"))
+        ops = list(pickletools.genops(z.read(name)))
+
+    shapes = {}
+
+    for i, (op, arg, pos) in enumerate(ops):
+        if not (
+            isinstance(arg, str)
+            and arg.startswith(prefixes)
+            and arg.endswith((".weight", ".bias"))
+        ):
+            continue
+
+        j = next(
+            j for j in range(i+1, min(i+50, len(ops)))
+            if ops[j][0].name == "BINPERSID"
+        )
+
+        # Storage offset precedes the tensor shape.
+        assert isinstance(ops[j+1][1], int), arg
+
+        dims = []
+        for o, a, p in ops[j+2:]:
+            if o.name.startswith("TUPLE"):
+                break
+            if o.name == "MARK":
+                continue
+            assert isinstance(a, int), (arg, o.name)
+            dims.append(a)
+
+        assert dims and all(d > 0 for d in dims), arg
+        assert arg not in shapes, arg
+        shapes[arg] = tuple(dims)
+
+    assert len(shapes) == 195, len(shapes)
+    return shapes
+
+ref = get_shapes(paths["LUMI"])
+
+for model, path in paths.items():
+    shapes = get_shapes(path)
+
+    mismatch = [
+        (k, ref.get(k), shapes.get(k))
+        for k in sorted(ref.keys() | shapes.keys())
+        if ref.get(k) != shapes.get(k)
+    ]
+
+    print(f"\n=== {model} ===")
+    print("Tensors checked:", len(shapes))
+    print("Shape mismatches:", len(mismatch))
+    print("Details:", mismatch)
+PY
+

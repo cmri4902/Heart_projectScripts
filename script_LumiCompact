@@ -157,3 +157,51 @@ for name, names in keys.items():
     print("Extra vs LUMI:", sorted(names - ref))
 PY
 
+#### check parameter name
+
+python - <<'PY'
+import zipfile
+import pickletools
+from pathlib import Path
+
+root = Path("/project/yli4/ypan/runs/h200")
+
+paths = {
+    "General": root / "full/heart-h200-b448-v1/checkpoint_best.pt",
+    "Model A": root / "CMRI_model/arms/CMRI_model-continual-ugi-v2/checkpoint_best.pt",
+    "Model B": root / "CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-ckpt-gbf-v2/checkpoint_best.pt",
+    "LUMI": root / "finetune/reference/lumi/checkpoint_best.pt"
+}
+
+prefixes = (
+    "encoder.",
+    "embed_tokens.",
+    "gbf.",
+    "gbf_proj."
+)
+
+def get_names(path):
+    with zipfile.ZipFile(path) as z:
+        name = next(n for n in z.namelist()
+                    if n.endswith("/data.pkl"))
+        return {
+            arg for op, arg, pos in
+            pickletools.genops(z.read(name))
+            if isinstance(arg, str)
+            and arg.startswith(prefixes)
+            and arg.endswith((".weight", ".bias"))
+        }
+
+keys = {name: get_names(path)
+        for name, path in paths.items()}
+
+ref = keys["LUMI"]
+assert ref, "No LUMI parameter names found"
+
+for name, names in keys.items():
+    print(f"\n=== {name} ===")
+    print("Parameter names:", len(names))
+    print("Missing vs LUMI:", sorted(ref - names))
+    print("Extra vs LUMI:", sorted(names - ref))
+PY
+

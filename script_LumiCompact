@@ -1,0 +1,24 @@
+https://github.com/bowenli-lab/LUMI-lab/blob/main/checkpoint_best.pt?utm_source=chatgpt.com
+
+###
+
+mkdir -p /project/yli4/ypan/runs/h200/finetune/reference/lumi
+
+cd /project/yli4/ypan/runs/h200/finetune/reference/lumi
+
+#### download lumi check point 
+
+curl -fL --retry 2 \
+https://media.githubusercontent.com/media/bowenli-lab/LUMI-lab/main/checkpoint_best.pt \
+-o checkpoint_best.pt.partial
+
+### check avaiability 
+
+echo "b5b830c1d07ea9da7836145c8acce0733a8c4a18476703ba243916856de02a64  checkpoint_best.pt.partial" | sha256sum -c
+
+### if previous show ok 
+
+mv -n checkpoint_best.pt.partial checkpoint_best.pt
+
+ls -lh checkpoint_best.pt
+

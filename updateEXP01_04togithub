@@ -16,20 +16,23 @@ git switch --track origin/exp05-lumi-benchmark
 ####
 
 git add model/finetune/notebooks/HEART_EXP01-04_Research_Review.ipynb
+git add model/finetune/notebooks/HEART_LUMI_Checkpoint_Compatibility.ipynb
 
 git diff --cached --stat
 git status --short --branch
 
 ####
 
-git commit -m "Add EXP01-04 research review notebook"
+git commit -m "Sync latest research review and checkpoint compatibility notebooks from HPC"
+git diff --name-status origin/exp05-lumi-benchmark HEAD
+git push origin exp05-lumi-benchmark
 
-git push origin HEAD:exp05-lumi-benchmark
 
 #### once complete update at local 
+
+cd "C:\XuLab\general_heart_liver_summary\Model_train_github\heart-molecular-pretraining"
 
 git switch exp05-lumi-benchmark
 git pull --ff-only
 git status --short --branch
-
 

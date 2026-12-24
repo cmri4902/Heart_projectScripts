@@ -71,3 +71,41 @@ for key, value in tensors.items():
     if key.startswith(("embed_tokens.", "gbf.", "gbf_proj.", "proj_head.")):
         print(key, tuple(value.shape))
 PY
+
+####
+
+
+python - <<'PY'
+import zipfile
+import pickletools
+
+path = "/project/yli4/ypan/runs/h200/finetune/reference/lumi/checkpoint_best.pt"
+
+keys = {
+    "arch",
+    "encoder_layers",
+    "encoder_embed_dim",
+    "encoder_ffn_embed_dim",
+    "encoder_attention_heads",
+    "max_atoms",
+    "max_seq_len",
+    "activation_fn",
+    "only_polar",
+    "dict_name"
+}
+
+with zipfile.ZipFile(path) as z:
+    name = next(n for n in z.namelist()
+                if n.endswith("/data.pkl"))
+    assert z.getinfo(name).file_size < 16 * 1024**2
+    ops = list(pickletools.genops(z.read(name)))
+
+print("=== Architecture metadata ===")
+
+for i, (op, arg, pos) in enumerate(ops):
+    if isinstance(arg, str) and arg in keys:
+        print("\n", arg)
+        for o, a, p in ops[i+1:i+6]:
+            print("  ", o.name, repr(a))
+PY
+

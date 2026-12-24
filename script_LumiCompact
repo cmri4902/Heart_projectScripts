@@ -293,3 +293,15 @@ git pull --ff-only origin maintenance/project-consolidation
 
 model/finetune/notebooks/HEART_LUMI_Checkpoint_Compatibility.ipynb
 
+
+###
+
+git stash push -m "Preserve executed research notebook" -- \
+model/finetune/notebooks/HEART_EXP01-04_Research_Review.ipynb
+
+####
+
+git status --short
+git log -1 --oneline
+
+

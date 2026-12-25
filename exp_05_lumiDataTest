@@ -140,4 +140,8 @@ bash submit_exp05.sh status
 echo "=== EXP05 ALL COMPLETED ==="
 )
 
+## smoke test fail 
+
+tail -40 "$(ls -t "$EXP05_RUNS"/logs/smoke-*.log | head -1)"
+
 

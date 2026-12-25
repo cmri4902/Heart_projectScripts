@@ -46,3 +46,17 @@ find /project/yli4/ypan ~/heart_liver \
 -o -name "checkpoint_best.pt" \
 -o -name "dict.txt" \) 2>/dev/null
 
+#### path 
+
+P=/project/yli4/ypan
+E4=$P/runs/h200/finetune/experiments/exp_04/exp04-lototo-v1
+
+cat "$E4/config.txt"
+
+####
+
+find /project/yli4/ypan ~/heart_liver \
+-iname "*1920*.csv" 2>/dev/null
+
+####
+

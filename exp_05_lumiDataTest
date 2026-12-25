@@ -130,8 +130,7 @@ cat "$EXP05_DATA/complete.json"
 set -e
 export SBATCH_WAIT=1
 
-bash submit_exp05.sh splits
-bash submit_exp05.sh verify
+
 bash submit_exp05.sh smoke
 bash submit_exp05.sh train
 bash submit_exp05.sh evaluate v1

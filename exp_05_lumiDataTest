@@ -15,5 +15,18 @@ cd model/finetune/experiments/exp_05
 ls -lh
 cp -n exp05_env.sh.example exp05_env.sh
 
+#### step1 
+
+git rebase origin/exp05-lumi-benchmark
+
+#### step 2
+
+git diff --name-status origin/exp05-lumi-benchmark HEAD
+
+#### 
+
+git push origin exp05-lumi-benchmark
+
 ####
 
+git status -sb

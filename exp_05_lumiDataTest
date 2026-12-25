@@ -115,4 +115,21 @@ do
     fi
 done
 
+### once submited data set is complete 
+
+(
+set -e
+export SBATCH_WAIT=1
+
+bash submit_exp05.sh splits
+bash submit_exp05.sh verify
+bash submit_exp05.sh smoke
+bash submit_exp05.sh train
+bash submit_exp05.sh evaluate v1
+
+test -f "$EXP05_RUNS/evaluation_v1/complete.json"
+bash submit_exp05.sh status
+echo "=== EXP05 ALL COMPLETED ==="
+)
+
 

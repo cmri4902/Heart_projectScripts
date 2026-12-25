@@ -115,6 +115,12 @@ do
     fi
 done
 
+### check process of dataset generate
+
+grep "Generated" "$(ls -t "$EXP05_RUNS"/logs/dataset-*.log | head -1)" | tail -3
+
+squeue -u "$USER"
+
 ### once submited data set is complete 
 
 (

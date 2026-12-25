@@ -58,5 +58,61 @@ cat "$E4/config.txt"
 find /project/yli4/ypan ~/heart_liver \
 -iname "*1920*.csv" 2>/dev/null
 
+#### replace the whole path in exp05_env.sh
+
+
+# HPC repository and dependencies
+export EXP05_REPO=/home/ypan/heart_liver/model_train/heart-molecular-pretraining
+export EXP05_UNICORE=/home/ypan/heart_liver/model_train/third_party/Uni-Core
+
+# Base directories
+P=/project/yli4/ypan
+E5=$P/runs/h200/finetune/experiments/exp_05
+
+# LUMI source dataset
+export EXP05_CSV=$E5/source/4CR-1920.csv
+
+# Shared dictionary
+export EXP05_DICT=$P/UniMolReference/ligand_data/ligands/dict.txt
+
+# General pretrained checkpoint
+export EXP05_CKPT_GENERAL=$P/runs/h200/full/heart-h200-b448-v1/checkpoint_best.pt
+
+# Model A pretrained checkpoint
+export EXP05_CKPT_MODEL_A=$P/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-v2/checkpoint_best.pt
+
+# Model B pretrained checkpoint
+export EXP05_CKPT_MODEL_B=$P/runs/h200/CMRI_model/arms/CMRI_model-continual-ugi-lnpdb-v2-ckpt-gbf-v2/checkpoint_best.pt
+
+# Official LUMI pretrained checkpoint
+export EXP05_CKPT_LUMI=$P/runs/h200/finetune/reference/lumi/checkpoint_best.pt
+
+# EXP05 outputs
+export EXP05_DATA=$E5/lumi_dataset
+export EXP05_SPLITS=$E5/lumi_splits
+export EXP05_RUNS=$E5/exp05-lumi-v1
+
+# HPC configuration
+export EXP05_CONDA_ENV=heart_gpu
+export EXP05_PARTITION=gpu
+export EXP05_GRES=gpu:h200:1
+export EXP05_CONCURRENCY=4
+
+#### check source 
+
+source ./exp05_env.sh
+
 ####
+
+for v in EXP05_REPO EXP05_UNICORE EXP05_CSV \
+EXP05_DICT EXP05_CKPT_GENERAL EXP05_CKPT_MODEL_A \
+EXP05_CKPT_MODEL_B EXP05_CKPT_LUMI
+do
+    if [ -e "${!v}" ]; then
+        echo "PASS: $v"
+    else
+        echo "MISSING: $v"
+    fi
+done
+
 

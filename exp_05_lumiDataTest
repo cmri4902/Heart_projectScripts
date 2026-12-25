@@ -121,6 +121,9 @@ grep "Generated" "$(ls -t "$EXP05_RUNS"/logs/dataset-*.log | head -1)" | tail -3
 
 squeue -u "$USER"
 
+
+cat "$EXP05_DATA/complete.json"
+
 ### once submited data set is complete 
 
 (

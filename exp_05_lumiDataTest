@@ -1,0 +1,19 @@
+####
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+git status --short
+git fetch origin
+git switch exp05-lumi-benchmark
+git pull --ff-only origin exp05-lumi-benchmark
+git log -1 --oneline
+
+####
+
+cd model/finetune/experiments/exp_05
+
+ls -lh
+cp -n exp05_env.sh.example exp05_env.sh
+
+####
+

@@ -144,4 +144,30 @@ echo "=== EXP05 ALL COMPLETED ==="
 
 tail -40 "$(ls -t "$EXP05_RUNS"/logs/smoke-*.log | head -1)"
 
+####
+
+export EXP05_PRECISION=fp32
+
+export EXP05_RUNS=/project/yli4/ypan/runs/h200/finetune/experiments/exp_05/exp05-lumi-fp32-v1
+
+####
+
+(
+set -e
+trap 'echo "=== EXP05 FAILED ==="' ERR
+export SBATCH_WAIT=1
+
+echo "=== FP32 SMOKE ==="
+bash submit_exp05.sh smoke
+
+echo "=== FULL TRAINING ==="
+bash submit_exp05.sh train
+
+echo "=== EVALUATION ==="
+bash submit_exp05.sh evaluate v1
+
+test -f "$EXP05_RUNS/evaluation_v1/complete.json"
+bash submit_exp05.sh status
+echo "=== EXP05 ALL COMPLETED ==="
+)
 

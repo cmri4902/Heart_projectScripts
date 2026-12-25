@@ -30,3 +30,19 @@ git push origin exp05-lumi-benchmark
 ####
 
 git status -sb
+
+####
+
+cp -n exp05_env.sh.example exp05_env.sh
+
+####
+
+ls -l exp05_env*
+
+####
+
+find /project/yli4/ypan ~/heart_liver \
+-type f \( -name "4CR-1920.csv" \
+-o -name "checkpoint_best.pt" \
+-o -name "dict.txt" \) 2>/dev/null
+

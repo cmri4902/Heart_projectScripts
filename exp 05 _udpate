@@ -1,0 +1,155 @@
+####
+
+
+from pathlib import Path
+from datetime import datetime
+import shutil
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# ===== Paths =====
+BASE = Path("/project/yli4/ypan/runs/h200/finetune")
+
+EVALUATION = (
+    BASE / "experiments/exp_05/"
+    "exp05-lumi-fp32-v1/evaluation_v1"
+)
+
+EXPORT_ROOT = (
+    BASE / "research_review/exports"
+    / datetime.now().strftime("%Y%m%d_%H%M%S")
+)
+
+OUT = EXPORT_ROOT / "EXP05"
+FIGURES = OUT / "figures"
+TABLES = OUT / "tables"
+
+assert (EVALUATION / "complete.json").is_file()
+
+FIGURES.mkdir(parents=True, exist_ok=True)
+TABLES.mkdir(parents=True, exist_ok=True)
+
+# ===== Read actual results =====
+test = pd.read_csv(EVALUATION / "test_summary.csv")
+cv = pd.read_csv(EVALUATION / "cv_summary.csv")
+
+arms = ["general", "model_a", "model_b", "lumi"]
+
+labels = [
+    "HEART General",
+    "HEART Model A",
+    "HEART Model B",
+    "Official LUMI"
+]
+
+colors = [
+    "#8DA9D5",
+    "#B8D8EB",
+    "#A4CEB5",
+    "#EDC589"
+]
+
+# Only individual fold results:
+# do not include ensemble or summary rows.
+folds = test.loc[test["kind"].eq("test_fold")].copy()
+
+assert not folds.duplicated(["model", "fold"]).any()
+assert all(
+    set(folds.loc[folds["model"].eq(a), "fold"]
+        .astype(int)) == set(range(1, 6))
+    for a in arms
+)
+
+metrics = ["pearson", "top25_pearson"]
+
+summary = (
+    folds.groupby("model")[metrics]
+    .agg(["mean", "std"])
+    .reindex(arms)
+)
+
+summary.columns = [
+    f"{metric}_{stat}"
+    for metric, stat in summary.columns
+]
+
+summary.to_csv(TABLES / "EXP05_Figure2D_summary.csv")
+folds.to_csv(TABLES / "EXP05_per_fold_metrics.csv",
+             index=False)
+
+display(summary.round(4))
+
+# ===== Figure 2D style =====
+fig, axes = plt.subplots(1, 2, figsize=(9, 4.5))
+
+for ax, metric, title in zip(
+    axes,
+    metrics,
+    ["Pearson correlation", "Top-25% Pearson"]
+):
+    means = summary[f"{metric}_mean"].to_numpy()
+    sds = summary[f"{metric}_std"].to_numpy()
+
+    x = np.arange(len(arms))
+
+    ax.bar(
+        x, means,
+        yerr=sds,
+        color=colors,
+        edgecolor="#777777",
+        linewidth=0.8,
+        capsize=4,
+        width=0.72,
+        error_kw={"elinewidth": 1.1}
+    )
+
+    # Show numerical results
+    for i, (m, sd) in enumerate(zip(means, sds)):
+        ax.text(
+            i, m + sd + 0.018,
+            f"{m:.3f}",
+            ha="center",
+            fontsize=10
+        )
+
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, rotation=40, ha="right")
+    ax.set_ylabel(title)
+    ax.set_ylim(0, 1.05)
+    ax.set_axisbelow(True)
+    ax.grid(axis="y", alpha=0.25)
+    ax.spines[["top", "right"]].set_visible(False)
+
+fig.suptitle(
+    "LUMI-1920 independent test benchmark\n"
+    "FP32 fine-tuning, five-fold mean ± SD",
+    fontsize=12
+)
+
+fig.tight_layout()
+
+fig.savefig(
+    FIGURES / "EXP05_Figure2D.png",
+    dpi=300,
+    bbox_inches="tight"
+)
+
+fig.savefig(
+    FIGURES / "EXP05_Figure2D.pdf",
+    bbox_inches="tight"
+)
+
+plt.show()
+
+# ===== Export existing evaluation artifacts =====
+for pattern in ["*.csv", "*.json"]:
+    for src in EVALUATION.glob(pattern):
+        if src.is_file():
+            shutil.copy2(src, TABLES / src.name)
+
+print("Export completed:")
+print(EXPORT_ROOT)
+
+####
+

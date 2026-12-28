@@ -1,0 +1,33 @@
+### save notbook 
+
+NB=model/finetune/experiments/exp_05/EXP05_LUMI_Benchmark_Results.ipynb
+
+git status -sb
+git diff --stat -- "$NB"
+git stash push -m "Latest HPC EXP05 notebook" -- "$NB"
+
+### pull exp 06 
+git fetch origin
+git switch exp06-lumi-lobo
+git pull --ff-only origin exp06-lumi-lobo
+
+### add it back 
+
+git stash apply stash@{0}
+git status --short
+git diff --stat -- "$NB"
+
+
+### push the whole exp06 
+
+git add "$NB"
+git commit -m "Update EXP05 notebook with latest HPC results" -- "$NB"
+git push origin exp06-lumi-lobo
+
+### check same 
+
+git pull --ff-only origin exp06-lumi-lobo
+git status -sb
+git log -1 --oneline
+
+

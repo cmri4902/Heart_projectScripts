@@ -26,3 +26,7 @@ grep -F "valid on 'valid' subset" "$LOG" | tail -10
 
 grep -F "valid on 'valid_general' subset" "$LOG" | tail -10
 
+
+## 
+| grep -Ei 'checkpoint|dataset|subset|nt_xent|original|shuffled|ugi|general|train|valid'
+

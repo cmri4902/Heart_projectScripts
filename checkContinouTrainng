@@ -42,5 +42,21 @@ grep -oE "ugi_molecular_split[^,]*" "$LOG" | head -5
 
 echo "$LOG"
 
+### pull after claude finish 
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+git pull --ff-only origin exp06-lumi-lobo
+git log -1 --oneline
+
+bash model/finetune/experiments/exp_06/submit_exp06.sh
+
+E6=/project/yli4/ypan/runs/h200/finetune/experiments/exp_06
+
+squeue -u "$USER"
+ls -lht "$E6/logs/"
+
+
+
 grep -m 1 -oE "save_dir='[^']+'|ugi_molecular_split='[^']+'" "$LOG"
 

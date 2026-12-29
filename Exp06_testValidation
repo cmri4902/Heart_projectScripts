@@ -1,0 +1,12 @@
+####
+
+E6=/project/yli4/ypan/runs/h200/finetune/experiments/exp_06
+
+cat "$E6/complete.json"
+
+cat "$E6/results/analysis/category_macro_metrics.csv"
+
+cat "$E6/results/analysis/category_pooled_metrics.csv"
+
+ls -lh "$E6/figures/"
+

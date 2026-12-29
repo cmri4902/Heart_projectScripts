@@ -60,3 +60,18 @@ ls -lht "$E6/logs/"
 
 grep -m 1 -oE "save_dir='[^']+'|ugi_molecular_split='[^']+'" "$LOG"
 
+
+####
+
+
+cd /home/ypan/heart_liver/model_train/heart-molecular-pretraining
+
+E6=/project/yli4/ypan/runs/h200/finetune/experiments/exp_06
+
+grep -E '^(precision|batch|epochs|lr)=' "$E6/config.txt"
+
+grep -n 'EXP05_PRECISION' \
+model/finetune/experiments/exp_05/exp05_env.sh
+
+squeue -u "$USER"
+

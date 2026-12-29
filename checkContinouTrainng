@@ -38,3 +38,9 @@ find /project/yli4/ypan/audits \
 
 grep -oE "ugi_molecular_split[^,]*" "$LOG" | head -5
 
+##
+
+echo "$LOG"
+
+grep -m 1 -oE "save_dir='[^']+'|ugi_molecular_split='[^']+'" "$LOG"
+

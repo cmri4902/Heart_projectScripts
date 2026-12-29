@@ -30,3 +30,11 @@ grep -F "valid on 'valid_general' subset" "$LOG" | tail -10
 ## 
 | grep -Ei 'checkpoint|dataset|subset|nt_xent|original|shuffled|ugi|general|train|valid'
 
+### check conoitnous checkpoint 
+
+find /project/yli4/ypan/audits \
+-path '*model_a_contrastive*/summary.json' \
+-exec grep -H '"checkpoint"' {} \;
+
+grep -oE "ugi_molecular_split[^,]*" "$LOG" | head -5
+

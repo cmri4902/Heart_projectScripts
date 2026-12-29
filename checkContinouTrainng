@@ -10,3 +10,19 @@ grep -h 'contrastive_loss' \
     "$A"/slurm/CMRI_model-continual-ugi-v2-*.out \
     | tail -n 30
 
+###
+
+P=/project/yli4/ypan/runs/h200
+
+find "$P" -name "train-1026261.log"
+
+####
+
+LOG=$(find "$P" -name "train-1026261.log" -print -quit)
+
+grep -F "valid on 'valid' subset" "$LOG" | tail -10
+
+####
+
+grep -F "valid on 'valid_general' subset" "$LOG" | tail -10
+

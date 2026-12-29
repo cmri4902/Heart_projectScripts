@@ -103,3 +103,20 @@ bash model/finetune/experiments/exp_06/submit_exp06.sh
 ###
 tail -n 50 "$(ls -t "$E6"/logs/smoke-*.log | head -1)"
 
+#### xport fp32
+
+echo 'export EXP05_PRECISION=fp32' >> model/finetune/experiments/exp_05/exp05_env.sh
+
+####
+
+grep EXP05_PRECISION model/finetune/experiments/exp_05/exp05_env.sh
+
+####
+
+mv "$E6/config.txt" "$BACKUP/config_regenerated.txt"
+
+bash model/finetune/experiments/exp_06/submit_exp06.sh plan
+
+grep '^precision=' "$E6/config.txt"
+
+bash model/finetune/experiments/exp_06/submit_exp06.sh
